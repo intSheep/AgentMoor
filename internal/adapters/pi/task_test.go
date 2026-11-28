@@ -61,6 +61,20 @@ func TestTextResultRequiresSuccessfulSettledAssignedSession(t *testing.T) {
 	}
 }
 
+func TestTextResultAcceptsNativeSystemStringAndUserBlocks(t *testing.T) {
+	const id, cwd = "assigned-id", "/assigned/workspace"
+	raw := successfulStream(t, id, cwd, "authoritative reply")
+	// Real Pi 1.7.0 emits a system string (with structured prompt sections),
+	// then user blocks. Neither has the assistant's content-array contract.
+	native := "{\"type\":\"message_start\",\"message\":{\"role\":\"system\",\"content\":\"\",\"sections\":{\"cwd\":\"assigned workspace\"}}}\n" +
+		"{\"type\":\"message_end\",\"message\":{\"role\":\"system\",\"content\":\"\",\"sections\":{\"cwd\":\"assigned workspace\"}}}\n" +
+		"{\"type\":\"message_end\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"synthetic prompt\"}]}}\n"
+	raw = strings.Replace(raw, "{\"type\":\"agent_start\"}\n", "{\"type\":\"agent_start\"}\n"+native, 1)
+	if got, err := textResult([]byte(raw), id, cwd); err != nil || got != "authoritative reply" {
+		t.Fatal("rejected native system/user events", got, err)
+	}
+}
+
 const fakePi = `#!/bin/sh
 set -eu
 [ -z "${AGENTMOOR_TOKEN:-}" ] && [ -z "${AGENTMOOR_POSTGRES_DSN:-}" ] && [ -z "${AWS_SECRET_ACCESS_KEY:-}" ] && [ -z "${KUBECONFIG:-}" ] || exit 70

@@ -126,16 +126,9 @@ func textResult(raw []byte, id, workspace string) (string, error) {
 		}
 		var event struct {
 			sessionHeader
-			Aborted   *bool `json:"aborted"`
-			WillRetry *bool `json:"willRetry"`
-			Message   struct {
-				Role       string `json:"role"`
-				StopReason string `json:"stopReason"`
-				Content    []struct {
-					Type string `json:"type"`
-					Text string `json:"text"`
-				} `json:"content"`
-			} `json:"message"`
+			Aborted   *bool           `json:"aborted"`
+			WillRetry *bool           `json:"willRetry"`
+			Message   json.RawMessage `json:"message"`
 		}
 		if json.Unmarshal(scanner.Bytes(), &event) != nil || event.Type == "" || settled {
 			return "", fmt.Errorf("invalid Pi JSON event stream")
@@ -156,20 +149,36 @@ func textResult(raw []byte, id, workspace string) (string, error) {
 			active = true
 			successful, ended = false, false
 		case "message_end":
-			if event.Message.Role != "assistant" {
+			// System messages use string content, while assistant messages use
+			// content blocks. Only decode the assistant's authoritative result.
+			var role struct{ Role string }
+			if json.Unmarshal(event.Message, &role) != nil || role.Role == "" {
+				return "", fmt.Errorf("Pi returned an invalid message")
+			}
+			if role.Role != "assistant" {
 				continue
 			}
 			if !active {
 				return "", fmt.Errorf("Pi returned text outside an active run")
 			}
+			var message struct {
+				StopReason string `json:"stopReason"`
+				Content    []struct {
+					Type string `json:"type"`
+					Text string `json:"text"`
+				} `json:"content"`
+			}
+			if json.Unmarshal(event.Message, &message) != nil {
+				return "", fmt.Errorf("Pi returned invalid assistant content")
+			}
 			var parts []string
-			for _, part := range event.Message.Content {
+			for _, part := range message.Content {
 				if part.Type == "text" {
 					parts = append(parts, part.Text)
 				}
 			}
 			text = strings.Join(parts, "")
-			successful = event.Message.StopReason == "stop" && strings.TrimSpace(text) != ""
+			successful = message.StopReason == "stop" && strings.TrimSpace(text) != ""
 		case "agent_end":
 			if !active {
 				return "", fmt.Errorf("Pi ended an inactive agent run")
