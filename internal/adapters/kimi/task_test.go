@@ -115,6 +115,13 @@ func (r *policyRestore) Files(destination string) error {
 	} {
 		writeKimiFile(r.t, filepath.Join(directory, name), bytes.ReplaceAll(raw, original, assigned))
 	}
+	if r.change == "root-cache" {
+		writeKimiFile(r.t, filepath.Join(destination, ".index-cache/scan.json"), []byte("{}"))
+	} else if r.change == "alternate-layout" {
+		writeKimiFile(r.t, filepath.Join(destination, "wd_other", testSessionID, "session-meta/state.json"), []byte("{}"))
+	} else if r.change == "other-session" {
+		writeKimiFile(r.t, filepath.Join(destination, "wd_synthetic/other-session/extra.json"), []byte("{}"))
+	}
 	return nil
 }
 func (*policyRestore) NativeDatabase(string) error { return errors.New("unexpected database restore") }
@@ -132,7 +139,7 @@ func TestRestoredToolChangesRejectedBeforeNativeStart(t *testing.T) {
 	t.Setenv("OPENAI_API_KEY", "synthetic-fixture")
 	t.Setenv("OPENAI_BASE_URL", "http://127.0.0.1:1/v1")
 	t.Setenv("KIMI_MODEL", "synthetic-model")
-	for _, change := range []string{"valid-control", "profile", "later-event"} {
+	for _, change := range []string{"valid-control", "profile", "later-event", "root-cache", "alternate-layout", "other-session"} {
 		t.Run(change, func(t *testing.T) {
 			root := t.TempDir()
 			executable := filepath.Join(root, "native")

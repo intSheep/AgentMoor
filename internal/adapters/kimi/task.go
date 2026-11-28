@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -107,6 +108,9 @@ func runText(ctx context.Context, env task.Environment, assigned, prompt string,
 		if err != nil {
 			return task.Execution{}, err
 		}
+		if err := onlyAssignedHistory(ctx, history, directory); err != nil {
+			return task.Execution{}, err
+		}
 		before, err = inspectTextSession(ctx, directory, assigned, cwd)
 		if err != nil {
 			return task.Execution{}, err
@@ -143,6 +147,41 @@ func runText(ctx context.Context, env task.Environment, assigned, prompt string,
 		return task.Execution{}, fmt.Errorf("Kimi did not append the assigned complete text turn")
 	}
 	return task.Execution{Text: text, SessionID: id, HistoryDir: history}, nil
+}
+
+// A Session asset contains one native bucket/session subtree. Do not let an
+// otherwise valid selected tree hide extra indexes or alternate session data
+// at the root where the native CLI also performs its lookup.
+func onlyAssignedHistory(ctx context.Context, history, directory string) error {
+	relative, err := filepath.Rel(history, directory)
+	if err != nil || !filepath.IsLocal(relative) {
+		return fmt.Errorf("invalid Kimi restored history root")
+	}
+	selected := filepath.ToSlash(relative)
+	parts := strings.Split(selected, "/")
+	if len(parts) != 2 || !strings.HasPrefix(parts[0], "wd_") || !nativeID(parts[1]) {
+		return fmt.Errorf("unsupported Kimi restored session layout")
+	}
+	root, err := os.OpenRoot(history)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return fs.WalkDir(root.FS(), ".", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if !entry.IsDir() && !entry.Type().IsRegular() {
+			return fmt.Errorf("unsupported Kimi restored file type")
+		}
+		if name == "." || name == parts[0] && entry.IsDir() || name == selected || strings.HasPrefix(name, selected+"/") {
+			return nil
+		}
+		return fmt.Errorf("Kimi restore contains data outside its assigned session")
+	})
 }
 
 func textResult(raw []byte, assigned string) (string, string, error) {
