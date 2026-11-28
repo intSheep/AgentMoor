@@ -53,6 +53,7 @@ def runtime_env(state, endpoint):
            "XDG_CACHE_HOME": str(state / "cache"), "XDG_DATA_HOME": str(state / "data"),
            "CLAUDE_CONFIG_DIR": str(state / "claude"), "CODEX_HOME": str(state / "codex"),
            "GEMINI_CLI_HOME": str(state / "gemini"), "GEMINI_API_KEY": "fixture",
+           "PI_CODING_AGENT_DIR": str(state / ".pi/agent"), "PI_OFFLINE": "1",
            "ANTHROPIC_BASE_URL": endpoint, "ANTHROPIC_API_KEY": "fixture",
            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "GOOGLE_GEMINI_BASE_URL": endpoint,
            "OPENAI_API_KEY": "fixture", "OPENCODE_DISABLE_AUTOUPDATE": "1",
@@ -64,6 +65,60 @@ def runtime_env(state, endpoint):
     settings.parent.mkdir(exist_ok=True)
     settings.write_text(json.dumps({"security": {"auth": {"selectedType": "gemini-api-key"}}}))
     return env
+
+
+def validate_pi_turn(output, session, workspace):
+    # JSONL records end at LF only: Unicode paragraph separators can occur in
+    # valid message strings and must not split a native record.
+    records = output.split("\n")
+    if records and records[-1] == "":
+        records.pop()
+    try:
+        events = [json.loads(record) for record in records]
+    except (ValueError, TypeError) as error:
+        raise ValueError("Pi returned invalid JSONL") from error
+    if not events or any(not isinstance(event, dict) for event in events):
+        raise ValueError("Pi returned no structured events")
+    header = events[0]
+    if (header.get("type") != "session" or header.get("version") != 3
+            or header.get("id") != session or header.get("cwd") != str(workspace.resolve())
+            or str(uuid.UUID(session)) != session
+            or sum(event.get("type") == "session" for event in events) != 1):
+        raise ValueError("Pi returned a different native session or workspace")
+    assistants, ends, settled = [], [], []
+    for index, event in enumerate(events):
+        update = event.get("assistantMessageEvent", {})
+        if (event.get("type") == "error" or event.get("error") is not None
+                or event.get("errorMessage") or event.get("finalError") or event.get("isError") is True
+                or event.get("aborted") is True
+                or isinstance(update, dict) and update.get("type") == "error"):
+            raise ValueError("Pi reported a failed or aborted turn")
+        if event.get("type") == "message_end":
+            message = event.get("message", {})
+            if isinstance(message, dict) and message.get("role") == "assistant":
+                if message.get("stopReason") in ("error", "aborted") or message.get("errorMessage"):
+                    raise ValueError("Pi reported an unsuccessful assistant message")
+                assistants.append((index, message))
+        elif event.get("type") == "agent_end":
+            ends.append((index, event))
+        elif event.get("type") == "agent_settled":
+            settled.append((index, event))
+    if not assistants or len(ends) != 1 or len(settled) != 1:
+        raise ValueError("Pi omitted its successful terminal events")
+    index, message = assistants[-1]
+    content = message.get("content")
+    text = "".join(block.get("text", "") for block in content
+                   if isinstance(block, dict) and block.get("type") == "text"
+                   and isinstance(block.get("text"), str)) if isinstance(content, list) else ""
+    final_messages = ends[0][1].get("messages")
+    final_assistants = [item for item in final_messages
+                        if isinstance(item, dict) and item.get("role") == "assistant"] if isinstance(final_messages, list) else []
+    if (message.get("stopReason") != "stop" or not text.strip()
+            or not final_assistants or final_assistants[-1].get("stopReason") != "stop"
+            or final_assistants[-1].get("content") != content or final_assistants[-1].get("errorMessage")
+            or ends[0][1].get("willRetry") is not False or settled[0][1].get("aborted") is not False
+            or not index < ends[0][0] < settled[0][0] == len(events) - 1):
+        raise ValueError("Pi did not finish a nonempty successful assistant turn")
 
 
 def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
@@ -81,7 +136,40 @@ def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
         args = ["--skip-trust", "-m", "gemini-2.5-flash", "-p", prompt, "--output-format", "json"]
         if session:
             args.extend(["--resume", session])
-    else:
+    elif agent == "pi":
+        agent_dir = Path(env["PI_CODING_AGENT_DIR"])
+        history = agent_dir / "sessions"
+        agent_dir.mkdir(parents=True, exist_ok=True)
+        model = "agentmoor-test"
+        (agent_dir / "models.json").write_text(json.dumps({"providers": {"agentmoor": {
+            "baseUrl": endpoint + "/v1", "api": "openai-completions", "apiKey": "$OPENAI_API_KEY",
+            "models": [{"id": model, "name": model, "reasoning": False, "input": ["text"],
+                        "contextWindow": 128000, "maxTokens": 8192,
+                        "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}}],
+        }}}))
+        args = ["--mode", "json", "--provider", "agentmoor", "--model", model,
+                "--agent-dir", str(agent_dir), "--session-dir", str(history),
+                "--no-tools", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates",
+                "--no-themes", "--no-context-files", "--no-approve", "--offline"]
+        if session:
+            # Resume the actual restored JSONL, including its original native
+            # ID and message tree; the test never resubmits the old prompt.
+            matches = []
+            for file in history.glob("*.jsonl"):
+                with file.open() as transcript:
+                    header = json.loads(transcript.readline())
+                if header.get("type") == "session" and header.get("id") == session:
+                    matches.append(file)
+            if len(matches) != 1:
+                raise ValueError("Pi restore needs exactly one original session file")
+            args += ["--session", str(matches[0])]
+        else:
+            session = str(uuid.uuid4())
+            args += ["--session-id", session]
+        output = call(exe, *args, cwd=workspace, env=env, input_text=prompt)
+        validate_pi_turn(output, session, workspace)
+        return output
+    elif agent == "opencode":
         env["OPENCODE_CONFIG_CONTENT"] = json.dumps({"permission": "deny",
             "provider": {"openai": {"options": {"baseURL": endpoint + "/v1", "apiKey": "fixture"}}}})
         args = ["run", "--pure", "--model", "openai/gpt-4.1", "--format", "json"]
@@ -89,6 +177,8 @@ def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
             args += ["--session", session]
         # OpenCode quotes positional multi-word prompts. Stdin preserves the user's text.
         return call(exe, *args, cwd=workspace, env=env, input_text=prompt)
+    else:
+        raise ValueError("unsupported native agent: " + agent)
     return call(exe, *args, cwd=workspace, env=env)
 
 
@@ -99,7 +189,11 @@ def session_root(agent, state, workspace, exe, env):
         return next(p.parent for p in (state / "gemini").rglob("session-*.json*") if p.parent.name == "chats")
     if agent == "claude-code":
         return next(p.parent for p in (state / "claude/projects").glob("*/*.jsonl"))
-    return Path(env["XDG_DATA_HOME"])
+    if agent == "pi":
+        return Path(env["PI_CODING_AGENT_DIR"]) / "sessions"
+    if agent == "opencode":
+        return Path(env["XDG_DATA_HOME"])
+    raise ValueError("unsupported native agent: " + agent)
 
 
 def verify(agent, exe, root):
@@ -161,7 +255,7 @@ def verify(agent, exe, root):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("agent", choices=("claude-code", "codex", "gemini-cli", "opencode"))
+    p.add_argument("agent", choices=("claude-code", "codex", "gemini-cli", "opencode", "pi"))
     p.add_argument("executable", type=Path)
     args = p.parse_args()
     with tempfile.TemporaryDirectory(prefix="agentmoor-native-") as tmp:

@@ -1,0 +1,451 @@
+{
+  "schema": "agentmoor.pi-adapter-evidence.v1",
+  "date": "2026-11-29",
+  "linear": "INT-100",
+  "runtime": {
+    "id": "pi",
+    "version": "1.7.0",
+    "session_format": "pi-session-jsonl.v3",
+    "native_test_arch": "darwin-arm64",
+    "cluster_test_arch": "linux-arm64",
+    "linux_x64": "official checksum pinned; native CLI not executed on x64 in this acceptance"
+  },
+  "initial_source_and_failure": {
+    "source_commit": "d373ab9a5840dbc67004620f4f3ad8499bcb845c",
+    "started_at": "2026-11-28T15:02:11.111012+00:00",
+    "steps": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.028
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 74.188
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 1.634
+      },
+      {
+        "command": [
+          "python3",
+          "tests/native_roundtrip.py",
+          "pi",
+          "/private/tmp/agentmoor-pi-1.7.0-bxjtwbwq/unpacked/pi/pi"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 1.428
+      },
+      {
+        "command": [
+          "make",
+          "test-k8s",
+          "AGENT=pi"
+        ],
+        "exit_code": 2,
+        "duration_seconds": 454.303
+      }
+    ]
+  },
+  "fixed_single_runtime": {
+    "source_commit": "584d5413b7903106b2fbc3943fc99cedd4d4cc90",
+    "started_at": "2026-11-28T15:35:17.813215+00:00",
+    "steps": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.032
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 12.005
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.292
+      },
+      {
+        "command": [
+          "python3",
+          "tests/native_roundtrip.py",
+          "pi",
+          "/private/tmp/agentmoor-pi-1.7.0-bxjtwbwq/unpacked/pi/pi"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 1.453
+      },
+      {
+        "command": [
+          "make",
+          "test-k8s",
+          "AGENT=pi"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 341.257
+      }
+    ]
+  },
+  "full_five_runtime": {
+    "source_commit": "a41925e97918f4e5e3d2045237962978bda47aa6",
+    "started_at": "2026-11-28T15:41:53.307888+00:00",
+    "steps": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.043
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 5.428
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.279
+      },
+      {
+        "command": [
+          "make",
+          "test-k8s"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 588.582
+      }
+    ]
+  },
+  "failure_cause": "Old uniform array decoder rejected actual system content string. Fix decodes only assistant message_end content. Actual original wire fails old source and passes the correction; both independent overlays are preserved.",
+  "source_sha256": {
+    "internal/adapters/pi/contract_test.go": "c49fdef03bcbd4b0f3b528550adcb6a35d0c3931db2981f917a5c733e3dccdd2",
+    "internal/adapters/pi/pi.go": "c8de987a903763fc02e7650cdfb30b876f97cb55d6e3f7d90b13609dc83db9d9",
+    "internal/adapters/pi/session.go": "bc3dec872303b26f7946343294cb3fbfe42a4dfa05a6f80fcc72c78e1eef6bdb",
+    "internal/adapters/pi/session_test.go": "0c996033860e08b7d160568aaec71bfad4698bfbb469ded5a4372415da1719fb",
+    "internal/adapters/pi/task.go": "819163a4fc2f0e33c7190af7009dd5013fa17691b83b9335c974fa420d2bdf5e",
+    "internal/adapters/pi/task_test.go": "0b9bd906e9913df7d4959e48d41e209c5438c197a2a93d10d18ab9d57ae409b1"
+  },
+  "default_matrix_agents": [
+    "codex",
+    "gemini-cli",
+    "opencode",
+    "claude-code",
+    "pi"
+  ],
+  "actual_cluster_summary": {
+    "report_groups": 5,
+    "two_followup_groups": 5,
+    "followup_cancel_groups": 5,
+    "native_cancel_groups": 5,
+    "followup_turns": 10,
+    "native_cancel_seconds": [
+      "3.1",
+      "3.1",
+      "3.1",
+      "3.8",
+      "3.8"
+    ]
+  },
+  "cleanup": [
+    {
+      "log": "agentmoor-pi-checks-d373ab9-20261128.log",
+      "cluster": "agentmoor-0b9944bb772f",
+      "owned_containers": [],
+      "image_tags_absent": [
+        "agentmoor-contract:agentmoor-0b9944bb772f-pi"
+      ]
+    },
+    {
+      "log": "agentmoor-pi-fixed-checks-20261128.log",
+      "cluster": "agentmoor-7cac7235b561",
+      "owned_containers": [],
+      "image_tags_absent": [
+        "agentmoor-contract:agentmoor-7cac7235b561-pi"
+      ]
+    },
+    {
+      "log": "agentmoor-pi-full5-checks-20261128.log",
+      "cluster": "agentmoor-cc9f6028ef6d",
+      "owned_containers": [],
+      "image_tags_absent": [
+        "agentmoor-contract:agentmoor-cc9f6028ef6d-codex",
+        "agentmoor-contract:agentmoor-cc9f6028ef6d-gemini-cli",
+        "agentmoor-contract:agentmoor-cc9f6028ef6d-opencode",
+        "agentmoor-contract:agentmoor-cc9f6028ef6d-claude-code",
+        "agentmoor-contract:agentmoor-cc9f6028ef6d-pi"
+      ]
+    }
+  ],
+  "additional_checks": {
+    "native_semantic_controls": "18 controls, including actual wire and 15 semantic denials",
+    "installer": "actual official ARM64 complete extraction; wrong checksum, injected traversal and symlink parser metadata denied before extraction",
+    "auth": "actual official CLI, synthetic bang-prefixed API key preserved as Authorization data, tools absent, same original ID and prior history"
+  },
+  "limits": [
+    "Scripted model and synthetic data only; no live model certification.",
+    "Text and continuation only; no file-turn, native Skill execution or new untrusted gVisor provider.",
+    "Maintainer implementation is not real external SDK integration; SDK stays 0.x."
+  ],
+  "archive": {
+    "path": "pi-adapter-raw-2026-11-29.tar.gz",
+    "bytes": 35158,
+    "sha256": "1d3e67546881c39f9e6ee85f26165caba9bf24c5ff9d49180dbc953bafea6cb7"
+  },
+  "raw_archive_members": [
+    {
+      "path": "checks/agentmoor-pi-checks-d373ab9-20261128.json",
+      "bytes": 897,
+      "sha256": "8e4540eaf72a1619bf5161dd5c5e550e1d6cdbc53cc0376ea9df01e08597b727"
+    },
+    {
+      "path": "checks/agentmoor-pi-checks-d373ab9-20261128.log",
+      "bytes": 36139,
+      "sha256": "1fef26c84579585a2a238547e26e9c39c32691710ed06ea2f992f48ffebbcc10"
+    },
+    {
+      "path": "checks/agentmoor-pi-fixed-checks-20261128.json",
+      "bytes": 897,
+      "sha256": "0c63d1f872bc5f96291c36457dfcf7d316ad815c33e15c3bdd4024ac29de1c62"
+    },
+    {
+      "path": "checks/agentmoor-pi-fixed-checks-20261128.log",
+      "bytes": 34555,
+      "sha256": "1d12649a878e0694a30bb3bde3b8794d03aaa43b150f46fb54cb10ea296ac078"
+    },
+    {
+      "path": "checks/agentmoor-pi-full5-checks-20261128.json",
+      "bytes": 645,
+      "sha256": "aeb73a5b49b3e722fe7b60d573ed3df7bbaf301aa2eb172d8c25cb4ebe883c81"
+    },
+    {
+      "path": "checks/agentmoor-pi-full5-checks-20261128.log",
+      "bytes": 40087,
+      "sha256": "7207e70042ae4430f4d7f5825dba338925736eec97e8ebf33efc9b743f00273c"
+    },
+    {
+      "path": "checks/agentmoor-pi-first-failure-cleanup-20261128.json",
+      "bytes": 235,
+      "sha256": "e399e0db8152e27b64af00e3076df56a3aaf00373cd0b728bc1d8763746e9f55"
+    },
+    {
+      "path": "checks/agentmoor-pi-installer-controls-20261128.json",
+      "bytes": 821,
+      "sha256": "9f3711129c3632c665ecf512e5e1dc7e8ceff513f6487981a74473dd06bf1556"
+    },
+    {
+      "path": "checks/agentmoor-pi-native-semantic-controls-20261128.json",
+      "bytes": 2948,
+      "sha256": "23f63c286a9e216dd5250f50dcb226dce2a0954bee10eb80db59594d006748ff"
+    },
+    {
+      "path": "checks/agentmoor-pi-native-semantic-controls-20261128.log",
+      "bytes": 2948,
+      "sha256": "23f63c286a9e216dd5250f50dcb226dce2a0954bee10eb80db59594d006748ff"
+    },
+    {
+      "path": "checks/agentmoor-pi-native-semantic-controls-20261128.py",
+      "bytes": 5306,
+      "sha256": "45450e5114335f10dac11b4974f878e1c0d3165e01e3f626711242e773ffcd84"
+    },
+    {
+      "path": "actual-wire/result.json",
+      "bytes": 3298,
+      "sha256": "2c0ad7221790fddfeadba9683224948f4c3ceb33d538dc1ade4bd51ea835f39a"
+    },
+    {
+      "path": "actual-wire/stderr.log",
+      "bytes": 119,
+      "sha256": "6e62ffe08c588e0ae987f9169bcfbb731ea339d4314b1082b0aaf55c308f0143"
+    },
+    {
+      "path": "actual-wire/stdout.jsonl",
+      "bytes": 8436,
+      "sha256": "ec22a8ecd57df713a49269c9b8762d5a65ef641fc879e8ff8bade9b386a23bba"
+    },
+    {
+      "path": "wire-regression/fixed-overlay.json",
+      "bytes": 166,
+      "sha256": "d16a5d176c217920d574893449d33cd406e1c2c8b699a147dcbaaf25b351f694"
+    },
+    {
+      "path": "wire-regression/fixed.log",
+      "bytes": 164,
+      "sha256": "b7a77ced86475a52b6fecd261e7e12f2763a77e930a35678e77cc3f91abf8ee0"
+    },
+    {
+      "path": "wire-regression/old-overlay.json",
+      "bytes": 298,
+      "sha256": "2a7cc7b2948457df5cdb641587fb5ae3a1706537e23ac9a7a53e2c982aaf3d42"
+    },
+    {
+      "path": "wire-regression/old-task.go",
+      "bytes": 6641,
+      "sha256": "2ae5fa2c6cc967dcda172545e7fd08ebec33b1f39406cfc86963eca8b44c7c66"
+    },
+    {
+      "path": "wire-regression/old.log",
+      "bytes": 261,
+      "sha256": "849703f6331ee7c6e3f71b24fa9e75ca064b1c5a5c8b2e5c728d6f2fb580702a"
+    },
+    {
+      "path": "wire-regression/result.json",
+      "bytes": 1430,
+      "sha256": "b4c6768bb3f6ea3c3ee73b0c9a5a3d4e7ba2dd5ceb5042b2936d219d1c6dfa94"
+    },
+    {
+      "path": "wire-regression/wire_test.go",
+      "bytes": 420,
+      "sha256": "788e164cd59119da65c0885721d92969852e9c0dffe9e0cf19de179cb5bdf1c1"
+    },
+    {
+      "path": "independent-wire-regression/contract_test.go",
+      "bytes": 1468,
+      "sha256": "c49fdef03bcbd4b0f3b528550adcb6a35d0c3931db2981f917a5c733e3dccdd2"
+    },
+    {
+      "path": "independent-wire-regression/fixed-overlay.json",
+      "bytes": 169,
+      "sha256": "cda7dee5126392fbac68c5d3a13509f373190997a449ef5ef78efb7c5dab0dcf"
+    },
+    {
+      "path": "independent-wire-regression/fixed-result.json",
+      "bytes": 297,
+      "sha256": "5bdcc98afd8027f0d991d5774411e0a8c3202844cee457e2940ecee6660f5a04"
+    },
+    {
+      "path": "independent-wire-regression/fixed-source.json",
+      "bytes": 512,
+      "sha256": "6f2c5bdc94d0b4ea07af7f046d5126b853eeba118c169833c1abc9c0a67170c9"
+    },
+    {
+      "path": "independent-wire-regression/fixed.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "independent-wire-regression/fixed.stdout.log",
+      "bytes": 150,
+      "sha256": "1112086fb0bd1197d885279f946c4b8f2e6c8005dbe7832b48b3dfb8e10867b8"
+    },
+    {
+      "path": "independent-wire-regression/overlay.json",
+      "bytes": 1019,
+      "sha256": "257ad645a45d4dd6a52a901dd0dc7c5a227b3fa95b2009dec198b48315548e8d"
+    },
+    {
+      "path": "independent-wire-regression/pi.go",
+      "bytes": 733,
+      "sha256": "c8de987a903763fc02e7650cdfb30b876f97cb55d6e3f7d90b13609dc83db9d9"
+    },
+    {
+      "path": "independent-wire-regression/result.json",
+      "bytes": 296,
+      "sha256": "5687d87c2e600a4043731606e37e004d6947486c6f998db3e549bf3258966a0e"
+    },
+    {
+      "path": "independent-wire-regression/session.go",
+      "bytes": 2735,
+      "sha256": "bc3dec872303b26f7946343294cb3fbfe42a4dfa05a6f80fcc72c78e1eef6bdb"
+    },
+    {
+      "path": "independent-wire-regression/session_test.go",
+      "bytes": 3718,
+      "sha256": "0c996033860e08b7d160568aaec71bfad4698bfbb469ded5a4372415da1719fb"
+    },
+    {
+      "path": "independent-wire-regression/source.json",
+      "bytes": 685,
+      "sha256": "508ba1e80d8396888cd7e7f070e0ceaf52e23c27737bcffc233b63b4287acf39"
+    },
+    {
+      "path": "independent-wire-regression/task.go",
+      "bytes": 6641,
+      "sha256": "2ae5fa2c6cc967dcda172545e7fd08ebec33b1f39406cfc86963eca8b44c7c66"
+    },
+    {
+      "path": "independent-wire-regression/task_test.go",
+      "bytes": 7527,
+      "sha256": "ea8289062c3103153549dca20b4b839e8034185a632218a493af36962f5582ad"
+    },
+    {
+      "path": "independent-wire-regression/test.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "independent-wire-regression/test.stdout.log",
+      "bytes": 268,
+      "sha256": "c04a761a6dc3981490a64e6840a10c37775c5583c6604938abdbfdd74568b491"
+    },
+    {
+      "path": "independent-wire-regression/wire_test.go",
+      "bytes": 460,
+      "sha256": "34fb3587cd68c5879924db3df229ebd63ddf4a1462f1e9861af63bb17dfa950d"
+    },
+    {
+      "path": "auth-data/result.json",
+      "bytes": 1606,
+      "sha256": "3fa845f2d8b5af7034f249f4efedfa5790811c4c664380808d9564871d236998"
+    },
+    {
+      "path": "auth-data/turn1.jsonl",
+      "bytes": 8632,
+      "sha256": "7e38cb6292e99b57d52bb5abc84fac195e43ddef457b754a1788fb67b8216158"
+    },
+    {
+      "path": "auth-data/turn1.stderr",
+      "bytes": 119,
+      "sha256": "c0c9b38193e45791b633305ac259546ab422afb2935ddee1690a14e120db232b"
+    },
+    {
+      "path": "auth-data/turn2.jsonl",
+      "bytes": 3509,
+      "sha256": "64de63bca322de51478d8d92b817d5dfc8d9a9510848592afd411c82790c3772"
+    },
+    {
+      "path": "auth-data/turn2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "official/download.json",
+      "bytes": 224,
+      "sha256": "492fea3a240c0b2de9f07ae43275189e0d02cfb730cc100545b2a92a40c6eae7"
+    },
+    {
+      "path": "official/SHA256SUMS",
+      "bytes": 822,
+      "sha256": "cd1775f6f6540fb803d2ab966fd656348901c7f823603f9ffdf368f09f6055d7"
+    }
+  ]
+}

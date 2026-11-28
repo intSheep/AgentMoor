@@ -11,6 +11,8 @@
 
 本项目还有一个额外要求，即源实例销毁后仍能继续原会话。因此适配器保留运行时原始内容，Worker 通过受权的平台 API 发布不可变版本。登记资产、下载字节和实际续聊有独立的验证步骤。
 
+2026-11-28 扩展到 Pi 时，核对的是迁移后官方 `earendil-works/pi` 的固定 `v1.7.0`。其独立 Linux/macOS 发行包包含原生模块与资源，按官方摘要校验并保留完整目录。原生 v3 JSONL 的 header 给出 ID 与工作目录，显式 `--session` 加载原文件；跨 Pod 需要稳定的工作区路径。项目 `.pi/skills/` 与共享 `.agents/skills/` 属于资产来源，只有专属 `.pi/` 作为工作区识别证据。首批以关闭自动扩展和工具的文本模式接入，共用流程不增加 Pi 专属分支。[固定发行](https://github.com/earendil-works/pi/releases/tag/v1.7.0) · [原生会话格式](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/session-format.md) · [实现与验收](pi-adapter.md)
+
 ## 各运行时有什么差异
 
 | 运行时 | 项目 Skill 发现范围 | 会话接入 |
