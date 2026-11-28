@@ -40,3 +40,5 @@ make test-k8s AGENT=pi
 原生往返检查真实 CLI 创建会话、平台保存、删除原目录、恢复原文件后续聊；本机脚本模型确认新请求确实包含第一轮随机标记。集群契约通过公开 HTTP 检查文本报告、固定版本、执行中取消及两次新 Pod 原 ID 追问，不需要真实模型密钥。这些合成模型结果与真实模型、实际文件工具及强隔离运行分别记录。
 
 固定上游来源：[Pi v1.7.0](https://github.com/earendil-works/pi/releases/tag/v1.7.0) · [会话格式](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/session-format.md) · [自定义模型](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/models.md) · [CLI 参数](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/cli/args.ts)。Linux ARM64/x64 的发行校验和固定在[安装夹具](../tests/kubernetes/install_native.py)，实际版本和通过范围见[验收矩阵](mvp.md)。
+
+2026-11-28 至 29 日，修复源码 `584d541` 的原生 macOS ARM64 往返、Linux ARM64 单 CLI 集群验收通过；`a41925e` 的完整五 CLI 矩阵和 `make fmt/check/demo` 通过。保留首版集群失败与真实 system 字符串事件解析的修复前后对照，完整包校验、同 ID 历史、密钥按数据处理、具名拒绝和资源清理均有独立记录。[源码与原始证据](evidence/pi-adapter-2026-11-29.json)。Linux x64 仅固定了官方安装摘要，本轮没有执行该架构的真实 CLI。
