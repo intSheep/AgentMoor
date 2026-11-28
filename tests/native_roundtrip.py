@@ -167,8 +167,12 @@ def validate_kimi_turn(output, native, workspace, session=None, previous_wire=b"
         raise ValueError("Kimi returned no assistant text")
     directory = kimi_session_directory(native, native_id)
     state = json.loads((directory / "state.json").read_bytes())
+    # SessionMeta.lastTurnReason is an optional asynchronous outcome mirror.
+    # Only omission is permitted; explicit null or a conflicting value fails.
+    # Completion is established below from this invocation's durable wire.
     if (not isinstance(state, dict) or state.get("version") != 2 or state.get("id") != native_id or state.get("cwd") != str(workspace.resolve())
-            or state.get("archived") is not False or state.get("lastTurnReason") != "completed"):
+            or state.get("archived") is not False
+            or "lastTurnReason" in state and state["lastTurnReason"] != "completed"):
         raise ValueError("Kimi returned an incomplete or mismatched session state")
     wire = (directory / "agents/main/wire.jsonl").read_bytes()
     if (len(wire) > 32 << 20 or not wire.endswith(b"\n") or not wire.startswith(previous_wire)

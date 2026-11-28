@@ -229,3 +229,42 @@ func TestTextSessionRejectsExecutableFilesAndState(t *testing.T) {
 		t.Fatal("rejected synthetic supported text session", err)
 	}
 }
+
+func TestOmittedOutcomeSummaryStillRequiresCompleteWire(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		wire   func([]wireRecord) []byte
+		accept bool
+	}{
+		{"complete-wire", func(r []wireRecord) []byte { return encodeWire(t, r) }, true},
+		{"missing-prompt-completion", func(r []wireRecord) []byte { return encodeWire(t, r[:11]) }, false},
+		{"missing-turn-end", func(r []wireRecord) []byte { return encodeWire(t, append(r[:10], r[11:]...)) }, false},
+		{"truncated-wire", func(r []wireRecord) []byte { return bytes.TrimSuffix(encodeWire(t, r), []byte("\n")) }, false},
+		{"new-unfinished-step", func([]wireRecord) []byte { return encodeWire(t, textWire("old answer", "new answer")[:15]) }, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			writeTextSession(t, dir)
+			replaceKimiFile(t, filepath.Join(dir, "state.json"), `,"lastTurnReason":"completed"`, "")
+			writeKimiFile(t, filepath.Join(dir, "agents/main/wire.jsonl"), tc.wire(textWire("answer")))
+			proof, err := inspectTextSession(t.Context(), dir, testSessionID, "/synthetic/workspace")
+			if tc.accept {
+				if err != nil || proof.Text != "answer" || !proof.Complete {
+					t.Fatal("optional summary rejected despite complete durable proof", proof, err)
+				}
+			} else if err == nil {
+				t.Fatal("omitting the summary bypassed complete durable proof")
+			}
+		})
+	}
+	for _, value := range []string{`null`, `"failed"`, `"cancelled"`, `"unknown"`, `42`} {
+		t.Run("present-"+value, func(t *testing.T) {
+			dir := t.TempDir()
+			writeTextSession(t, dir)
+			replaceKimiFile(t, filepath.Join(dir, "state.json"), `"lastTurnReason":"completed"`, `"lastTurnReason":`+value)
+			if _, err := inspectTextSession(t.Context(), dir, testSessionID, "/synthetic/workspace"); err == nil {
+				t.Fatal("accepted invalid or contradictory explicit outcome summary")
+			}
+		})
+	}
+}

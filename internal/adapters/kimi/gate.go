@@ -168,8 +168,14 @@ func safeState(root *os.Root, id, cwd string) error {
 		return err
 	}
 	o, err := object(raw)
-	if err != nil || onlyKeys(o, "id", "version", "cwd", "archived", "agents", "custom", "lastTurnReason", "createdAt", "updatedAt", "isCustomTitle", "title", "lastPrompt") != nil || equalField(o, "id", id) != nil || equalField(o, "cwd", cwd) != nil || equalField(o, "lastTurnReason", "completed") != nil {
+	if err != nil || onlyKeys(o, "id", "version", "cwd", "archived", "agents", "custom", "lastTurnReason", "createdAt", "updatedAt", "isCustomTitle", "title", "lastPrompt") != nil || equalField(o, "id", id) != nil || equalField(o, "cwd", cwd) != nil {
 		return fmt.Errorf("unsupported Kimi session state")
+	}
+	// Kimi 2.8.1 SessionMeta makes this summary optional. Its outcome mirror
+	// updates it asynchronously and can reconstruct it from durable turn events.
+	// An absent summary never replaces the complete wire proof checked below.
+	if _, ok := o["lastTurnReason"]; ok && equalField(o, "lastTurnReason", "completed") != nil {
+		return fmt.Errorf("unsupported Kimi session outcome summary")
 	}
 	version, err := numberField(o, "version")
 	if err != nil || version != 2 || !bytes.Equal(bytes.TrimSpace(o["archived"]), []byte("false")) {
