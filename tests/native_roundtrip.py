@@ -54,6 +54,10 @@ def runtime_env(state, endpoint):
            "CLAUDE_CONFIG_DIR": str(state / "claude"), "CODEX_HOME": str(state / "codex"),
            "GEMINI_CLI_HOME": str(state / "gemini"), "GEMINI_API_KEY": "fixture",
            "PI_CODING_AGENT_DIR": str(state / ".pi/agent"), "PI_OFFLINE": "1",
+           "KIMI_CODE_HOME": str(state / ".kimi-code"), "KIMI_CODE_TRUST_WORKSPACE": "0",
+           "KIMI_CODE_NO_AUTO_UPDATE": "1", "KIMI_DISABLE_TELEMETRY": "1", "KIMI_DISABLE_CRON": "1",
+           "KIMI_CODE_WATCH": "0", "KIMI_CODE_BACKGROUND_KEEP_ALIVE_ON_EXIT": "0",
+           "KIMI_CODE_BACKGROUND_PRINT_BACKGROUND_MODE": "exit",
            "ANTHROPIC_BASE_URL": endpoint, "ANTHROPIC_API_KEY": "fixture",
            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "GOOGLE_GEMINI_BASE_URL": endpoint,
            "OPENAI_API_KEY": "fixture", "OPENCODE_DISABLE_AUTOUPDATE": "1",
@@ -121,6 +125,126 @@ def validate_pi_turn(output, session, workspace):
         raise ValueError("Pi did not finish a nonempty successful assistant turn")
 
 
+KIMI_TEXT_PROMPT = "You are a text-only assistant. Reply directly without tools."
+
+
+def kimi_session_directory(native, session):
+    if (not isinstance(session, str) or not session.startswith("session_")
+            or str(uuid.UUID(session.removeprefix("session_"))) != session.removeprefix("session_")):
+        raise ValueError("Kimi returned an invalid native session ID")
+    matches = list((native / "sessions").glob("*/" + session + "/state.json"))
+    if len(matches) != 1:
+        raise ValueError("Kimi needs exactly one assigned native session tree")
+    return matches[0].parent
+
+
+def kimi_records(raw):
+    # Like stdout, the persisted wire is JSONL, split only at LF.
+    lines = raw.split(b"\n") if isinstance(raw, bytes) else raw.split("\n")
+    try:
+        records = [json.loads(line) for line in lines if line.strip()]
+    except (ValueError, TypeError) as error:
+        raise ValueError("Kimi returned invalid JSONL") from error
+    if not records or any(not isinstance(record, dict) for record in records):
+        raise ValueError("Kimi returned no structured records")
+    return records
+
+
+def validate_kimi_turn(output, native, workspace, session=None, previous_wire=b""):
+    events = kimi_records(output)
+    hints = [event for event in events if event.get("role") == "meta" and event.get("type") == "session.resume_hint"]
+    if (events[0].get("role") != "meta" or events[0].get("type") != "system.version"
+            or events[0].get("version") != "2.8.1" or len(hints) != 1 or events[-1] != hints[0]
+            or any(event.get("role") == "error" or event.get("error") is not None for event in events)):
+        raise ValueError("Kimi omitted its successful version and session events")
+    native_id = hints[0].get("session_id")
+    if session is not None and native_id != session:
+        raise ValueError("Kimi changed the assigned native session ID")
+    if any(event.get("role") == "tool" or event.get("tool_calls") not in (None, []) for event in events):
+        raise ValueError("Kimi emitted a tool event in stdout")
+    replies = [event.get("content") for event in events if event.get("role") == "assistant"]
+    if not replies or any(not isinstance(text, str) for text in replies) or not "".join(replies).strip():
+        raise ValueError("Kimi returned no assistant text")
+    directory = kimi_session_directory(native, native_id)
+    state = json.loads((directory / "state.json").read_bytes())
+    if (not isinstance(state, dict) or state.get("version") != 2 or state.get("id") != native_id or state.get("cwd") != str(workspace.resolve())
+            or state.get("archived") is not False or state.get("lastTurnReason") != "completed"):
+        raise ValueError("Kimi returned an incomplete or mismatched session state")
+    wire = (directory / "agents/main/wire.jsonl").read_bytes()
+    if (len(wire) > 32 << 20 or not wire.endswith(b"\n") or not wire.startswith(previous_wire)
+            or len(wire) <= len(previous_wire) or previous_wire and not previous_wire.endswith(b"\n")):
+        raise ValueError("Kimi did not append the current native turn to its original wire")
+    records = kimi_records(wire)
+    profiles = [record for record in records if record.get("type") == "profile.bind" and record.get("agentId") == "main"]
+    if not profiles:
+        raise ValueError("Kimi omitted its text-only native profile")
+    profile = profiles[-1]
+    if (profile.get("profileName") != "agentmoor-text" or profile.get("modelAlias") != "agentmoor"
+            or profile.get("systemPrompt") != KIMI_TEXT_PROMPT or profile.get("activeToolNames") != []
+            or profile.get("subagents") != [] or profile.get("disallowedTools") != ["select_tools"]):
+        raise ValueError("Kimi changed its assigned text-only native profile")
+    fresh = kimi_records(wire[len(previous_wire):])
+    for record in fresh:
+        if record.get("type") == "context.append_loop_event":
+            event = record.get("event")
+            if (record.get("agentId") != "main" or not isinstance(event, dict)
+                    or event.get("type") not in ("step.begin", "content.part", "step.end")):
+                raise ValueError("Kimi emitted a tool or unsupported non-text loop event")
+    prompts = [(index, record) for index, record in enumerate(fresh)
+               if record.get("type") == "turn.prompt" and record.get("agentId") == "main"]
+    if len(prompts) != 1:
+        raise ValueError("Kimi did not persist exactly one new main turn")
+    begin, prompt = prompts[0]
+    turn_id, prompt_id = prompt.get("turnId"), prompt.get("promptId")
+    if type(turn_id) is not int or turn_id < 0 or not isinstance(prompt_id, str) or not prompt_id:
+        raise ValueError("Kimi omitted the current turn identity")
+    steps = [(index, record["event"]) for index, record in enumerate(fresh)
+             if record.get("type") == "context.append_loop_event" and record.get("agentId") == "main"
+             and isinstance(record.get("event"), dict) and record["event"].get("type") == "step.end"
+             and record["event"].get("turnId") == str(turn_id)]
+    ended = [(index, record) for index, record in enumerate(fresh)
+             if record.get("type") == "turn.ended" and record.get("agentId") == "main"
+             and record.get("turnId") == turn_id]
+    completed = [(index, record) for index, record in enumerate(fresh)
+                 if record.get("type") == "prompt.completed" and record.get("agentId") == "main"
+                 and record.get("promptId") == prompt_id]
+    if (not steps or len(ended) != 1 or len(completed) != 1
+            or steps[-1][1].get("finishReason") != "end_turn"
+            or steps[-1][1].get("providerFinishReason") != "completed"
+            or steps[-1][1].get("rawFinishReason") != "stop"
+            or ended[0][1].get("reason") != "completed" or ended[0][1].get("continuation") != "none"
+            or completed[0][1].get("reason") != "completed"
+            or not begin < steps[-1][0] < ended[0][0] < completed[0][0]):
+        raise ValueError("Kimi did not complete the current native model turn successfully")
+    # journal.ts persists complete content parts, not streaming deltas. Bind
+    # stdout to this turn's sole completed step rather than trusting a hint or
+    # an assistant line that could be stale or partial.
+    starts = [(index, record["event"]) for index, record in enumerate(fresh)
+              if record.get("type") == "context.append_loop_event" and record.get("agentId") == "main"
+              and isinstance(record.get("event"), dict) and record["event"].get("type") == "step.begin"]
+    if (len(steps) != 1 or len(starts) != 1 or type(steps[0][1].get("step")) is not int
+            or steps[0][1]["step"] != 1 or type(starts[0][1].get("step")) is not int or starts[0][1]["step"] != 1
+            or starts[0][1].get("turnId") != str(turn_id) or not isinstance(starts[0][1].get("uuid"), str) or not starts[0][1]["uuid"]
+            or starts[0][1]["uuid"] != steps[0][1].get("uuid") or not begin < starts[0][0] < steps[0][0]):
+        raise ValueError("Kimi did not bind one current text step to its terminal event")
+    parts = [(index, record["event"]) for index, record in enumerate(fresh)
+             if record.get("type") == "context.append_loop_event" and record.get("agentId") == "main"
+             and isinstance(record.get("event"), dict) and record["event"].get("type") == "content.part"]
+    text = []
+    for block, (index, event) in enumerate(parts):
+        part = event.get("part")
+        if (not starts[0][0] < index < steps[0][0] or event.get("turnId") != str(turn_id)
+                or event.get("stepUuid") != starts[0][1]["uuid"] or type(event.get("step")) is not int or event["step"] != 1
+                or type(event.get("block")) is not int or event["block"] != block or not isinstance(part, dict)):
+            raise ValueError("Kimi returned an unbound or out-of-order content part")
+        if part.get("type") != "text" or not isinstance(part.get("text"), str):
+            raise ValueError("Kimi returned an invalid non-text native part")
+        text.append(part["text"])
+    if not text or not "".join(text).strip() or "".join(replies) != "".join(text):
+        raise ValueError("Kimi stdout differs from the current persisted native answer")
+    return native_id
+
+
 def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
     if agent == "claude-code":
         args = ["--bare", "--setting-sources", "", "--tools", "", "--model", "claude-sonnet-4-6",
@@ -136,6 +260,48 @@ def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
         args = ["--skip-trust", "-m", "gemini-2.5-flash", "-p", prompt, "--output-format", "json"]
         if session:
             args.extend(["--resume", session])
+    elif agent == "kimi":
+        native = Path(env["KIMI_CODE_HOME"])
+        native.mkdir(parents=True, exist_ok=True)
+        skills = native / "skills"
+        skills.mkdir(exist_ok=True)
+        (native / "config.toml").write_text(f'''default_model = "agentmoor"
+telemetry = false
+auto_session_title = false
+builtin_product_skills = false
+hooks = []
+[providers.agentmoor]
+type = "openai"
+base_url = {json.dumps(endpoint + "/v1")}
+api_key_env = "OPENAI_API_KEY"
+[models.agentmoor]
+provider = "agentmoor"
+model = "agentmoor-test"
+max_context_size = 262144
+[thinking]
+enabled = false
+[workspace]
+require_trust = true
+[tools]
+disabled = ["select_tools"]
+[loop_control]
+max_steps_per_turn = 1
+max_attempts_per_step = 1
+''')
+        args = ["--skills-dir", str(skills), "-m", "agentmoor", "-p", prompt, "--output-format", "stream-json"]
+        previous_wire = b""
+        if session:
+            directory = kimi_session_directory(native, session)
+            previous_wire = (directory / "agents/main/wire.jsonl").read_bytes()
+            args += ["--session", session]
+        else:
+            profile = native / "text-agent.md"
+            profile.write_text("---\nname: agentmoor-text\ndescription: AgentMoor text-only task\ntools: []\n"
+                               "subagents: []\ndisallowedTools: [select_tools]\n---\n" + KIMI_TEXT_PROMPT + "\n")
+            args += ["--agent-file", str(profile)]
+        output = call(exe, *args, cwd=workspace, env=env)
+        validate_kimi_turn(output, native, workspace, session, previous_wire)
+        return output
     elif agent == "pi":
         agent_dir = Path(env["PI_CODING_AGENT_DIR"])
         history = agent_dir / "sessions"
@@ -191,6 +357,8 @@ def session_root(agent, state, workspace, exe, env):
         return next(p.parent for p in (state / "claude/projects").glob("*/*.jsonl"))
     if agent == "pi":
         return Path(env["PI_CODING_AGENT_DIR"]) / "sessions"
+    if agent == "kimi":
+        return Path(env["KIMI_CODE_HOME"]) / "sessions"
     if agent == "opencode":
         return Path(env["XDG_DATA_HOME"])
     raise ValueError("unsupported native agent: " + agent)
@@ -255,7 +423,7 @@ def verify(agent, exe, root):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("agent", choices=("claude-code", "codex", "gemini-cli", "opencode", "pi"))
+    p.add_argument("agent", choices=("claude-code", "codex", "gemini-cli", "opencode", "pi", "kimi"))
     p.add_argument("executable", type=Path)
     args = p.parse_args()
     with tempfile.TemporaryDirectory(prefix="agentmoor-native-") as tmp:

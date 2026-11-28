@@ -1,10 +1,12 @@
 """Native settings for the Kubernetes contract's synthetic provider."""
 
 ENDPOINT = "http://model:8080"
-BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi"}
+BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi", "kimi": "kimi"}
 
 
 def environment(agent):
+    if agent == "kimi":
+        return {"OPENAI_BASE_URL": ENDPOINT + "/v1", "OPENAI_API_KEY": "fixture", "KIMI_MODEL": "agentmoor-test"}
     if agent == "pi":
         return {"OPENAI_BASE_URL": ENDPOINT + "/v1", "OPENAI_API_KEY": "fixture", "PI_MODEL": "agentmoor-test"}
     if agent == "opencode":
