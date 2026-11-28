@@ -4,7 +4,7 @@ AgentMoor lets a SaaS application run tasks with native agent CLIs on Kubernetes
 
 For example, your app can ask an agent to total a CSV, download the report, and delete the Pod. If a user later asks how the agent calculated a number, the app sends the question with the same session ID. With follow-up scheduling enabled, AgentMoor starts a new Pod, restores the workspace and native session, and makes the answer available for download.
 
-Codex CLI, Gemini CLI, OpenCode, and Claude Code share one HTTPS API for submitting tasks, checking progress, cancelling work, and downloading a specific version of a result. Each adapter handles its agent's native formats. AgentMoor manages ownership, versions, checksums, and access. [SaaS API and Kubernetes setup](docs/task-contract.md)
+Codex CLI, Gemini CLI, OpenCode, Claude Code, and Pi share one HTTPS API for submitting tasks, checking progress, cancelling work, and downloading a specific version of a result. Each adapter handles its agent's native formats. AgentMoor manages ownership, versions, checksums, and access. [SaaS API and Kubernetes setup](docs/task-contract.md) · [Pi setup and scope](docs/pi-adapter.md)
 
 **v0.1 technical preview** · [MIT license](LICENSE). The acceptance tests run real agent CLIs against a simulated model endpoint in a local kind cluster. They cover task delivery, cancellation during execution, and two consecutive follow-ups in fresh Pods. If you try your own SaaS workflow with a live model, include the CLI and model versions when sharing results. [Test results](docs/mvp.md) · [Contributing](CONTRIBUTING.md)
 
@@ -90,7 +90,7 @@ The linked guides are in Chinese.
 | [Untrusted execution boundary](docs/security-boundary.md) | The customer-code decision, required separation from trusted workers, and the remaining sandbox acceptance work. |
 | [gVisor runtime feasibility](docs/gvisor-feasibility.md) | Reproduce a pinned real runsc/systrap Pod and a missing-handler denial in a disposable kind cluster; separate from application isolation acceptance. |
 | [v0.1 acceptance results](docs/mvp.md) | Tested CLI versions, product requirements, test coverage, and known limits. |
-| [Adapter research](docs/research.md) | Design references from Magpie, CC Switch, and the four supported agents. |
+| [Adapter research](docs/research.md) | Design references from Magpie, CC Switch, and the supported agents. |
 | [Go Adapter SDK](docs/adapter-sdk.md) | Install a fixed 0.x preview, implement public interfaces, and reuse the asset contract suite outside this repository. |
 | [Repository guide](AGENTS.md) | Code layout, adapter conventions, and checks to run before submitting a change. |
 | [Workspace upload baseline](docs/workspace-upload-baseline.md) | Measure actual upload bytes for large synthetic workspaces and check fixed-version recovery. |

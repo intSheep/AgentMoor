@@ -1,10 +1,12 @@
 """Native settings for the Kubernetes contract's synthetic provider."""
 
 ENDPOINT = "http://model:8080"
-BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode"}
+BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi"}
 
 
 def environment(agent):
+    if agent == "pi":
+        return {"OPENAI_BASE_URL": ENDPOINT + "/v1", "OPENAI_API_KEY": "fixture", "PI_MODEL": "agentmoor-test"}
     if agent == "opencode":
         return {"XDG_DATA_HOME": "/run/task/native/data", "XDG_CONFIG_HOME": "/run/task/native/config",
                 "XDG_STATE_HOME": "/run/task/native/state", "XDG_CACHE_HOME": "/run/task/native/cache",

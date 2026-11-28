@@ -15,6 +15,7 @@ import (
 	"github.com/intSheep/AgentMoor/internal/adapters/codex"
 	"github.com/intSheep/AgentMoor/internal/adapters/gemini"
 	"github.com/intSheep/AgentMoor/internal/adapters/opencode"
+	"github.com/intSheep/AgentMoor/internal/adapters/pi"
 )
 
 const usage = `Usage:
@@ -56,7 +57,7 @@ type match struct {
 }
 
 func run(ctx context.Context, args []string, out io.Writer) error {
-	registry, err := adapter.NewRegistry(claudecode.New(), codex.New(), gemini.New(), opencode.New())
+	registry, err := adapter.NewRegistry(claudecode.New(), codex.New(), gemini.New(), opencode.New(), pi.New())
 	if err != nil {
 		return err
 	}

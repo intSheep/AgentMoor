@@ -1,6 +1,6 @@
 """Install the selected, checksum-pinned CLI into the disposable Linux test image."""
 from contextlib import contextmanager
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import base64
 import hashlib
 import platform
@@ -28,6 +28,47 @@ def binary(url, digest, member, executable):
     with verified_package(url, digest) as tar, dest.open("wb") as out:
         shutil.copyfileobj(tar.extractfile(member), out)
     dest.chmod(0o755)
+
+
+def pi_bundle(architecture):
+    # The official standalone release uses files relative to pi/pi. Keep the
+    # complete verified bundle, including native modules, themes and resources.
+    digests = {
+        "arm64": "cd209cfc90fb94fb4b00ccd785a8d64a4a154f924e52f88febeb6cf36d5c9a24",
+        "x64": "42f7ed67e83f727fe51dd2746d50dc45c7d1784159a9518296a282402ac68f4a",
+    }
+    url = f"https://github.com/earendil-works/pi/releases/download/v1.7.0/pi-linux-{architecture}.tar.gz"
+    with tempfile.TemporaryFile() as archive, urllib.request.urlopen(url, timeout=120) as response:
+        size = 0
+        while chunk := response.read(1 << 20):
+            size += len(chunk)
+            if size > 256 << 20:
+                raise ValueError("Pi archive exceeds download bound")
+            archive.write(chunk)
+        archive.seek(0)
+        if hashlib.file_digest(archive, "sha256").hexdigest() != digests[architecture]:
+            raise ValueError("Pi package checksum mismatch")
+        archive.seek(0)
+        with tarfile.open(fileobj=archive, mode="r:gz") as tar:
+            members = tar.getmembers()
+            if len(members) > 4096 or sum(member.size for member in members) > 512 << 20:
+                raise ValueError("Pi extracted bundle exceeds bound")
+            names = set()
+            for member in members:
+                path = PurePosixPath(member.name)
+                if (path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] != "pi"
+                        or not (member.isfile() or member.isdir()) or str(path) in names):
+                    raise ValueError("unsafe Pi bundle member")
+                names.add(str(path))
+            if "pi/pi" not in names or "pi/package.json" not in names:
+                raise ValueError("Pi bundle is missing its executable or package metadata")
+            Path("/opt/pi").mkdir(parents=True, exist_ok=False)
+            tar.extractall("/opt", filter="data")
+    executable = Path("/opt/pi/pi")
+    if executable.is_symlink() or not executable.is_file():
+        raise ValueError("Pi executable must be a regular file")
+    executable.chmod(0o755)
+    Path("/usr/local/bin/pi").symlink_to(executable)
 
 
 arch = {"aarch64": "arm64", "x86_64": "x64"}[platform.machine()]
@@ -70,6 +111,9 @@ elif agent == "gemini-cli":
     script = Path("/opt/gemini/package/bundle/gemini.js")
     script.chmod(0o755)
     Path("/usr/local/bin/gemini").symlink_to(script)
+    sys.exit(0)
+elif agent == "pi":
+    pi_bundle(arch)
     sys.exit(0)
 else:
     raise ValueError(agent)

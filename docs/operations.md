@@ -202,7 +202,7 @@ make build
 python3 tests/native_roundtrip.py codex /absolute/path/to/codex
 ```
 
-第一个参数也可以是 `claude-code`、`gemini-cli` 或 `opencode`。本次使用的精确版本见[验收矩阵](mvp.md)。测试给 CLI 创建独立临时主目录和合成凭据，并让它向本机模拟模型发出两轮请求。
+第一个参数也可以是 `claude-code`、`gemini-cli`、`opencode` 或 `pi`。本次使用的精确版本见[验收矩阵](mvp.md)。测试给 CLI 创建独立临时主目录和合成凭据，并让它向本机模拟模型发出两轮请求。Pi 的发行目录、模型端点和会话路径约束见[适配说明](pi-adapter.md)。
 
 ## 可选：开启工作区增量上传
 
