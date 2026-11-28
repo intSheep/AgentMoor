@@ -17,7 +17,7 @@
 
 新增 `pi` 适配器，精确 CLI 输出为 `1.7.0`。它保存原生 v3 JSONL header 的 ID、工作目录、原文件名与字节，声明文本首轮和同 ID 继续执行。Skill 发现覆盖 `.pi/skills/` 与 `.agents/skills/`，工作区身份只使用专属 `.pi/`。
 
-`584d541` 的 `make fmt/check/demo`、真实 macOS ARM64 原生会话销毁恢复与 `make test-k8s AGENT=pi` 均通过。Linux ARM64 使用官方完整发行包、固定摘要和脚本 Chat Completions 端点，实际经过公开 HTTP 报告交付、两次新 Pod 原会话追问与执行中取消。首版 `d373ab9` 的真实集群失败单独保留：系统消息 content 是字符串，统一数组解析误拒绝；修复后只解析 assistant 的权威结果，并保持完整 settled、未取消、未重试、原 ID/CWD 门槛。两份独立实际 wire 对照均确认旧失败、新通过。
+`584d541` 的 `make fmt/check/demo`、真实 macOS ARM64 原生会话销毁恢复与 `make test-k8s AGENT=pi` 均通过。Linux ARM64 使用官方完整发行包、固定摘要和脚本 Chat Completions 端点，实际经过公开 HTTP 报告交付、两次新 Pod 原会话追问与执行中取消。首版 `d373ab9` 的真实集群失败单独保留：系统消息 content 是字符串，统一数组解析误拒绝；修复后只解析 assistant 的权威结果，并保持完整 settled、未取消、最终 `willRetry=false`、原 ID/CWD 门槛。两份独立实际 wire 对照均确认旧失败、新通过。
 
 Pi 加入默认集群矩阵后，`a41925e` 于 2026-11-28 至 29 日完成 `make fmt/check/demo` 和完整五 CLI `make test-k8s`：20 组报告、两次追问、追问取消和原生回合取消检查通过，共 10 次新 Pod 追问；专属集群、容器与五个镜像标签均核实清理。初始失败、真实 wire 对照、固定发行摘要、单 CLI 与完整矩阵保留各自来源。[完整来源与原始日志](evidence/pi-adapter-2026-11-29.json)
 
