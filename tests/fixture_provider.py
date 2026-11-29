@@ -99,7 +99,7 @@ class Handler(BaseHTTPRequestHandler):
             chunks = [{"index": 0, "delta": {"role": "assistant", "content": answer}, "finish_reason": None},
                       {"index": 0, "delta": {}, "finish_reason": "stop"}]
             events = [("", {**common, "choices": [x]}) for x in chunks]
-            if copilot:
+            if copilot or body.get("model") == "agentmoor-qwen-test":
                 events.append(("", {**common, "choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 3, "total_tokens": 13}}))
             return self.events(events, done=True)
         self.send_error(404)

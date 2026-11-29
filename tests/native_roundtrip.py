@@ -21,13 +21,17 @@ from fixture_provider import Handler
 MOOR = str(Path(__file__).resolve().parents[1] / "bin/agentmoor")
 
 
-def call(*args, cwd, env, timeout=60, input_text=None):
+def call(*args, cwd, env, timeout=60, input_text=None, raw_output=False):
     command = list(map(str, args))
-    proc = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True,
-                          stdin=subprocess.DEVNULL if input_text is None else None, input=input_text, timeout=timeout)
+    input_data = input_text.encode() if raw_output and input_text is not None else input_text
+    proc = subprocess.run(command, cwd=cwd, env=env, text=not raw_output, capture_output=True,
+                          stdin=subprocess.DEVNULL if input_text is None else None, input=input_data, timeout=timeout)
     if proc.returncode:
-        raise RuntimeError(f"{Path(command[0]).name} exited {proc.returncode}: {(proc.stderr + proc.stdout)[-1800:]}")
-    return proc.stdout.strip()
+        detail = proc.stderr + proc.stdout
+        if raw_output:
+            detail = detail.decode(errors="replace")
+        raise RuntimeError(f"{Path(command[0]).name} exited {proc.returncode}: {detail[-1800:]}")
+    return proc.stdout if raw_output else proc.stdout.strip()
 
 
 @contextmanager
@@ -48,6 +52,28 @@ def platform_service(root, env):
 def runtime_env(state, endpoint, agent=None):
     # Give the child process its own genuine user/config directories and no inherited credentials.
     state.mkdir(parents=True, exist_ok=True)
+    if agent == "qwen-code":
+        home = state / "home"
+        env = {"PATH": os.environ["PATH"], "LANG": "en_US.UTF-8", "HOME": str(home), "CI": "true", "NO_COLOR": "1",
+               "QWEN_HOME": str(home / ".qwen"), "QWEN_RUNTIME_DIR": str(home / ".qwen"),
+               "QWEN_CONVERSATIONS_DIR": str(home / ".qwen/conversations"),
+               "QWEN_CODE_MCP_APPROVALS_PATH": str(home / ".qwen/mcp-approvals.json"),
+               "QWEN_CODE_HOOK_APPROVALS_PATH": str(home / ".qwen/hook-approvals.json"),
+               "QWEN_CODE_TRUSTED_FOLDERS_PATH": str(home / ".qwen/trusted-folders.json"),
+               "QWEN_CODE_SYSTEM_SETTINGS_PATH": str(home / "system-settings.json"),
+               "QWEN_CODE_SYSTEM_DEFAULTS_PATH": str(home / "system-defaults.json"),
+               "TMPDIR": str(state / "tmp"), "XDG_CONFIG_HOME": str(state / "config"), "XDG_DATA_HOME": str(state / "data"),
+               "XDG_STATE_HOME": str(state / "state"), "XDG_CACHE_HOME": str(state / "cache"),
+               "NODE_DISABLE_COMPILE_CACHE": "1", "DO_NOT_TRACK": "1", "DISABLE_TELEMETRY": "1",
+               "NO_PROXY": "127.0.0.1,localhost", "QWEN_CODE_MAX_OUTPUT_TOKENS": "1024",
+               "OPENAI_API_KEY": "fixture", "OPENAI_BASE_URL": endpoint + "/v1", "OPENAI_MODEL": "agentmoor-qwen-test"}
+        for key in ("HOME", "QWEN_HOME", "QWEN_CONVERSATIONS_DIR", "TMPDIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"):
+            Path(env[key]).mkdir(parents=True, exist_ok=True, mode=0o700)
+        settings = Path(env["QWEN_CODE_SYSTEM_SETTINGS_PATH"])
+        settings.write_text(json.dumps({"disableAllHooks": True}))
+        settings.chmod(0o600)
+        Path(env["QWEN_CODE_SYSTEM_DEFAULTS_PATH"]).write_text("{}")
+        return env
     if agent == "copilot":
         home = state / "home"
         env = {"PATH": os.environ["PATH"], "LANG": "en_US.UTF-8", "HOME": str(home), "CI": "true", "NO_COLOR": "1",
@@ -271,6 +297,35 @@ def validate_kimi_turn(output, native, workspace, session=None, previous_wire=b"
 
 
 def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
+    if agent == "qwen-code":
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "kubernetes"))
+        from qwen_journal import current_turn, check_stdout
+        import io
+        import tarfile
+        control = Path(env["HOME"]).parent / "controller"
+        control.mkdir(mode=0o700, exist_ok=True)
+        projects = Path(env["QWEN_HOME"]) / "projects"
+        previous = b""
+        if session:
+            files = list(projects.glob("*/chats/" + session + ".jsonl"))
+            assert len(files) == 1
+            previous = files[0].read_bytes()
+        else:
+            session = str(uuid.uuid4())
+        args = ["--auth-type", "openai", "--bare", "--model", "agentmoor-qwen-test", "--advisor", "off", "--workflow-mode", "off",
+                "--output-format", "stream-json", "--chat-recording", "true", "--max-tool-calls", "0", "--exclude-tools",
+                "read_file", "run_shell_command", "get_goal", "update_goal", "notebook_edit", "edit"]
+        args += ["--resume" if previous else "--session-id", session]
+        output = call(exe, *args, cwd=control, env=env, input_text=prompt, raw_output=True)
+        files = list(projects.glob("*/chats/" + session + ".jsonl"));assert len(files) == 1
+        wire = files[0].read_bytes();assert wire.startswith(previous) and len(wire) > len(previous)
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            entry = tarfile.TarInfo(str(files[0].relative_to(projects)));entry.size = len(wire);archive.addfile(entry, io.BytesIO(wire))
+        proof = current_turn(stream.getvalue(), session)
+        assert proof["turn"]["question"] == prompt + "\n\n" and proof["model"] == "agentmoor-qwen-test"
+        check_stdout(output, proof, session)
+        return output.decode()
     if agent == "copilot":
         sys.path.insert(0, str(Path(__file__).resolve().parent / "kubernetes"))
         from copilot_journal import current_turn, check_stdout
@@ -416,6 +471,8 @@ max_attempts_per_step = 1
 
 
 def session_root(agent, state, workspace, exe, env):
+    if agent == "qwen-code":
+        return Path(env["QWEN_HOME"]) / "projects"
     if agent == "copilot":
         return Path(env["COPILOT_HOME"]) / "session-state"
     if agent == "codex":
@@ -494,7 +551,7 @@ def verify(agent, exe, root):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("agent", choices=("claude-code", "codex", "gemini-cli", "opencode", "pi", "kimi", "copilot"))
+    p.add_argument("agent", choices=("claude-code", "codex", "gemini-cli", "opencode", "pi", "kimi", "copilot", "qwen-code"))
     p.add_argument("executable", type=Path)
     args = p.parse_args()
     with tempfile.TemporaryDirectory(prefix="agentmoor-native-") as tmp:

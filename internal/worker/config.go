@@ -24,6 +24,7 @@ type Config struct {
 	ManagedSkills     []string        `json:"managed_skills,omitempty"`
 	SkillPins         []task.SkillPin `json:"skill_pins,omitempty"`
 	StateDir          string          `json:"state_dir"`
+	ControlDir        string          `json:"control_dir,omitempty"` // Optional operator-assigned fresh native cwd; trusted-local only.
 	AdapterVersion    string          `json:"adapter_version,omitempty"`
 	RuntimeCLI        string          `json:"runtime_cli,omitempty"`
 	RuntimeVersion    string          `json:"runtime_version,omitempty"`
@@ -108,6 +109,27 @@ func (c Config) Validate() error {
 		}
 		if inside(state, dir) || inside(dir, state) {
 			return fmt.Errorf("state_dir must be separate from asset roots")
+		}
+	}
+	if c.ControlDir != "" {
+		if c.ExecutionPolicy != ExecutionTrustedLocal || c.RuntimeCLI == "" {
+			return fmt.Errorf("control_dir requires an explicit trusted-local native runtime")
+		}
+		control, err := resolve(c.ControlDir)
+		if err != nil || control != c.ControlDir || filepath.Clean(c.ControlDir) != c.ControlDir {
+			return fmt.Errorf("control_dir must be a canonical absolute path")
+		}
+		for _, p := range []string{c.StateDir, c.Workspace, c.Sessions, c.RuntimeCLI} {
+			if p == "" {
+				continue
+			}
+			other, err := resolve(p)
+			if err != nil {
+				return err
+			}
+			if inside(control, other) || inside(other, control) {
+				return fmt.Errorf("control_dir must be separate from state, asset roots and runtime_cli")
+			}
 		}
 	}
 	if c.Workspace == "" {

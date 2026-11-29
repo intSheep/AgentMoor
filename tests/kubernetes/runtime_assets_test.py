@@ -707,3 +707,199 @@ class NativeAssets(unittest.TestCase):
         old['data']['transformedContent'] = '<current_datetime>synthetic</current_datetime>\n\n' + old['data']['content']
         with self.assertRaises(AssertionError):
             checker(copilot_archive(session, changed), session, {'operation': 'revise'})
+
+
+def qwen_fixture(skill=False, text=False, rounds=1):
+    """Synthetic fixed-native shapes, without native built-in instructions."""
+    session, cwd, model = str(uuid.UUID(int=1)), '/synthetic/controller', 'gpt-4.1'
+    manifest = b'---\nname: pinned-report\ndescription: Synthetic pin.\n---\nSKILL_POLICY=policy-unit\nOriginal immutable instructions.\n'
+    rows, head = [], None
+    def emit(kind, **fields):
+        nonlocal head
+        row = dict(uuid=str(uuid.UUID(int=10 + len(rows))), parentUuid=head,
+                   sessionId=session, timestamp='2026-11-30T00:00:00Z', type=kind,
+                   cwd=cwd, version='0.29.0', provenance={'user': 'real_user', 'assistant': 'assistant_output', 'tool_result': 'tool_result', 'system': 'system'}[kind], **fields)
+        rows.append(row);head = row['uuid']
+    emit('system', subtype='session_workflow_mode', systemPayload={'enabled': False})
+    for turn in range(rounds):
+        operation = ('produce', 'revise', 'audit')[turn]
+        question = 'operation=' + operation + ' synthetic question'
+        if skill:
+            question = ('Base directory for this skill: /synthetic/home/.qwen/extensions/agentmoor-pins/skills/pinned-report\n'
+                        'Important: ALWAYS resolve absolute paths from this base directory when working with skills.\n\n'
+                        + manifest.split(b'---\n', 2)[2].decode() + '\n\n/agentmoor-pins:pinned-report ' + question
+                        + '\n\nYour invocation arguments have been written verbatim to '
+                        + '<skill-args-file>.qwen/tmp/s-' + session + '/qwen-skill-args-agentmoor-pins_pinned-report.txt</skill-args-file>\n'
+                        + '<skill-args>' + question + '</skill-args>\n')
+        else:
+            question += '\n\n'
+        emit('user', message={'role': 'user', 'parts': [{'text': question}]}, promptId=session + '########' + str(turn),
+             executionContext={'modelId': model, 'authType': 'openai', 'approvalMode': 'auto' if skill else 'default'})
+        if not text:
+            args = {'operation': operation, **({'policy': 'policy-unit'} if skill else {})}
+            call = {'id': 'call-' + str(turn), 'name': 'mcp__report__render', 'args': args}
+            emit('assistant', model=model, message={'role': 'model', 'parts': [{'functionCall': call}]})
+            emit('tool_result', message={'role': 'user', 'parts': [{'functionResponse': {'id': call['id'], 'name': call['name'], 'response': {'output': 'written'}}}]},
+                 toolCallResult={'callId': call['id'], 'status': 'success', 'resultDisplay': 'written', 'executionStatus': 'success'})
+        emit('assistant', model=model, message={'role': 'model', 'parts': [{'text': 'done'}]})
+    return session, rows, manifest
+
+
+def qwen_archive(session, rows, wire=None, prefix='', extra=None, directories=()):
+    import re
+    raw = wire if wire is not None else b''.join((json.dumps(row) + '\n').encode() for row in rows)
+    filename = prefix + re.sub('[^A-Za-z0-9]', '-', rows[0]['cwd']) + '/chats/' + session + '.jsonl'
+    members = {filename: raw, **(extra or {})}
+    output = io.BytesIO()
+    with tarfile.open(fileobj=output, mode='w') as tar:
+        for name in directories:
+            entry = tarfile.TarInfo(name);entry.type = tarfile.DIRTYPE;tar.addfile(entry)
+        for name, content in members.items():
+            entry = tarfile.TarInfo(name);entry.size = len(content);tar.addfile(entry, io.BytesIO(content))
+    return output.getvalue()
+
+
+class QwenNativeAssets(unittest.TestCase):
+    def test_original_session_three_turns_and_fixed_archive_root(self):
+        from runtimes import worker_configuration
+        session, rows, manifest = qwen_fixture(skill=True, rounds=3)
+        native_file_check('qwen-code', manifest)(qwen_archive(session, rows), session, {'operation': 'audit', 'policy': 'policy-unit'})
+        self.assertEqual(worker_configuration('qwen-code'), {'control_dir': '/run/task/controller', 'execution_policy': 'trusted-local.v1'})
+        self.assertEqual(worker_configuration('copilot'), {})
+        for prefix in ('projects/', 'foreign/'):
+            with self.subTest(prefix=prefix), self.assertRaises(AssertionError):
+                native_file_check('qwen-code', manifest)(qwen_archive(session, rows, prefix=prefix), session, {'operation': 'audit', 'policy': 'policy-unit'})
+
+    def test_graph_identity_and_complete_terminal_fail_closed(self):
+        session, original, _ = qwen_fixture(rounds=2)
+        for failure in ('foreign session', 'foreign parent', 'duplicate id', 'duplicate prompt', 'changed cwd', 'unknown control', 'missing final', 'pending call', 'extra final'):
+            rows = copy.deepcopy(original)
+            if failure == 'foreign session': rows[-1]['sessionId'] = str(uuid.UUID(int=999))
+            elif failure == 'foreign parent': rows[-1]['parentUuid'] = str(uuid.UUID(int=999))
+            elif failure == 'duplicate id': rows[-1]['uuid'] = rows[0]['uuid']
+            elif failure == 'duplicate prompt': [r for r in rows if r['type'] == 'user'][-1]['promptId'] = next(r for r in rows if r['type'] == 'user')['promptId']
+            elif failure == 'changed cwd': rows[-1]['cwd'] = '/synthetic/foreign'
+            elif failure == 'unknown control': rows[-1]['$set'] = {'message': 'forged'}
+            elif failure in ('missing final', 'pending call'): rows = rows[:-1] if failure == 'missing final' else rows[:-2]
+            else:
+                row = copy.deepcopy(rows[-1]);row['uuid'] = str(uuid.UUID(int=999));row['parentUuid'] = rows[-1]['uuid'];rows.append(row)
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check('qwen-code')(qwen_archive(session, rows), session, {'operation': 'revise'})
+
+    def test_native_tool_failure_and_coherent_model_output_cannot_hide_behind_done(self):
+        session, original, _ = qwen_fixture()
+        for failure in ('status', 'execution status', 'error', 'model output', 'coherent forged output', 'foreign call', 'foreign tool', 'wrong args'):
+            rows = copy.deepcopy(original)
+            receipt = next(r for r in rows if r['type'] == 'tool_result')
+            response = receipt['message']['parts'][0]['functionResponse']
+            if failure == 'status': receipt['toolCallResult']['status'] = 'error'
+            elif failure == 'execution status': receipt['toolCallResult']['executionStatus'] = 'error'
+            elif failure == 'error': receipt['toolCallResult']['error'] = 'synthetic failed'
+            elif failure == 'model output': response['response']['output'] = 'forged'
+            elif failure == 'coherent forged output': response['response']['output'] = receipt['toolCallResult']['resultDisplay'] = 'synthetic failed'
+            elif failure == 'foreign call': response['id'] = 'foreign'
+            elif failure == 'foreign tool': response['name'] = 'foreign'
+            else: next(r for r in rows if r['type'] == 'assistant')['message']['parts'][0]['functionCall']['args']['operation'] = 'audit'
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check('qwen-code')(qwen_archive(session, rows), session, {'operation': 'produce'})
+
+    def test_native_skill_current_body_args_and_private_extension_bind_to_original_pin(self):
+        session, original, manifest = qwen_fixture(skill=True, rounds=2)
+        for failure in ('coherent body', 'old current policy', 'foreign extension', 'wrong args footer', 'missing activation'):
+            rows = copy.deepcopy(original)
+            part = [r for r in rows if r['type'] == 'user'][-1]['message']['parts'][0]
+            if failure == 'coherent body': part['text'] = part['text'].replace('immutable', 'forged')
+            elif failure == 'old current policy': part['text'] = part['text'].replace('policy-unit', 'policy-old')
+            elif failure == 'foreign extension': part['text'] = part['text'].replace('/agentmoor-pins/', '/foreign/')
+            elif failure == 'wrong args footer': part['text'] = part['text'].replace('<skill-args>operation=revise', '<skill-args>operation=produce')
+            else: part['text'] = 'operation=revise\n\n'
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check('qwen-code', manifest)(qwen_archive(session, rows), session, {'operation': 'revise', 'policy': 'policy-unit'})
+
+    def test_original_raw_prefix_cannot_be_coherently_rewritten(self):
+        session, first, _ = qwen_fixture()
+        _, second, _ = qwen_fixture(rounds=2)
+        checker = native_file_check('qwen-code')
+        checker(qwen_archive(session, first), session, {'operation': 'produce'})
+        checker(qwen_archive(session, second), session, {'operation': 'revise'})
+        checker(qwen_archive(session, first), session, {'operation': 'produce'})
+        changed = copy.deepcopy(second)
+        next(r for r in changed if r['type'] == 'user')['message']['parts'][0]['text'] = 'coherently rewritten original question\n\n'
+        with self.assertRaises(AssertionError): checker(qwen_archive(session, changed), session, {'operation': 'revise'})
+
+    def test_text_rejects_tools_and_archive_duplicate_or_unbounded_members(self):
+        session, rows, _ = qwen_fixture(text=True)
+        native_text_check('qwen-code', qwen_archive(session, rows), session)
+        for extra in ({'index.json': b'{}'}, {'foreign/chats/other.jsonl': b'{}\n'}):
+            with self.assertRaises(AssertionError): native_text_check('qwen-code', qwen_archive(session, rows, extra=extra), session)
+        directories = tuple('-synthetic-controller' + '/x' * n for n in range(1, 9))
+        with self.assertRaises(AssertionError): native_text_check('qwen-code', qwen_archive(session, rows, directories=directories), session)
+        wire = b''.join((json.dumps(row) + '\n').encode() for row in rows)
+        for raw in (wire[:-1], wire.replace(b'"enabled": false', b'"enabled": false, "enabled": false'), wire.replace(b'"enabled": false', b'"enabled": 1e309')):
+            with self.assertRaises(AssertionError): native_text_check('qwen-code', qwen_archive(session, rows, wire=raw), session)
+        _, file_rows, _ = qwen_fixture()
+        with self.assertRaises(AssertionError): native_text_check('qwen-code', qwen_archive(session, file_rows), session)
+
+    def test_counter_has_exact_task_prefix_and_output_mode(self):
+        runtime = ISOLATED['qwen-code']
+        self.assertTrue(is_native_task(runtime, ['--auth-type', 'openai', '--output-format', 'stream-json', '--resume', 'selected']))
+        for args in (['--version'], ['--auth-type', 'openai', '--list-sessions'], ['--output-format', 'stream-json'], ['--auth-type', 'openai', '--output-format', 'text'], ['--auth-type', 'openai', '--output-format', 'stream-json', '--version'], ['--auth-type', 'openai', '--output-format', 'stream-json', 'sessions', 'list']):
+            self.assertFalse(is_native_task(runtime, args))
+
+    def test_native_project_slug_matches_js_utf16_code_units(self):
+        from qwen_journal import project_slug
+        self.assertEqual(project_slug('/control/报告/😀'), '-control------')
+        self.assertEqual(project_slug('/a-Z_0'), '-a-Z-0')
+        session, rows, _ = qwen_fixture(text=True)
+        for row in rows: row['cwd'] = '/synthetic/😀'
+        # The single file must use native JS slug (two '-' for the astral rune).
+        with self.assertRaises(AssertionError): native_text_check('qwen-code', qwen_archive(session, rows), session)
+        raw = b''.join((json.dumps(row) + '\n').encode() for row in rows)
+        output = io.BytesIO()
+        with tarfile.open(fileobj=output, mode='w') as tar:
+            item = tarfile.TarInfo(project_slug(rows[0]['cwd']) + '/chats/' + session + '.jsonl')
+            item.size = len(raw);tar.addfile(item, io.BytesIO(raw))
+        native_text_check('qwen-code', output.getvalue(), session)
+
+    def test_stdout_current_content_and_native_receipt_are_independently_required(self):
+        from qwen_journal import journal, check_stdout
+        session, rows, _ = qwen_fixture()
+        proof = journal(rows, session, 'file')
+        common = {'session_id': session, 'parent_tool_use_id': None}
+        stdout = [{**common, 'type': 'system', 'subtype': 'init', 'qwen_code_version': '0.29.0', 'model': proof['model'],
+                   'cwd': proof['cwd'], 'permission_mode': 'default', 'tools': ['mcp__report__render'], 'mcp_servers': [{'name': 'report', 'status': 'connected'}]}]
+        call = proof['turn']['calls'][0]
+        stdout.extend([{**common, 'type': 'assistant', 'message': {'role': 'assistant', 'model': proof['model'], 'content': [
+            {'type': 'tool_use', 'id': call['id'], 'name': call['name'], 'input': call['args']}]}},
+            {**common, 'type': 'user', 'message': {'role': 'user', 'content': [
+                {'type': 'tool_result', 'tool_use_id': call['id'], 'is_error': False, 'content': 'written'}]}},
+            {**common, 'type': 'assistant', 'message': {'role': 'assistant', 'model': proof['model'], 'content': [{'type': 'text', 'text': 'done'}]}},
+            {**common, 'type': 'result', 'subtype': 'success', 'is_error': False, 'permission_denials': [], 'result': 'done'}])
+        for index, row in enumerate(stdout): row['uuid'] = str(uuid.UUID(int=500 + index))
+        encoded = lambda values: b''.join((json.dumps(row) + '\n').encode() for row in values)
+        check_stdout(encoded(stdout), proof, session)  # stdout UUIDs differ from durable UUIDs.
+        for failure in ('missing receipt', 'error receipt', 'coherent result only', 'foreign session', 'duplicate uuid', 'partial stdout'):
+            changed = copy.deepcopy(stdout)
+            if failure == 'missing receipt': changed.pop(2)
+            elif failure == 'error receipt': changed[2]['message']['content'][0]['is_error'] = True
+            elif failure == 'coherent result only': changed[2]['message']['content'][0]['content'] = 'forged'
+            elif failure == 'foreign session': changed[1]['session_id'] = str(uuid.UUID(int=999))
+            elif failure == 'duplicate uuid': changed[-1]['uuid'] = changed[0]['uuid']
+            wire = encoded(changed)
+            if failure == 'partial stdout': wire = wire[:-1]
+            with self.subTest(failure=failure), self.assertRaises(AssertionError): check_stdout(wire, proof, session)
+
+    def test_native_profile_and_safe_context_metadata_remain_bounded(self):
+        session, original, _ = qwen_fixture()
+        for failure in ('approval mode', 'context bool', 'context huge', 'usage arithmetic', 'usage thinking'):
+            rows = copy.deepcopy(original)
+            assistant = next(r for r in rows if r['type'] == 'assistant')
+            if failure == 'approval mode': next(r for r in rows if r['type'] == 'user')['executionContext']['approvalMode'] = 'auto'
+            elif failure == 'context bool': assistant['contextWindowSize'] = True
+            elif failure == 'context huge': assistant['contextWindowSize'] = 10000001
+            else:
+                assistant['usageMetadata'] = {'promptTokenCount': 10, 'candidatesTokenCount': 3, 'totalTokenCount': 13, 'thoughtsTokenCount': 0}
+                if failure == 'usage arithmetic': assistant['usageMetadata']['totalTokenCount'] = 14
+                else: assistant['usageMetadata']['thoughtsTokenCount'] = 1
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check('qwen-code')(qwen_archive(session, rows), session, {'operation': 'produce'})

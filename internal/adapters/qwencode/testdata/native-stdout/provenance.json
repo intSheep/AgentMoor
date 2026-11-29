@@ -1,0 +1,72 @@
+{
+  "source": "trusted local fixed Qwen Code 0.29.0; synthetic TLS model and approved MCP. Not gVisor.",
+  "derivation": "Native stdout only. Replace temporary absolute controller paths with /run/agentmoor/controller. No native built-in system instructions, credentials, HTTP bodies, or private certificates are included. Original native sessions remain private and are not rewritten for restore.",
+  "files": {
+    "file-0.jsonl": {
+      "source_file": "file-0-home-stdout.jsonl",
+      "original_sha256": "af15e63739e7c09fa4e0f8e74d2ceb0bd903589c86f4c1cb3891af4b6f10dec7",
+      "derived_sha256": "233f8b0c8a1ac5149e9d37dab7a297b28f6cfffdb2d8674f5c5c736bafd15357",
+      "session_id": "5f4f951e-d834-4675-8535-d52aa93ffcc4"
+    },
+    "file-1.jsonl": {
+      "source_file": "file-1-home-stdout.jsonl",
+      "original_sha256": "25418f76e5e3a7271b1a0cff4a609f43df51f0b85991ac11656cfba005861986",
+      "derived_sha256": "04cadab02702c2ef8a94d205f44e383e0ea3b4b26f8742e3825a84447b8eb83f",
+      "session_id": "5f4f951e-d834-4675-8535-d52aa93ffcc4"
+    },
+    "file-2.jsonl": {
+      "source_file": "file-2-home-stdout.jsonl",
+      "original_sha256": "c911df52ab88c1846ac4a9b48af5f16fc92965b5e8e1f57c1af4e0e6478aa040",
+      "derived_sha256": "6ecc2c0593a2e2b10b7b80826a687d8fd552d6d294ce67c0e37f7be1587cbe6c",
+      "session_id": "5f4f951e-d834-4675-8535-d52aa93ffcc4"
+    },
+    "skill-0.jsonl": {
+      "source_file": "skill-0-home-stdout.jsonl",
+      "original_sha256": "ba397d1ef761277026d9de228dacea6038e0caa76fe6126d8e23f6a78c588e41",
+      "derived_sha256": "4b62214a0316afbf1d6aa9576dc35c3abb7e4c15bce5df422cce0a742ba43d39",
+      "session_id": "071c8ddc-236f-460f-826a-8e2c22477aec"
+    },
+    "skill-1.jsonl": {
+      "source_file": "skill-1-home-stdout.jsonl",
+      "original_sha256": "caeaf38e1e93a32418e0dcd43ca86a9b91b0ac146b7e44784a9b3a7f53996693",
+      "derived_sha256": "a7c0f262bb7165775c155651b8dd921f5aa6fb7b63a5a1f9fb09c94cdafee6b0",
+      "session_id": "071c8ddc-236f-460f-826a-8e2c22477aec"
+    },
+    "skill-2.jsonl": {
+      "source_file": "skill-2-home-stdout.jsonl",
+      "original_sha256": "1bbdc82baeb38133cafccf6074a71128a55c07b6b2d1a2e598555775477c589a",
+      "derived_sha256": "1684e2a80f14623b9ed033e23395951e08d8f20e4837db90e267883dbdbe7b42",
+      "session_id": "071c8ddc-236f-460f-826a-8e2c22477aec"
+    },
+    "text-0.jsonl": {
+      "source_file": "text-0-home-stdout.jsonl",
+      "original_sha256": "aadf1cbf27eda99014530fdc2c5c492404b0f448037522083e1ac4318b2e9052",
+      "derived_sha256": "5cd10664674f2dfbf7c6ebdb72af2b65f0ec5e04d2a1cf45d92c62278a970cca",
+      "session_id": "9c7e13a7-05e2-4f96-8f05-e6fb8812ec3d"
+    },
+    "text-1.jsonl": {
+      "source_file": "text-1-home-stdout.jsonl",
+      "original_sha256": "aa8c60fd83ebe783668d9c9240e5bdbd03de2fa5217ca2b65a2dea556366fb31",
+      "derived_sha256": "a55cab14c36f16125244713225f1b62e56cf9f52c7828732e6e470bb5ccdfac9",
+      "session_id": "9c7e13a7-05e2-4f96-8f05-e6fb8812ec3d"
+    },
+    "text-2.jsonl": {
+      "source_file": "text-2-home-stdout.jsonl",
+      "original_sha256": "fa7665e9fdb1739499a0b21f9e186373861f247d6e500d3e08729d2bf80b03f9",
+      "derived_sha256": "3c7016c0590f3e9ea24cc20dd47e9eb490309fd4ef9ec117c6c2a61a48cc516a",
+      "session_id": "9c7e13a7-05e2-4f96-8f05-e6fb8812ec3d"
+    },
+    "tool-error.jsonl": {
+      "source_file": "tool-error-home-stdout.jsonl",
+      "original_sha256": "db0821e2e2eb50265e4323792383b51de0fd4d24a3d0be84b630444d86a5fa64",
+      "derived_sha256": "7b4e492d70a0e32d0a0737778ff90b3f515a960fe32d1ae388c0df20e386bde4",
+      "session_id": "f8c26051-903a-4baf-9ecb-b59c8a03e2fc"
+    },
+    "undeclared.jsonl": {
+      "source_file": "undeclared-home-stdout.jsonl",
+      "original_sha256": "142564c17f69f11b8922002aae4dc36a8e75d5ef8b476b908f23cdaabe4aba48",
+      "derived_sha256": "4008b11458f620ac63e908f1731250cec71ff50b358c1d2aa806829caeddd951",
+      "session_id": "6cf11585-63c1-44a9-a85b-fde6e9a20832"
+    }
+  }
+}

@@ -145,7 +145,7 @@ class SandboxProviderModel(Handler):
             return self.send_error(401, "model fixture authentication rejected")
         if generate and (self.headers.get_all("Authorization") or self.headers.get_all("X-Api-Key")):
             return self.send_error(401, "unexpected upstream credential")
-        if self.server.adapter in ("kimi", "copilot") and any(self.headers.get_all(name) for name in ("X-Api-Key", "X-Goog-Api-Key", "Proxy-Authorization", "Cookie")):
+        if self.server.adapter in ("kimi", "copilot", "qwen-code") and any(self.headers.get_all(name) for name in ("X-Api-Key", "X-Goog-Api-Key", "Proxy-Authorization", "Cookie")):
             return self.send_error(401, "unexpected native upstream credential")
         if messages:
             if self.headers.get_all("Authorization"):
@@ -526,6 +526,92 @@ def check():
         assert json.loads(copilot_chat(text)["content"]) == {"totals_cents": {"east": 12, "west": 7}}
         for changed in ({"max_tokens": 2049}, {"frequency_penalty": .001}, {"presence_penalty": None}, {"frequency_penalty": False}, {"tools": None}, {"model": "foreign"}, {"tools": [{"type": "function", "function": {"name": "bash", "parameters": {}}}]}):
             assert request({**text, **changed}, path="/v1/chat/completions")[0] == 400
+        assert request(text, token="wrong", path="/v1/chat/completions")[0] == 401
+        assert request(text, path="/v1/chat/completions", headers={"Authorization": "Bearer " + key, "X-Api-Key": "extra"})[0] == 401
+        assert request(text, path="/v1/responses")[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        assert not thread.is_alive()
+    server = make_server(("127.0.0.1", 0), key, "qwen-code")
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    origin = "http://127.0.0.1:" + str(server.server_port)
+    try:
+        def qwen_body(question, required_policy=False, optional_policy=False, text_only=False):
+            properties = {"operation": {"type": "string"}}
+            if required_policy or optional_policy:
+                properties["policy"] = {"type": "string"}
+            parameters = {"type": "object", "properties": properties,
+                          "required": ["operation"] + (["policy"] if required_policy else []), "additionalProperties": False}
+            return {"model": "gpt-4.1", "messages": [{"role": "user", "content": [
+                {"type": "text", "text": "<system-reminder>synthetic native reminder</system-reminder>"},
+                {"type": "text", "text": question}]}], "max_tokens": 2048,
+                "stream": True, "stream_options": {"include_usage": True},
+                **({} if text_only else {"tools": [{"type": "function", "function": {
+                    "name": "mcp__report__render", "description": "synthetic report", "parameters": parameters}}]})}
+
+        def qwen_chat(value):
+            status, raw = request(value, path="/v1/chat/completions")
+            assert status == 200 and raw.endswith(b"data: [DONE]\n\n")
+            return [json.loads(line[6:]) for line in raw.decode().splitlines() if line.startswith("data: {")][0]["choices"][0]["delta"]
+
+        def qwen_activation(question, policy):
+            # Synthetic envelope from fixed native capture, not a live provider claim.
+            return ("Base directory for this skill: /synthetic/home/.qwen/extensions/agentmoor-pins/skills/pinned-report\n"
+                    "Important: ALWAYS resolve absolute paths from this base directory when working with skills.\n\n"
+                    "SKILL_POLICY=" + policy + "\n\n/agentmoor-pins:pinned-report " + question
+                    + "\n\nYour invocation arguments have been written verbatim to <skill-args-file>synthetic</skill-args-file>\n"
+                    + "<skill-args>" + question + "</skill-args>\n")
+
+        value = qwen_body("Produce the file report from input.txt.", optional_policy=True)
+        # Native direct wire omits store. The trusted Chat gateway injects
+        # store:false before this upstream fixture sees the same request.
+        gateway_value = copy.deepcopy(value)
+        gateway_value["store"] = False
+        gateway_call, = qwen_chat(gateway_value)["tool_calls"]
+        assert json.loads(gateway_call["function"]["arguments"]) == {"operation": "produce"}
+        native_tool(gateway_value, gateway_call, "written")
+        assert qwen_chat(gateway_value)["content"] == "done"
+        call, = qwen_chat(value)["tool_calls"]
+        assert json.loads(call["function"]["arguments"]) == {"operation": "produce"}, "optional policy must not imply Skill"
+        native_tool(value, call, "written")
+        assert qwen_chat(value)["content"] == "done"
+        value = qwen_body(qwen_activation("Produce the file report from input.txt.", "policy-first"), required_policy=True)
+        call, = qwen_chat(value)["tool_calls"]
+        assert json.loads(call["function"]["arguments"]) == {"operation": "produce", "policy": "policy-first"}
+        native_tool(value, call, "written")
+        assert qwen_chat(value)["content"] == "done"
+        value["messages"].extend([{"role": "assistant", "content": "done"}, {"role": "user", "content": [
+            {"type": "text", "text": "<system-reminder>synthetic resumed permission</system-reminder>"},
+            {"type": "text", "text": qwen_activation("Revise the saved report from input.txt.", "policy-current")}]}])
+        call, = qwen_chat(value)["tool_calls"]
+        assert json.loads(call["function"]["arguments"]) == {"operation": "revise", "policy": "policy-current"}, "old activation cannot replace current Skill content"
+        native_tool(value, call, "synthetic actual tool error")
+        captured = io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            assert qwen_chat(value)["content"] == "done"
+        assert "SKILL_MODEL revise failed" in captured.getvalue()
+        value["messages"].extend([{"role": "assistant", "content": "done"}, {"role": "user", "content": "Audit the saved report and restored marker."}])
+        call, = qwen_chat(value)["tool_calls"]
+        assert json.loads(call["function"]["arguments"]) == {"operation": "audit", "policy": "missing-native-skill"}
+        missing = qwen_body("Produce the file report from input.txt.", required_policy=True)
+        call, = qwen_chat(missing)["tool_calls"]
+        assert json.loads(call["function"]["arguments"]) == {"operation": "produce", "policy": "missing-native-skill"}
+        native_tool(missing, call, "synthetic report failed: no assigned skill")
+        captured = io.StringIO()
+        with contextlib.redirect_stdout(captured): assert qwen_chat(missing)["content"] == "done"
+        assert "SKILL_MODEL produce failed" in captured.getvalue()
+        spec = {"instruction": "Group region,amount_cents CSV and return totals_cents JSON.", "input": "region,amount_cents\neast,12\nwest,7\n"}
+        text = qwen_body(json.dumps(spec), text_only=True)
+        assert json.loads(qwen_chat(text)["content"]) == {"totals_cents": {"east": 12, "west": 7}}
+        for changed in ({"max_tokens": 2049}, {"model": "foreign"}, {"tools": None}, {"tools": [{"type": "function", "function": {"name": "Bash", "parameters": {}}}]},
+                        {"store": True}, {"store": None}, {"store": 0}, {"store": "false"}):
+            assert request({**text, **changed}, path="/v1/chat/completions")[0] == 400
+        duplicate = qwen_body("Produce the file report from input.txt.")
+        duplicate["tools"] *= 2
+        assert request(duplicate, path="/v1/chat/completions")[0] == 400
         assert request(text, token="wrong", path="/v1/chat/completions")[0] == 401
         assert request(text, path="/v1/chat/completions", headers={"Authorization": "Bearer " + key, "X-Api-Key": "extra"})[0] == 401
         assert request(text, path="/v1/responses")[0] == 404

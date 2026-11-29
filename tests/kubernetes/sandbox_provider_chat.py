@@ -21,6 +21,8 @@ def content(value):
 
 
 def reply(handler, body):
+    if handler.server.adapter == "qwen-code":
+        return qwen_reply(handler, body)
     if handler.server.adapter == "copilot":
         return copilot_reply(handler, body)
     if handler.server.adapter == "kimi":
@@ -299,3 +301,81 @@ def emit(handler, model, text=None, call_id=None, name=None, arguments=None):
         {**common, "choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 3, "total_tokens": 13}},
     ]
     return handler.events([("", chunk) for chunk in chunks], done=True)
+
+
+def qwen_question(value):
+    """Read only native-request content; never inspect server-side Skill files."""
+    if not value.startswith('Base directory for this skill: '):
+        return value, None
+    first, rest = value.split('\n', 1)
+    assert first.endswith('/.qwen/extensions/agentmoor-pins/skills/pinned-report')
+    body, invocation = rest.split('\n/agentmoor-pins:pinned-report ', 1)
+    question, trailer = invocation.split('\n\nYour invocation arguments have been written verbatim', 1)
+    assert trailer.endswith('<skill-args>' + question + '</skill-args>\n')
+    policies = re.findall(r'SKILL_POLICY=([A-Za-z0-9_-]+)', body)
+    assert len(policies) == 1
+    return question, policies[0]
+
+
+def qwen_operation(question):
+    operation = kimi_operation(question)
+    if operation is not None: return operation
+    for name in ('produce', 'revise', 'audit'):
+        if question.startswith(name + ' the synthetic report '): return name
+    return None
+
+
+def qwen_reply(handler, body):
+    try:
+        assert set(body) <= {'model', 'messages', 'max_tokens', 'stream', 'stream_options', 'tools', 'store'}
+        # The trusted gateway adds store:false even when native wire omits it.
+        # bool identity matters: JSON 0 must not pass as Python False.
+        assert 'store' not in body or body['store'] is False
+        assert body['model'] == getattr(handler.server, 'fixture_model', ISOLATED['qwen-code']['model']) and type(body['max_tokens']) is int and body['max_tokens'] == getattr(handler.server, 'output_budget', 2048)
+        assert body['stream'] is True and body['stream_options'] == {'include_usage': True}
+        messages = body['messages'];assert isinstance(messages, list) and messages
+        functions = {}
+        for tool in body.get('tools', []):
+            assert tool['type'] == 'function' and set(tool) == {'type', 'function'}
+            function = tool['function'];assert set(function) <= {'name', 'description', 'parameters'} and function['name'] == 'mcp__report__render' and function['name'] not in functions
+            functions[function['name']] = function
+        if not functions:
+            assert not any(m.get('tool_calls') or m['role'] == 'tool' for m in messages)
+            print('TEXT_MODEL written', flush=True)
+            return emit(handler, body['model'], text=ReportModel.answer_for(handler, body))
+        assert 'workspace-only-' not in json.dumps(body)
+        users = []
+        for i, message in enumerate(messages):
+            if message['role'] != 'user': continue
+            value = message.get('content', '')
+            units = [value] if isinstance(value, str) else [part['text'] for part in value if part.get('type') == 'text']
+            if isinstance(value, list):
+                assert all(set(part) == {'type', 'text'} and part['type'] == 'text' and isinstance(part['text'], str) for part in value)
+            for unit in units:
+                if unit.startswith(('<system-reminder>', '<system_reminder>')): continue
+                users.append((i, *qwen_question(unit)))
+        business = [(i, question, policy) for i, question, policy in users if qwen_operation(question) is not None]
+        assert business and qwen_operation(business[0][1]) == 'produce'
+        assert len({i for i, _, _ in business}) == len(business)
+        start, question, policy = business[-1];operation = qwen_operation(question)
+        required = functions['mcp__report__render']['parameters'].get('required', [])
+        args = {'operation': operation}
+        if policy is not None or 'policy' in required: args['policy'] = policy or 'missing-native-skill'
+        calls = []
+        for message in messages[start+1:]:
+            for call in message.get('tool_calls', []):
+                assert call['type'] == 'function' and call['function']['name'] == 'mcp__report__render'
+                assert json.loads(call['function']['arguments']) == args
+                calls.append(call)
+        assert len(calls) <= 1
+        if calls:
+            results = [m for m in messages[start+1:] if m['role'] == 'tool']
+            assert len(results) == 1 and results[0].get('tool_call_id') == calls[0]['id']
+            assert messages.index(results[0]) > next(i for i, m in enumerate(messages) if calls[0] in m.get('tool_calls', []))
+            written = content(results[0]['content']).strip() == 'written'
+            print(('SKILL_MODEL ' if 'policy' in args else 'FILE_MODEL ') + operation + (' written' if written else ' failed'), flush=True)
+            return emit(handler, body['model'], text='done')
+        assert not any(m['role'] == 'tool' for m in messages[start+1:])
+        return emit(handler, body['model'], call_id='call_qwen_' + uuid.uuid4().hex, name='mcp__report__render', arguments=args)
+    except (AssertionError, ValueError, TypeError, KeyError, AttributeError):
+        return handler.send_error(400, 'unsupported native Qwen request')

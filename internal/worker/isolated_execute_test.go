@@ -526,6 +526,7 @@ func TestIsolatedProviderConfigurationFailsBeforeAuthorization(t *testing.T) {
 		{"missing-provider", func(c *Config) { c.IsolatedProvider = "" }},
 		{"unknown-provider", func(c *Config) { c.IsolatedProvider = "unknown.v1" }},
 		{"native-cli", func(c *Config) { c.RuntimeCLI = filepath.Join(filepath.Dir(c.Workspace), "forbidden-native") }},
+		{"local-control-directory", func(c *Config) { c.ControlDir = filepath.Join(filepath.Dir(c.Workspace), "forbidden-controller") }},
 		{"adapter-version", func(c *Config) { c.AdapterVersion = "wrong" }},
 		{"runtime-version", func(c *Config) { c.RuntimeVersion = "wrong" }},
 		{"plaintext-origin", func(c *Config) { c.Endpoint = "http://127.0.0.1:7401" }},

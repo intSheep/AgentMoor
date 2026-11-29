@@ -19,7 +19,7 @@ func (e *Engine) validateIsolatedTask() error {
 	c := e.Config
 	u, err := url.Parse(c.Endpoint)
 	if err != nil || u.Scheme != "https" || u.Hostname() == "" || e.Adapter == nil ||
-		c.RuntimeCLI != "" || c.Sessions != "" || c.NativeSessions || c.ArtifactSession != "" || (c.Artifacts != "" && c.Artifacts != "out") {
+		c.RuntimeCLI != "" || c.ControlDir != "" || c.Sessions != "" || c.NativeSessions || c.ArtifactSession != "" || (c.Artifacts != "" && c.Artifacts != "out") {
 		return fmt.Errorf("isolated tasks require HTTPS and a data-only Worker without a native CLI or session directory")
 	}
 	d := e.Adapter.Descriptor()
