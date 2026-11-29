@@ -2,14 +2,16 @@
 import copy
 import io
 import json
+from pathlib import Path
 import subprocess
 import sys
 import tarfile
+import tempfile
 import threading
 import unittest
 
 from first_task_model import INSTRUCTION, QUESTIONS
-from first_task_smoke import EXPECTED, ROOT, FirstTaskSmoke, verify_history, verify_network
+from first_task_smoke import EXPECTED, ROOT, FirstTaskSmoke, run_logged, sha, verify_history, verify_network
 
 
 SESSION = "22650cbf-1069-4f75-88b3-dd189d0d3b6e"
@@ -38,6 +40,21 @@ def session_archive(rows):
 
 
 class FirstTaskSmokeTests(unittest.TestCase):
+    def test_failed_build_keeps_original_stdout_stderr_after_scratch_removal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            log = parent / "permanent-build.log"
+            metadata = {}
+            with tempfile.TemporaryDirectory(dir=parent) as scratch:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    run_logged([sys.executable, "-c", "import sys; print('original stdout'); print('original stderr', file=sys.stderr); sys.exit(7)"], log, metadata, 10)
+            self.assertFalse(Path(scratch).exists())
+            raw = log.read_bytes()
+            self.assertIn(b"original stdout", raw)
+            self.assertIn(b"original stderr", raw)
+            self.assertEqual(metadata["log_sha256"], sha(raw))
+            self.assertEqual(metadata["log_size"], len(raw))
+
     def test_help_and_public_assembly_without_infrastructure_tools(self):
         environment = {"PATH": "/no-infrastructure-tools", "PYTHONDONTWRITEBYTECODE": "1"}
         for flag in ("--help", "--check"):

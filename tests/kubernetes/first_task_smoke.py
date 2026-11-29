@@ -80,6 +80,17 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def run_logged(command, log, metadata, timeout):
+    """Keep original stdout/stderr even when the command itself fails."""
+    metadata["log_path"] = str(log)
+    with log.open("x") as stream:
+        try:
+            subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
+        finally:
+            stream.flush()
+            metadata.update(log_sha256=sha(log.read_bytes()), log_size=log.stat().st_size)
+
+
 def load_example():
     spec = importlib.util.spec_from_file_location("first_task_public_client", ROOT / "examples/first-task/client.py")
     module = importlib.util.module_from_spec(spec)
@@ -189,11 +200,15 @@ class FirstTaskSmoke:
         self.private, self.public = self.directory / "private", self.directory / "public"
         self.private.mkdir(mode=0o700)
         self.public.mkdir(mode=0o700)
+        output = getattr(options, "output", None)
+        self.artifacts = output.with_suffix(".artifacts") if output else self.directory / "artifacts"
+        self.artifacts.mkdir(mode=0o700)
         self.image = "agentmoor-first-task:" + probe.cluster
         self.observed, self.seen, self.errors, self.fatal = {}, {}, [], []
         self.stop, self.lock = threading.Event(), threading.Lock()
         self.result = {"status": "in_progress", "started_at_utc": datetime.now(timezone.utc).isoformat(),
                        "scope": "public first-task guide / real Codex / synthetic Responses / owned gVisor",
+                       "artifact_directory": str(self.artifacts),
                        "real_model_key_used": False, "limitations": [
                            "Local digest image loading replaces registry push/pull; registry delivery is not tested.",
                            "Synthetic model and one owned node; no live-model quality or production HA claim.",
@@ -249,13 +264,12 @@ class FirstTaskSmoke:
             shutil.copyfile(ROOT / name, destination)
         shutil.copyfile(ROOT / "examples/first-task/Dockerfile", context / "Dockerfile")
         shutil.copyfile(self.ca, context / "ca.crt")
-        log = self.directory / "build.log"
-        with log.open("w") as stream:
-            subprocess.run(["docker", "build", "--build-arg", "GO_IMAGE=" + self.options.go_image,
-                            "--build-arg", "RUNTIME_IMAGE=" + self.options.runtime_image,
-                            "-t", self.image, str(context)], check=True, stdout=stream, stderr=subprocess.STDOUT, timeout=1200)
+        log = self.artifacts / "build.log"
         self.result["build"] = {"go_image": self.options.go_image, "runtime_image": self.options.runtime_image,
-                                "dockerfile_sha256": sha((context / "Dockerfile").read_bytes()), "log_sha256": sha(log.read_bytes())}
+                                "dockerfile_sha256": sha((context / "Dockerfile").read_bytes()), "log_path": str(log)}
+        run_logged(["docker", "build", "--force-rm", "--build-arg", "GO_IMAGE=" + self.options.go_image,
+                    "--build-arg", "RUNTIME_IMAGE=" + self.options.runtime_image,
+                    "-t", self.image, str(context)], log, self.result["build"], 1200)
         version = self.p.run("docker", "run", "--rm", self.image, "codex", "--version").strip()
         require(version == "codex-cli 0.171.0-alpha.13", "unexpected native CLI version")
         self.result["build"]["native_version"] = version
@@ -383,6 +397,8 @@ class FirstTaskSmoke:
                 output = self.directory / "downloads"
                 command = client_command(endpoint, self.ca, self.private / "submit-token", output)
                 result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=1000)
+                (self.artifacts / "client-stdout.txt").write_text(result.stdout)
+                (self.artifacts / "client-stderr.txt").write_text(result.stderr)
                 self.result["public_client"] = {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr,
                                                 "script_sha256": sha((ROOT / "examples/first-task/client.py").read_bytes())}
                 require(result.returncode == 0, "original public HTTP client failed")
@@ -476,6 +492,25 @@ class FirstTaskSmoke:
                     self.result.setdefault("logs", {})[namespace + "/" + name] = self.kube("logs", name, "--all-containers=true", "--tail=100", namespace=namespace)[-16384:]
             except Exception as error:
                 self.result.setdefault("diagnostic_errors", []).append(str(error))
+
+    def preserve_artifacts(self):
+        """Keep an explicit non-private allowlist before deleting scratch keys."""
+        files = [(self.public / name, "public/" + name) for name in ("ca.crt", "tls.crt", "model.crt")]
+        files += [(self.directory / "public-build/Dockerfile", "Dockerfile")]
+        files += [(self.directory / "config" / name, "config/" + name) for name in
+                  ("sandbox.json", "worker.json", "turns.json", "platform.json", "initial-job.json")]
+        downloads = self.directory / "downloads"
+        if downloads.is_dir():
+            files += [(path, "downloads/" + path.name) for path in downloads.iterdir()
+                      if path.is_file() and (path.name in ("requests.json", "receipts.json") or
+                          re.fullmatch(r"0[1-3]-reply\.txt", path.name))]
+        for source, name in files:
+            if source.is_file():
+                destination = self.artifacts / name
+                destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
+        self.result["artifact_files"] = {str(path.relative_to(self.artifacts)): {"size": path.stat().st_size, "sha256": sha(path.read_bytes())}
+                                        for path in self.artifacts.rglob("*") if path.is_file()}
 
 
 def strip_private(value):
@@ -583,16 +618,17 @@ def main():
         if getattr(options, name):
             setattr(options, name, Path(getattr(options, name)).resolve())
     require(sys.version_info >= (3, 13) and ssl.create_default_context().verify_flags & ssl.VERIFY_X509_STRICT, "actual guide acceptance requires strict TLS Python 3.13+")
-    require(not options.output.exists() and options.output.parent.is_dir(), "evidence path must be new")
+    require(not options.output.exists() and not options.output.with_suffix(".artifacts").exists() and options.output.parent.is_dir(), "evidence and artifact paths must be new")
     os.chdir(ROOT)
     require(not subprocess.check_output(["git", "status", "--short"], text=True).strip(), "commit all source before creating an acceptance cluster")
     def interrupted(*_):
         raise KeyboardInterrupt("first-task acceptance interrupted")
     signal.signal(signal.SIGTERM, interrupted)
     code = 1
-    with tempfile.TemporaryDirectory(prefix="agentmoor-first-task-smoke-") as temp:
+    with tempfile.TemporaryDirectory(prefix="agentmoor-first-task-smoke-", dir=options.output.parent) as temp:
         probe = SecurityProbe(Path(temp), options.bundle, options.calico_manifest, containerd_cache=options.containerd_cache)
         smoke = FirstTaskSmoke(probe, options)
+        smoke.result["source_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         try:
             smoke.prepare_tls()
             probe.prepare()
@@ -608,6 +644,11 @@ def main():
             if probe.created:
                 smoke.diagnostics()
         finally:
+            try:
+                smoke.preserve_artifacts()
+            except Exception as error:
+                smoke.result["status"], code = "failed", 1
+                smoke.result["artifact_preservation_error"] = str(error)
             try:
                 probe.clean_security()
                 subprocess.run(["docker", "image", "rm", smoke.image], check=False, capture_output=True, timeout=60)

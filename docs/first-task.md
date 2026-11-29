@@ -85,7 +85,8 @@ cp "$FIRST_TASK_DIR/public/ca.crt" "$FIRST_TASK_DIR/image/ca.crt"
 docker build --platform "$FIRST_TASK_PLATFORM" \
   --build-arg GO_IMAGE="$FIRST_TASK_GO_IMAGE" \
   --build-arg RUNTIME_IMAGE="$FIRST_TASK_RUNTIME_IMAGE" \
-  -t "$FIRST_TASK_IMAGE_TAG" "$FIRST_TASK_DIR/image"
+  -t "$FIRST_TASK_IMAGE_TAG" "$FIRST_TASK_DIR/image" > "$FIRST_TASK_DIR/build.log" 2>&1
+cat "$FIRST_TASK_DIR/build.log"
 docker run --rm --platform "$FIRST_TASK_PLATFORM" "$FIRST_TASK_IMAGE_TAG" codex --version
 docker push "$FIRST_TASK_IMAGE_TAG"
 export FIRST_TASK_IMAGE="$(docker image inspect --format '{{index .RepoDigests 0}}' "$FIRST_TASK_IMAGE_TAG")"
@@ -93,6 +94,8 @@ printf '%s\n' "$FIRST_TASK_IMAGE"
 ```
 
 确认版本输出为 `codex-cli 0.171.0-alpha.13`，镜像值为 `仓库@sha256:64位摘要`。最终 Pod 使用摘要，不使用上面的可变标签。启动前须完成私有仓库的节点拉取授权；本例不自动管理仓库凭据。更换 CA 也需要重新构建 guest 镜像和更新部署，不能只换平台证书。
+
+若 `docker build` 返回非零，先停止后续命令，用 `cat "$FIRST_TASK_DIR/build.log"` 查看本次完整 stdout/stderr。按日志区分下载、校验、编译和 Dockerfile 错误，不要把所有失败都当网络问题，也不要跳过固定版本或摘要校验。
 
 ## 3. 创建服务、作用域凭据和模型配置
 

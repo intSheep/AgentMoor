@@ -21,6 +21,8 @@ python3.13 tests/kubernetes/first_task_smoke.py --run-owned-cluster \
 
 本机 kind 以 containerd 实际 manifest digest 装载公开 Dockerfile 的镜像，替代指南中的仓库 push/pull；这个差异会记入证据，不能据此声称验证过生产镜像仓库。原生命令仍是 `/usr/local/bin/codex`，没有计数 wrapper。可信观察者只执行无业务数据的网络与 `/proc` 诊断，确认实际镜像、一个有界 Codex 进程、可信侧相同目标可达，以及 guest 对控制 API/Kubernetes/模型端点均 TCP 超时。已观察到的边界违反会永久使本轮失败，不能被稍后的正常样本覆盖。
 
+驱动把原始构建 stdout/stderr 保存在与 `--output` 同名的 `.artifacts/build.log`，构建失败时也保留；证据 JSON 记录路径、大小和 SHA-256。其他永久文件只从公开配置、证书和客户端结果的明确清单复制，不复制 scratch 的私有 key/token/kubeconfig；保全失败本身会使验收失败，但不会跳过 owned 集群清理。
+
 ## 已实现的专用模型
 
 `tests/kubernetes/first_task_model.py` 是独立 HTTPS Responses 模型，不复用 ProviderSmoke 的业务分流。旧分流只把 `Group region,amount_cents CSV...` 识别为文本；公开指南的 `Total amount_cents...` 会进入文件模型。单独使用旧 `ReportModel` 也只会重复 totals，无法证明解释和合计这两个业务追问正确。
