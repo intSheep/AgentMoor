@@ -20,6 +20,7 @@ import (
 	"github.com/intSheep/AgentMoor/internal/adapter"
 	"github.com/intSheep/AgentMoor/internal/adapters/claudecode"
 	"github.com/intSheep/AgentMoor/internal/adapters/codex"
+	"github.com/intSheep/AgentMoor/internal/adapters/copilot"
 	"github.com/intSheep/AgentMoor/internal/adapters/gemini"
 	"github.com/intSheep/AgentMoor/internal/adapters/kimi"
 	"github.com/intSheep/AgentMoor/internal/adapters/opencode"
@@ -115,7 +116,7 @@ func TestSandboxDeploymentBindsTrustedProfiles(t *testing.T) {
 
 func TestSandboxDeploymentBindsNativeProtocolAndRejectsUnverifiedRuntime(t *testing.T) {
 	config, _, catalog, _, _, requests := sandboxDeploymentFixture(t)
-	registry, err := adapter.NewRegistry(codex.New(), pi.New(), opencode.New(), claudecode.New(), gemini.New(), kimi.New())
+	registry, err := adapter.NewRegistry(codex.New(), copilot.New(), pi.New(), opencode.New(), claudecode.New(), gemini.New(), kimi.New())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,7 +133,7 @@ func TestSandboxDeploymentBindsNativeProtocolAndRejectsUnverifiedRuntime(t *test
 	} else if !strings.Contains(err.Error(), "unverified sandbox allocation") {
 		t.Fatalf("unverified runtime failed for an unrelated reason: %v", err)
 	}
-	for _, id := range []string{"pi", "opencode", "claude-code", "gemini-cli", "kimi"} {
+	for _, id := range []string{"copilot", "pi", "opencode", "claude-code", "gemini-cli", "kimi"} {
 		t.Run(id, func(t *testing.T) {
 			copy := config
 			copy.Profiles = append([]sandboxAllocation(nil), config.Profiles...)

@@ -12,7 +12,7 @@ import (
 	"github.com/intSheep/AgentMoor/internal/task"
 )
 
-var supported = []string{"claude-code", "codex", "gemini-cli", "kimi", "opencode", "pi"}
+var supported = []string{"claude-code", "codex", "copilot", "gemini-cli", "kimi", "opencode", "pi"}
 
 func command[T any](t *testing.T, args ...string) T {
 	t.Helper()
@@ -31,7 +31,7 @@ func TestBuiltinAdapters(t *testing.T) {
 	var ids []string
 	for _, d := range command[[]adapter.Descriptor](t, "adapters") {
 		modes := []string{task.TextTurn, task.ContinueTurn}
-		if d.ID == "codex" || d.ID == "pi" || d.ID == "opencode" || d.ID == "claude-code" || d.ID == "gemini-cli" || d.ID == "kimi" {
+		if d.ID == "codex" || d.ID == "copilot" || d.ID == "pi" || d.ID == "opencode" || d.ID == "claude-code" || d.ID == "gemini-cli" || d.ID == "kimi" {
 			modes = append(modes, task.FileTurn)
 		}
 		if !slices.Equal(d.TaskModes, modes) {
@@ -48,6 +48,7 @@ func TestFixtureCommands(t *testing.T) {
 	for _, tc := range []struct{ id, marker, manifest string }{
 		{"claude-code", ".claude/", ".claude/skills/greeting/SKILL.md"},
 		{"codex", ".codex/", ".agents/skills/greeting/SKILL.md"},
+		{"copilot", ".github/copilot-instructions.md", ".github/skills/greeting/SKILL.md"},
 		{"gemini-cli", ".gemini/", ".gemini/skills/greeting/SKILL.md"},
 		{"kimi", ".kimi-code/", ".kimi-code/skills/greeting/SKILL.md"},
 		{"opencode", ".opencode/", ".opencode/skills/greeting/SKILL.md"},
@@ -81,7 +82,7 @@ func TestSharedSkillDirectory(t *testing.T) {
 	if matches := command[[]match](t, "detect", dir); matches == nil || len(matches) != 0 {
 		t.Fatalf("unexpected matches from shared markers: %v", matches)
 	}
-	for _, id := range []string{"codex", "gemini-cli", "kimi", "opencode", "pi"} {
+	for _, id := range []string{"codex", "copilot", "gemini-cli", "kimi", "opencode", "pi"} {
 		skills := command[[]adapter.SkillRef](t, "skills", id, dir)
 		if !slices.Equal(skills, []adapter.SkillRef{{Manifest: ".agents/skills/shared/SKILL.md"}}) {
 			t.Fatalf("%s skills = %v", id, skills)

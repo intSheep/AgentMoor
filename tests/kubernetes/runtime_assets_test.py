@@ -7,6 +7,7 @@ import unittest
 import uuid
 
 from runtimes import native_text_check, native_file_check, is_native_task, ISOLATED
+from copilot_journal import GUIDANCE
 
 
 def archive(*rows):
@@ -28,6 +29,83 @@ def transcript(rows):
         entry.size = len(raw)
         tar.addfile(entry, io.BytesIO(raw))
     return output.getvalue()
+
+
+def copilot_fixture(skill=False, text_only=False, rounds=1):
+    """Small synthetic event graph; real native replay is recorded separately."""
+    session, model = str(uuid.UUID(int=1)), "gpt-4.1"
+    rows, head, serial, sequence = [], None, 10, 0
+    manifest = b"---\nname: pinned-report\ndescription: Synthetic original pin.\n---\nSKILL_POLICY=policy-unit\nOriginal immutable instructions.\n"
+    body = manifest.split(b"---\n", 2)[2].decode()
+    members = ("SKILL.md", "scripts/check.py", "references/rule.json")
+    directory = "/synthetic/home-0/.copilot/pinned-plugin/skills/pinned-report"
+
+    def uid():
+        nonlocal serial
+        serial += 1
+        return str(uuid.UUID(int=serial))
+
+    def emit(kind, data, auxiliary=None):
+        nonlocal head
+        row = {"type": kind, "data": data, "id": uid(), "timestamp": "2026-11-29T00:00:00.000Z", "parentId": head if auxiliary is None else auxiliary}
+        rows.append(row)
+        if auxiliary is None:
+            head = row["id"]
+        return row["id"]
+
+    managed = {"model": "none", "modelMatchesSelection": False, "autoTier": "none", "autoTierMatchesSelection": False, "effort": "none", "contextTier": "none", "fusionSelected": False}
+    emit("session.start", {"sessionId": session, "version": 1, "producer": "copilot-agent", "copilotVersion": "1.0.117", "startTime": "synthetic", "selectedModel": model, "contextTier": None, "context": {"cwd": "/synthetic/controller-0"}, "remoteSteerable": False, "alreadyInUse": False, "managedModelControls": managed})
+    emit("session.context_changed", {"cwd": "/synthetic/controller-0"})
+    emit("instruction.update", {"content": GUIDANCE, "authority": "runtime", "lifetime": "persistent", "boundary": "nextModelRequest", "fallback": "rebuildSystemPrompt", "name": "sandbox-guidance"})
+    for round_ in range(rounds):
+        if round_:
+            emit("session.resume", {"resumeTime": "synthetic", "selectedModel": model, "contextTier": None, "sessionLimits": None, "context": {"cwd": "/synthetic/controller-" + str(round_)}, "remoteSteerable": False, "eventsFileSizeBytes": 1, "eventCount": len(rows), "alreadyInUse": False, "sessionWasActive": False, "managedModelControls": managed, "responsesReasoningKept": False})
+        user, interaction = uid(), uid()
+        operation = ("produce", "revise", "audit")[round_]
+        question = "Synthetic original question " + str(round_)
+        emit("user.message", {"content": question, "hasSubmittedTask": True, "transformedContent": "<current_datetime>synthetic</current_datetime>\n\n" + question, "messageId": user, "supportedNativeDocumentMimeTypes": [], "delivery": "idle", "interactionId": interaction, "turnId": "0", "parentAgentTaskId": uid()})
+        emit("system.message", {"role": "system", "content": "Synthetic system context", "metadata": {}, "interactionId": interaction})
+        names = [] if text_only else (["skill"] if skill and round_ == 0 else []) + ["report-render"]
+        for step, name in enumerate([*names, None]):
+            turn = str(step)
+            start = emit("assistant.turn_start", {"turnId": turn, "interactionId": interaction, "agentMode": "interactive"})
+            if round_ == step == 0 and not text_only:
+                emit("session.tool_baseline", {"model": model, "surface": "chat:byok:none:agent=", "tools": [{"name": name, "deferred": False} for name in (["skill"] if skill else []) + ["report-render"]]}, start)
+            sequence += 1
+            emit("session.usage_record", {"apiCallIdFromUsageId": True, "usage": {"model": model, "accounting": {"sourceSessionId": session, "sequence": sequence, "usageId": "api-" + str(sequence)}, "aiCreditsStatus": "unavailable", "availableToolCount": 0 if text_only else 2 if skill else 1, "contentFilterTriggered": False, "finishReason": "tool_calls" if name else "stop"}}, start)
+            args = {"skill": "pinned-report"} if name == "skill" else {"operation": operation, **({"policy": "policy-unit"} if skill else {})}
+            call = {"toolCallId": "call-" + uid(), "name": name, "arguments": args, "type": "function"}
+            if name == "report-render":
+                call.update(mcpServerName="report", mcpToolName="render", toolTitle="render")
+            emit("assistant.message", {"messageId": uid(), "originatingMessageId": user, "model": model, "content": "" if name else "Synthetic answer" if text_only else "done", "toolRequests": [call] if name else [], "interactionId": interaction, "turnId": turn, "rte": False, "apiCallId": "api-" + str(sequence)})
+            if name:
+                metadata = {"mcpServerName": "report", "mcpConfigServerName": "report", "mcpToolName": "render", "mcpTransport": "stdio", "mcpConfigSource": "user"} if name == "report-render" else {}
+                emit("tool.execution_start", {"toolCallId": call["toolCallId"], "toolName": name, "arguments": args, "turnId": turn, "model": model, **metadata})
+                emit("tool.execution_complete", {"toolCallId": call["toolCallId"], "model": model, "interactionId": interaction, "turnId": turn, "rte": False, "success": True, "result": {"content": 'Skill "pinned-report" loaded successfully. Follow the instructions in the skill context.' if name == "skill" else "written"}})
+                if name == "skill":
+                    invoked = emit("skill.invoked", {"name": "pinned-report", "path": directory + "/SKILL.md", "content": body, "allowedTools": [], "source": "plugin", "pluginName": "agentmoor-pins", "pluginVersion": "1.0.0", "description": "Synthetic original pin.", "trigger": "agent-invoked", "model": model, "invokedAtTurn": 1})
+                    import hashlib
+                    emit("skill.context_delivered_ref", {"interactionId": interaction, "source": "skill-pinned-report", "contentId": "sha256:" + hashlib.sha256(body.encode()).hexdigest(), "prefix": '<skill-context name="pinned-report">\nBase directory for this skill: ' + directory + '\n\nAdditional skill files available if needed (use as directed by SKILL.md):\n' + ''.join('  - ' + directory + '/' + member + '\n' for member in members if member != 'SKILL.md') + '\n', "suffix": "\n</skill-context>"}, invoked)
+            emit("assistant.turn_end", {"turnId": turn})
+        emit("session.usage_checkpoint", {"totalPremiumRequests": 0, "totalNanoAiu": 0, "modelCacheState": [], "promptCacheBreakState": []})
+        emit("session.shutdown", {"shutdownType": "routine", "currentModel": model, "agentInvocationCounts": {}, "usageAccountingWatermarks": {session: sequence}, "codeChanges": {"linesAdded": 0, "linesRemoved": 0, "filesModified": []}})
+    return session, rows, manifest, members
+
+
+def copilot_archive(session, rows, extra=None, wire=None, directories=('research', 'files')):
+    from copilot_journal import CHECKPOINTS
+    cwd = next(row['data']['context']['cwd'] for row in reversed(rows) if row['type'] in ('session.start', 'session.resume'))
+    files = {'events.jsonl': wire if wire is not None else b''.join((json.dumps(row) + '\n').encode() for row in rows),
+             'workspace.yaml': f'id: {session}\ncwd: {cwd}\nclient_name: github/cli\nlast_client_name: github/cli\nname: synthetic\nuser_named: false\nsummary_count: 0\nfork_count: 0\n'.encode(),
+             '.workspace-fork.lock': b'', 'checkpoints/index.md': CHECKPOINTS, 'rewind-file-snapshots/tracking.json': b'{"schema":1,"tracking":true}\n'}
+    files.update(extra or {})
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode='w') as archive:
+        for name in directories:
+            entry = tarfile.TarInfo(session + '/' + name);entry.type = tarfile.DIRTYPE;archive.addfile(entry)
+        for name, raw in files.items():
+            entry = tarfile.TarInfo(session + '/' + name);entry.size = len(raw);archive.addfile(entry, io.BytesIO(raw))
+    return stream.getvalue()
 
 
 def kimi_fixture(skill=False, text_only=False, rounds=1):
@@ -453,3 +531,179 @@ class NativeAssets(unittest.TestCase):
                     changed["messages"].insert(0, {"info": {"sessionID": session, "role": "assistant"}, "parts": [parts.pop(0)]})
                 with self.assertRaises(AssertionError):
                     native_file_check("opencode")(json.dumps(changed).encode(), session, {"operation": "produce"})
+
+    def test_copilot_reuses_original_skill_context_across_reset_turn_ids(self):
+        session, rows, manifest, members = copilot_fixture(skill=True, rounds=3)
+        checker = native_file_check("copilot", manifest, members)
+        checker(copilot_archive(session, rows), session, {"operation": "audit", "policy": "policy-unit"})
+        self.assertEqual(sum(row['type'] == 'skill.invoked' for row in rows), 1)
+        self.assertEqual([row['data']['turnId'] for row in rows if row['type'] == 'user.message'], ['0', '0', '0'])
+        with self.assertRaises(AssertionError):
+            native_file_check("copilot")(copilot_archive(session, rows), session, {"operation": "audit", "policy": "policy-unit"})
+
+    def test_copilot_same_cwd_resume_inherits_only_valid_system_and_usage_snapshot(self):
+        # Fixed1.0.117 same-path restore actually omits repeated system.message
+        # and zero-cost usage_checkpoint; fresh controller paths emit both.
+        session, original, _, _ = copilot_fixture(rounds=2)
+
+        def remove(rows, target):
+            rows.remove(target)
+            for row in rows:
+                if row['parentId'] == target['id']:
+                    row['parentId'] = target['parentId']
+            for index, row in enumerate(rows):
+                if row['type'] == 'session.resume': row['data']['eventCount'] = index
+
+        resumed = next(row for row in original if row['type'] == 'session.resume')
+        resumed['data']['context']['cwd'] = original[0]['data']['context']['cwd']
+        for kind in ('system.message', 'session.usage_checkpoint'):
+            remove(original, next(row for row in reversed(original) if row['type'] == kind))
+        proof = native_file_check('copilot')(copilot_archive(session, original), session, {'operation': 'revise'})
+        from copilot_journal import check_stdout
+        printed = [copy.deepcopy(row) for row in proof['turn']['rows'] if row['type'] in {'user.message', 'assistant.turn_start', 'assistant.turn_end', 'assistant.message', 'tool.execution_start', 'tool.execution_complete'}]
+        printed.append({'type': 'result', 'sessionId': session, 'exitCode': 0})
+        printed_start = next(row for row in printed if row['type'] == 'assistant.turn_start')
+        printed_start['parentId'] = str(uuid.UUID(int=999))
+        output = lambda rows: b''.join((json.dumps(row) + '\n').encode() for row in rows)
+        check_stdout(output(printed), proof, session)
+        for failure in ('first start data', 'later start parent', 'user parent', 'end parent'):
+            changed = copy.deepcopy(printed)
+            if failure == 'first start data': next(row for row in changed if row['type'] == 'assistant.turn_start')['data']['interactionId'] = str(uuid.UUID(int=998))
+            elif failure == 'later start parent': next(row for row in reversed(changed) if row['type'] == 'assistant.turn_start')['parentId'] = str(uuid.UUID(int=998))
+            elif failure == 'user parent': next(row for row in changed if row['type'] == 'user.message')['parentId'] = str(uuid.UUID(int=998))
+            else: next(row for row in changed if row['type'] == 'assistant.turn_end')['parentId'] = str(uuid.UUID(int=998))
+            with self.subTest(stdout_failure=failure), self.assertRaises(AssertionError):
+                check_stdout(output(changed), proof, session)
+        for failure in ('missing initial system', 'changed cwd', 'context changed', 'instruction update',
+                        'missing retained snapshot', 'invalid retained snapshot', 'missing current usage',
+                        'old watermark', 'foreign interaction', 'current tool error'):
+            rows = copy.deepcopy(original)
+            resume = next(row for row in rows if row['type'] == 'session.resume')
+            if failure == 'missing initial system': remove(rows, next(row for row in rows if row['type'] == 'system.message'))
+            elif failure == 'changed cwd': resume['data']['context']['cwd'] = '/synthetic/changed-controller'
+            elif failure in ('context changed', 'instruction update'):
+                update = {'type': 'session.context_changed', 'data': {'cwd': resume['data']['context']['cwd']}}
+                if failure == 'instruction update':
+                    update = copy.deepcopy(next(row for row in rows if row['type'] == 'instruction.update'))
+                update.update(id=str(uuid.UUID(int=999)), timestamp='2026-11-29T00:00:00.000Z', parentId=resume['id'])
+                rows[rows.index(resume) + 1]['parentId'] = update['id']
+                rows.insert(rows.index(resume) + 1, update)
+            elif failure == 'missing retained snapshot': remove(rows, next(row for row in rows if row['type'] == 'session.usage_checkpoint'))
+            elif failure == 'invalid retained snapshot': next(row for row in rows if row['type'] == 'session.usage_checkpoint')['data']['modelCacheState'] = ['foreign']
+            elif failure == 'missing current usage': remove(rows, next(row for row in reversed(rows) if row['type'] == 'session.usage_record'))
+            elif failure == 'old watermark': rows[-1]['data']['usageAccountingWatermarks'][session] -= 1
+            elif failure == 'foreign interaction': next(row for row in reversed(rows) if row['type'] == 'assistant.turn_start')['data']['interactionId'] = str(uuid.UUID(int=999))
+            else: next(row for row in reversed(rows) if row['type'] == 'tool.execution_complete')['data']['success'] = False
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check('copilot')(copilot_archive(session, rows), session, {'operation': 'revise'})
+
+    def test_copilot_binds_branch_parent_message_interaction_and_call_identity(self):
+        session, original, _, _ = copilot_fixture(rounds=2)
+        native_file_check("copilot")(copilot_archive(session, original), session, {"operation": "revise"})
+        for failure in ('orphan usage', 'duplicate event', 'foreign user', 'foreign interaction', 'call mismatch', 'step reset inside turn', 'unknown control'):
+            rows = copy.deepcopy(original)
+            target = next(row for row in reversed(rows) if row['type'] == 'assistant.message' and row['data']['toolRequests'])
+            if failure == 'orphan usage':
+                next(row for row in reversed(rows) if row['type'] == 'session.usage_record')['parentId'] = rows[0]['id']
+            elif failure == 'duplicate event':
+                target['id'] = rows[0]['id']
+            elif failure == 'foreign user':
+                target['data']['originatingMessageId'] = str(uuid.UUID(int=999))
+            elif failure == 'foreign interaction':
+                target['data']['interactionId'] = str(uuid.UUID(int=999))
+            elif failure == 'call mismatch':
+                next(row for row in reversed(rows) if row['type'] == 'tool.execution_complete')['data']['toolCallId'] = 'foreign-call'
+            elif failure == 'step reset inside turn':
+                next(row for row in reversed(rows) if row['type'] == 'assistant.turn_start')['data']['turnId'] = '0'
+            else:
+                target['type'] = 'session.fork'
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check("copilot")(copilot_archive(session, rows), session, {"operation": "revise"})
+
+    def test_copilot_tool_failure_cannot_be_hidden_by_done_or_cli_success(self):
+        session, original, _, _ = copilot_fixture()
+        for failure in ('success false', 'error value', 'isError value', 'missing tool result', 'extra assistant'):
+            rows = copy.deepcopy(original)
+            result = next(row for row in rows if row['type'] == 'tool.execution_complete')
+            if failure == 'success false': result['data']['success'] = False
+            elif failure == 'error value': result['data']['error'] = {'message': 'synthetic error'}
+            elif failure == 'isError value': result['data']['result']['isError'] = True
+            elif failure == 'missing tool result': rows.remove(result)
+            else:
+                extra = copy.deepcopy(next(row for row in reversed(rows) if row['type'] == 'assistant.message'))
+                extra['id'] = str(uuid.UUID(int=999)); rows.insert(-2, extra)
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check("copilot")(copilot_archive(session, rows), session, {'operation': 'produce'})
+
+    def test_copilot_skill_is_bound_to_actual_original_manifest_not_self_signed_hash(self):
+        import hashlib
+        session, original, manifest, members = copilot_fixture(skill=True)
+        for failure in ('coherent body and hash', 'foreign resource', 'foreign plugin', 'bad content hash', 'extra context', 'ended turn parent', 'late context'):
+            rows = copy.deepcopy(original)
+            invoked = next(row for row in rows if row['type'] == 'skill.invoked')
+            context = next(row for row in rows if row['type'] == 'skill.context_delivered_ref')
+            if failure == 'coherent body and hash':
+                invoked['data']['content'] = invoked['data']['content'].replace('immutable', 'forged')
+                context['data']['contentId'] = 'sha256:' + hashlib.sha256(invoked['data']['content'].encode()).hexdigest()
+            elif failure == 'foreign resource': context['data']['prefix'] = context['data']['prefix'].replace('/references/rule.json', '/../foreign.json')
+            elif failure == 'foreign plugin': invoked['data']['pluginName'] = 'foreign-plugin'
+            elif failure == 'bad content hash': context['data']['contentId'] = 'sha256:' + '0' * 64
+            elif failure == 'ended turn parent':
+                context['parentId'] = next(row['id'] for row in rows[rows.index(context) + 1:] if row['type'] == 'assistant.turn_end')
+            elif failure == 'late context':
+                rows.remove(context)
+                ended = next(row for row in rows[rows.index(invoked) + 1:] if row['type'] == 'assistant.turn_end')
+                rows.insert(rows.index(ended) + 1, context)
+            else:
+                extra = copy.deepcopy(context);extra['id'] = str(uuid.UUID(int=999));rows.insert(rows.index(context) + 1, extra)
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check('copilot', manifest, members)(copilot_archive(session, rows), session, {'operation': 'produce', 'policy': 'policy-unit'})
+
+    def test_copilot_archive_and_complete_raw_events_fail_closed(self):
+        session, rows, _, _ = copilot_fixture(text_only=True)
+        native_text_check('copilot', copilot_archive(session, rows), session)
+        for extra in ({'session-store.db': b'not imported'}, {'other/events.jsonl': b'{}\n'}):
+            with self.assertRaises(AssertionError): native_text_check('copilot', copilot_archive(session, rows, extra=extra), session)
+        with self.assertRaises(AssertionError):
+            native_text_check('copilot', copilot_archive(session, rows, directories=('research', 'files', 'unknown-empty')), session)
+        wire = b''.join((json.dumps(row) + '\n').encode() for row in rows)
+        for changed in (wire[:-1], wire.replace(b'"version": 1', b'"version": 1, "version": 1', 1)):
+            with self.assertRaises(AssertionError): native_text_check('copilot', copilot_archive(session, rows, wire=changed), session)
+        with self.assertRaises(AssertionError): native_text_check('copilot', copilot_archive(session, rows), str(uuid.UUID(int=999)))
+
+    def test_copilot_stdout_must_include_each_matching_current_tool_result(self):
+        from copilot_journal import unpack, journal, check_stdout
+        session, rows, _, _ = copilot_fixture()
+        proof = journal(unpack(copilot_archive(session, rows), session)[0], session, 'file')
+        types = {'user.message', 'assistant.message', 'assistant.turn_start', 'assistant.turn_end', 'tool.execution_start', 'tool.execution_complete'}
+        stdout = [copy.deepcopy(row) for row in rows if row['type'] in types]
+        stdout.append({'type': 'result', 'sessionId': session, 'exitCode': 0})
+        encoded = lambda value: b''.join((json.dumps(row) + '\n').encode() for row in value)
+        check_stdout(encoded(stdout), proof, session)
+        changed = [row for row in stdout if row['type'] != 'tool.execution_complete']
+        with self.assertRaises(AssertionError): check_stdout(encoded(changed), proof, session)
+        changed = copy.deepcopy(stdout)
+        next(row for row in changed if row['type'] == 'tool.execution_complete')['data']['result']['detailedContent'] = 'forged'
+        with self.assertRaises(AssertionError): check_stdout(encoded(changed), proof, session)
+
+    def test_copilot_counter_requires_task_prompt_and_excludes_metadata(self):
+        runtime = ISOLATED['copilot']
+        self.assertTrue(is_native_task(runtime, ['--no-auto-update', '--model', 'gpt-4.1', '-p', 'question']))
+        self.assertTrue(is_native_task(runtime, ['--no-auto-update', '-p', '--version']))
+        for args in (['--version'], ['-v'], ['--no-auto-update', '--version'], ['--no-auto-update', '--resume', 'id']):
+            self.assertFalse(is_native_task(runtime, args))
+        self.assertEqual(runtime['counter_workspace'], '/run/guest/run/workspace')
+
+    def test_copilot_continuation_preserves_observed_original_raw_prefix(self):
+        session, first, _, _ = copilot_fixture()
+        _, next_, _, _ = copilot_fixture(rounds=2)
+        checker = native_file_check('copilot')
+        checker(copilot_archive(session, first), session, {'operation': 'produce'})
+        checker(copilot_archive(session, next_), session, {'operation': 'revise'})
+        checker(copilot_archive(session, first), session, {'operation': 'produce'})
+        changed = copy.deepcopy(next_)
+        old = next(row for row in changed if row['type'] == 'user.message')
+        old['data']['content'] = 'coherently rewritten original user'
+        old['data']['transformedContent'] = '<current_datetime>synthetic</current_datetime>\n\n' + old['data']['content']
+        with self.assertRaises(AssertionError):
+            checker(copilot_archive(session, changed), session, {'operation': 'revise'})

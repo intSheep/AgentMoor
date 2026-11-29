@@ -21,6 +21,8 @@ def content(value):
 
 
 def reply(handler, body):
+    if handler.server.adapter == "copilot":
+        return copilot_reply(handler, body)
     if handler.server.adapter == "kimi":
         return kimi_reply(handler, body)
     runtime = ISOLATED[handler.server.adapter]
@@ -188,6 +190,100 @@ def _kimi_reply(handler, body):
         # The adapter plus independent Session oracle must still reject it.
         return emit(handler, body["model"], text="done")
     return emit(handler, body["model"], call_id="call_report_" + uuid.uuid4().hex, name="mcp__report__render", arguments=args)
+
+
+def copilot_plain(value):
+    return re.sub(r"\A<current_datetime>[^<]+</current_datetime>\n\n", "", content(value))
+
+
+def copilot_reply(handler, body):
+    """Fixed BYOK wire only; policy comes from actual native Skill context."""
+    try:
+        return _copilot_reply(handler, body)
+    except (AssertionError, ValueError, TypeError, KeyError, AttributeError):
+        return handler.send_error(400, "unsupported native Copilot request")
+
+
+def _copilot_reply(handler, body):
+    assert set(body) <= {"model", "messages", "temperature", "top_p", "frequency_penalty", "presence_penalty", "max_tokens", "tools", "stream", "stream_options", "store"}
+    assert body["model"] == ISOLATED["copilot"]["model"] and type(body["max_tokens"]) is int and body["max_tokens"] == getattr(handler.server, "output_budget", 2048)
+    assert body["stream"] is True and body["stream_options"] == {"include_usage": True} and body.get("store", False) is False
+    for key, expected in (("temperature", 0), ("top_p", .95), ("frequency_penalty", 0), ("presence_penalty", 0)):
+        assert type(body[key]) in (int, float) and body[key] == expected
+    declared = body.get("tools", [])
+    assert isinstance(declared, list)
+    functions = {}
+    for tool in declared:
+        assert set(tool) == {"type", "function"} and tool["type"] == "function"
+        function = tool["function"]
+        assert set(function) <= {"name", "description", "parameters"} and function["name"] not in functions
+        functions[function["name"]] = function
+    assert set(functions) in (set(), {"report-render"}, {"report-render", "skill"})
+    messages = body["messages"]
+    if not functions:
+        assert not any(message.get("tool_calls") or message["role"] == "tool" for message in messages)
+        plain = {**body, "messages": [{**message, "content": copilot_plain(message.get("content", ""))} for message in messages]}
+        assert any('"input"' in message["content"] and "region,amount_cents" in message["content"] for message in plain["messages"] if message["role"] == "user")
+        print("TEXT_MODEL written", flush=True)
+        return emit(handler, body["model"], text=ReportModel.answer_for(handler, plain))
+    assert "workspace-only-" not in json.dumps(body)
+    parameters = functions["report-render"]["parameters"]
+    assert parameters["type"] == "object" and "operation" in parameters["properties"] and set(parameters["properties"]) <= {"operation", "policy"}
+    native_skill = "skill" in functions
+    requires_policy = "policy" in parameters.get("required", [])
+    if native_skill:
+        assert set(functions["skill"]["parameters"]["properties"]) == {"skill"} and functions["skill"]["parameters"]["required"] == ["skill"]
+    assert not (native_skill or requires_policy) or "policy" in parameters["properties"]
+    business = [(i, copilot_plain(message.get("content", ""))) for i, message in enumerate(messages)
+                if message["role"] == "user" and not copilot_plain(message.get("content", "")).startswith(("<skill-context ", "<system_reminder>"))
+                and kimi_operation(copilot_plain(message.get("content", ""))) is not None]
+    assert business and kimi_operation(business[0][1]) == "produce"
+    start, question = business[-1]
+    operation = kimi_operation(question)
+    calls, results, contexts = {}, {}, []
+    for position, message in enumerate(messages):
+        for call in message.get("tool_calls", []):
+            assert message["role"] == "assistant" and call["id"] not in calls and call["function"]["name"] in functions
+            calls[call["id"]] = {"name": call["function"]["name"], "args": json.loads(call["function"]["arguments"]), "position": position}
+        if message["role"] == "tool":
+            identity = message["tool_call_id"]
+            assert identity in calls and identity not in results and calls[identity]["position"] < position
+            results[identity] = {"content": content(message["content"]), "position": position}
+        value = content(message.get("content", ""))
+        if message["role"] == "user" and value.startswith('<skill-context name="pinned-report">\n'):
+            loaders = [identity for identity, call in calls.items() if call["name"] == "skill" and call["args"] == {"skill": "pinned-report"}
+                       and identity in results and results[identity]["position"] < position
+                       and results[identity]["content"] == 'Skill "pinned-report" loaded successfully. Follow the instructions in the skill context.']
+            # Captured fixed native serialization has both zero and one final
+            # LF after the same closed context; neither form changes its body.
+            assert loaders and value.endswith(("\n</skill-context>", "\n</skill-context>\n"))
+            policies = re.findall(r"SKILL_POLICY=([A-Za-z0-9_-]+)", value)
+            assert len(policies) == 1
+            contexts.append((position, policies[0]))
+    current = [(identity, call) for identity, call in calls.items() if call["position"] > start]
+    loaders = [(identity, call) for identity, call in current if call["name"] == "skill"]
+    renders = [(identity, call) for identity, call in current if call["name"] == "report-render"]
+    assert len(loaders) <= 1 and len(renders) <= 1
+    args = {"operation": operation}
+    if native_skill:
+        if not contexts and not loaders:
+            assert not renders
+            return emit(handler, body["model"], call_id="call_skill_" + uuid.uuid4().hex, name="skill", arguments={"skill": "pinned-report"})
+        if loaders:
+            identity, call = loaders[0]
+            assert call["args"] == {"skill": "pinned-report"} and identity in results
+        args["policy"] = contexts[-1][1] if contexts else "missing-native-skill"
+        if renders and contexts:
+            assert contexts[-1][0] < renders[0][1]["position"]
+    elif requires_policy:
+        args["policy"] = "missing-native-skill"
+    if renders:
+        identity, call = renders[0]
+        assert call["args"] == args and identity in results
+        written = results[identity]["content"].strip() == "written"
+        print(("SKILL_MODEL " if native_skill or requires_policy else "FILE_MODEL ") + operation + (" written" if written else " failed"), flush=True)
+        return emit(handler, body["model"], text="done")
+    return emit(handler, body["model"], call_id="call_report_" + uuid.uuid4().hex, name="report-render", arguments=args)
 
 
 def emit(handler, model, text=None, call_id=None, name=None, arguments=None):

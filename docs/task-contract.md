@@ -118,7 +118,7 @@ Worker 每秒检查一次取消请求。运行中失联且未确认结束时，1
 
 ## 一条命令复验
 
-从项目根目录运行 `make test-k8s`。需要 Go、C 编译器、Docker、kind、kubectl、Python 3 和 OpenSSL。脚本构建本地测试镜像，创建专属 kind 集群及 kubeconfig，并在退出时回收。每个镜像只装一种固定版本的 CLI，构建时校验其 SHA-512。默认依次运行 Codex、Gemini CLI、OpenCode、Claude Code、Pi 和 Kimi。单独复验可用 `make test-k8s AGENT=gemini-cli`，其他适配器 ID 见下表。2026-11-26 复验使用 kind v0.33.0 和 Kubernetes v1.35.0，模型由集群内的确定性服务模拟。
+从项目根目录运行 `make test-k8s`。需要 Go、C 编译器、Docker、kind、kubectl、Python 3 和 OpenSSL。脚本构建本地测试镜像，创建专属 kind 集群及 kubeconfig，并在退出时回收。每个镜像只装一种固定版本的 CLI，构建时核对记录的固定来源与相应 SHA-256/SHA-512 摘要。默认依次运行 Codex、Gemini CLI、OpenCode、Claude Code、Pi、Kimi 和 Copilot；`b5c7f31` 的七CLI矩阵已通过28检查/14次新Pod追问。单独复验可用 `make test-k8s AGENT=gemini-cli`，其他适配器 ID 见下表。2026-11-26 复验使用 kind v0.33.0 和 Kubernetes v1.35.0，模型由集群内的确定性服务模拟。
 
 1. 独立的 [SaaS 测试客户端](../tests/saas_contract.py) 只发 HTTP 请求，提交含随机金额、重复地区和负数的 CSV，检查重复提交和冲突。
 2. Pod A 领取任务，选定版本的真实 CLI 发起模型请求。SaaS 轮询任务、下载报告、校验摘要，并用独立的预期金额验算。
@@ -151,3 +151,8 @@ SaaS 发起每次追问，替换 Pod 使用执行凭据交回结果。运行中�
 ## 增加下一个 Agent
 
 选定具体 CLI 版本，实现 [task.Executor](../internal/task/task.go)，在适配器描述中声明 `text-turn.v1`。复用该运行时现有的会话导出与工作区发布逻辑。实现 `task.Continuation` 并声明 `continue-turn.v1`。在适配器里恢复提供的固定版本并执行原生续聊，为集群验收提供该 CLI 的镜像和模型设置。用同一个 SaaS 测试客户端验证交付、重提、取消与换 Pod 恢复。
+
+
+### Copilot 原生配置仍由部署方决定
+
+Copilot 使用同一套公开任务/追问/下载接口，不新增供SaaS选择原生工具、cwd、HOME或命令参数的字段。typed模型使用现有 `chat-completions.v1`；模型、预算、私有CA和封闭工具池由受信部署配置固定。文件仅开放 `report-render`，分配原pin后才开放原生 `skill`；工具错误即使最终done/native0也失败。原Session保持UUID及完整原生子树，恢复前验证历史并冻结旧bytes，后续按原 `--resume` 接续。Copilot普通Worker直接执行只支持文本；文件/Skill必须使用隔离启动器。具体目录、受信开发环境变量和实际范围见[Copilot说明](copilot-adapter.md)。

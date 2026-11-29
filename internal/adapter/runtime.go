@@ -22,6 +22,15 @@ type NativeSessions interface {
 	ImportNative(context.Context, string, string, string, string) error
 }
 
+// RuntimeVersionNormalizer optionally maps a verified native version-output
+// shape to its canonical version. The input is trimmed native stdout. The bool
+// reports recognized output; unknown output stays unchanged and untested even
+// if it happens to equal the canonical version string.
+// It does not grant authority or replace fixed-runtime acceptance.
+type RuntimeVersionNormalizer interface {
+	NormalizeRuntimeVersion(string) (string, bool)
+}
+
 type RuntimeInfo struct {
 	Descriptor     Descriptor `json:"adapter"`
 	Evidence       []string   `json:"evidence"`
@@ -57,7 +66,11 @@ func Inspect(ctx context.Context, a Adapter, root *os.Root, exe string) (Runtime
 		return info, err
 	}
 	info.RuntimeVersion = strings.TrimSpace(b.String())
-	info.Tested = info.RuntimeVersion == info.Descriptor.TestedRuntime
+	recognized := true
+	if normalizer, ok := a.(RuntimeVersionNormalizer); ok {
+		info.RuntimeVersion, recognized = normalizer.NormalizeRuntimeVersion(info.RuntimeVersion)
+	}
+	info.Tested = recognized && info.RuntimeVersion == info.Descriptor.TestedRuntime
 	return info, nil
 }
 

@@ -14,17 +14,18 @@ import (
 )
 
 type (
-	Adapter         = adapter.Adapter
-	Descriptor      = adapter.Descriptor
-	Capability      = adapter.Capability
-	AssetKind       = adapter.AssetKind
-	SkillRef        = adapter.SkillRef
-	SkillDiscoverer = adapter.SkillDiscoverer
-	SessionSource   = adapter.SessionSource
-	NativeSession   = adapter.NativeSession
-	NativeSessions  = adapter.NativeSessions
-	Registry        = adapter.Registry
-	RuntimeInfo     = adapter.RuntimeInfo
+	Adapter                  = adapter.Adapter
+	Descriptor               = adapter.Descriptor
+	Capability               = adapter.Capability
+	AssetKind                = adapter.AssetKind
+	SkillRef                 = adapter.SkillRef
+	SkillDiscoverer          = adapter.SkillDiscoverer
+	SessionSource            = adapter.SessionSource
+	NativeSession            = adapter.NativeSession
+	NativeSessions           = adapter.NativeSessions
+	Registry                 = adapter.Registry
+	RuntimeInfo              = adapter.RuntimeInfo
+	RuntimeVersionNormalizer = adapter.RuntimeVersionNormalizer
 
 	// Entry maps an assigned Session source path into its original archive name.
 	Entry = snapshot.Entry
@@ -66,7 +67,8 @@ func NewRegistry(adapters ...Adapter) (*Registry, error) {
 }
 
 // Inspect discovers workspace evidence and, when exe is supplied, observes its
-// version using private temporary runtime homes. Tested reports an exact match;
+// version using private temporary runtime homes and an optional adapter-owned
+// normalization of verified version output. Tested reports an exact match;
 // a mismatch alone is not an error and callers must apply their version policy.
 func Inspect(ctx context.Context, a Adapter, root *os.Root, exe string) (RuntimeInfo, error) {
 	return adapter.Inspect(ctx, a, root, exe)

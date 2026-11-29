@@ -15,3 +15,9 @@
 当前源码包含 `ModelProtocol`、`ModelConfig` 与可选 `IsolatedRuntime`，协议常量为 `ModelResponses`、`ModelChatCompletions`、`ModelMessages`、`ModelGenerateContent`。Messages 和 GenerateContent 使用网关 origin，另两种使用 `/v1`；模型与权限由受信部署固定。声明接口本身不证明隔离或运行时兼容性，仍须完成各固定版本的实际验收。
 
 这些名称尚未进入 `alpha.2`。发布后另记确切版本、来源提交、校验和和仓库外接入结果；本页不提前声明外部用户验收完成。
+
+## 原生版本输出
+
+新增可选 `RuntimeVersionNormalizer` 接口，方法为 `NormalizeRuntimeVersion(string) (string, bool)`。输入是私有版本探针获得并去除首尾空白的原生 stdout；仅映射已验证的完整输出形状并返回 true，未知输出原样返回 false。`Inspect` 要求形状已识别且规范版本与 `Descriptor.TestedRuntime` 精确匹配，不实现该接口的旧适配器行为保持。
+
+这让带固定版本提示行的 CLI 可以使用规范版本号，同时拒绝截断、额外输出和不同版本；没有增加 RuntimeInfo 字段或强制适配器方法。该接口是当前源码的 0.x 预览增量，尚未包含在 `alpha.2`，历史标签不移动。
