@@ -30,7 +30,7 @@ func (g *Gateway) model(w http.ResponseWriter, r *http.Request, op *operation, t
 	}
 	sum := sha256.Sum256([]byte(run.Scope.Prefix() + "/" + run.ID))
 	cacheKey := "agentmoor-" + hex.EncodeToString(sum[:])
-	body, err := validateRequest(raw, p.profile, cacheKey)
+	body, err := p.protocol.validate(raw, p.profile, cacheKey)
 	if err != nil || len(body) > 256<<10 {
 		replyError(w, 400)
 		return
@@ -66,7 +66,7 @@ func (g *Gateway) model(w http.ResponseWriter, r *http.Request, op *operation, t
 		return
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
-	if err = forwardSSE(w, op, response.Body, p.profile.PerRequestOutputBytes, key, token); err != nil {
+	if err = p.protocol.forward(w, op, response.Body, p.profile, body, key, token); err != nil {
 		panic(http.ErrAbortHandler)
 	}
 }

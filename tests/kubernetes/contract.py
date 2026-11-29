@@ -22,7 +22,7 @@ from pod_loss_contract import run as run_pod_loss
 from publication_fault_contract import run as run_publication_faults
 from diagnostics import dump_failure_logs
 from skill_report_contract import SkillCatalog, SkillReportClient, run as run_skill_report
-from runtimes import BINARIES, environment
+from runtimes import BINARIES, environment, native_file_check
 from persistent_contract import PersistentContract
 from tenant_isolation_contract import verify as verify_tenant_isolation
 
@@ -133,10 +133,11 @@ def main(opts, temp):
                 config["skill_pins"] = [catalog.pin]
                 kube("patch", "configmap", "configuration", "--type=merge", "-p",
                      json.dumps({"data": {"worker.json": json.dumps(config)}}))
-                client = SkillReportClient(endpoint, issue("--submit"), scope["runtime"], context, catalog=catalog)
+                client = SkillReportClient(endpoint, issue("--submit"), scope["runtime"], context, catalog=catalog, native_file_check=native_file_check(opts.adapter))
             else:
                 client_class = FileReportClient if opts.file_report else ReportClient
-                client = client_class(endpoint, issue("--submit"), scope["runtime"], context)
+                options = {"native_file_check": native_file_check(opts.adapter)} if opts.file_report else {}
+                client = client_class(endpoint, issue("--submit"), scope["runtime"], context, **options)
             apply_job("produce", "executor", ["agentmoor", "run-task", "--config", "/config/worker.json"])
             if opts.pod_loss:
                 try:

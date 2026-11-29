@@ -13,7 +13,9 @@ func TestProfileRejectsUnboundedAndUnpinnedConfiguration(t *testing.T) {
 		edit func(*Profile)
 	}{
 		{"scope", func(p *Profile) { p.Scope.Runtime = "../other" }},
-		{"unsupported-adapter", func(p *Profile) { p.Scope.Adapter = "opencode" }},
+		{"invalid-adapter", func(p *Profile) { p.Scope.Adapter = "../opencode" }},
+		{"model-tokens-negative", func(p *Profile) { p.ModelMaxTokens = -1 }},
+		{"model-tokens-unbounded", func(p *Profile) { p.ModelMaxTokens = 16385 }},
 		{"namespace", func(p *Profile) { p.Namespace = "other/namespace" }},
 		{"tag-image", func(p *Profile) { p.Image = "registry.example/guest:latest" }},
 		{"upper-digest", func(p *Profile) { p.Image = "registry.example/guest@sha256:" + strings.Repeat("A", 64) }},
@@ -68,6 +70,7 @@ func TestProfileRejectsExecutablesAndCAOnNonImageMounts(t *testing.T) {
 func TestProfileFingerprintBindsEveryField(t *testing.T) {
 	p := testProfile()
 	p.FileTool = "/usr/local/bin/file-tool"
+	p.ModelMaxTokens = 2048
 	h, err := p.Fingerprint()
 	if err != nil {
 		t.Fatal(err)
@@ -82,6 +85,7 @@ func TestProfileFingerprintBindsEveryField(t *testing.T) {
 		func(p *Profile) { p.RuntimeClass = "runsc" }, func(p *Profile) { p.GatewayURL = "https://other.example:7443" },
 		func(p *Profile) { p.GatewayIP = "10.20.0.10" }, func(p *Profile) { p.GatewayCAPath = "/etc/other/ca.pem" },
 		func(p *Profile) { p.RuntimeExecutable = "/usr/bin/codex" }, func(p *Profile) { p.Model = "other" }, func(p *Profile) { p.FileTool = "/usr/bin/file-tool" },
+		func(p *Profile) { p.ModelMaxTokens = 1024 },
 		func(p *Profile) { p.CPUMillis = 2000 }, func(p *Profile) { p.MemoryMiB = 2048 }, func(p *Profile) { p.WorkspaceMiB = 256 }, func(p *Profile) { p.TempMiB = 64 },
 	} {
 		q := p
@@ -91,7 +95,7 @@ func TestProfileFingerprintBindsEveryField(t *testing.T) {
 			t.Fatal("valid profile change did not change identity", err)
 		}
 	}
-	if len(fields) != 15 {
+	if len(fields) != 16 {
 		t.Fatal("update fingerprint coverage for new profile fields", len(fields))
 	}
 }

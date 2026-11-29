@@ -18,8 +18,9 @@ def canonical(value):
 
 
 class FileReportClient(ReportClient):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, native_file_check=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.native_file_check = native_file_check
         self.region = "east"
         self.spec.update(mode="file-turn.v1", instruction="Produce the file report from input.txt.",
                          input=f"region,amount_cents\neast,{self.amount}\nwest,31\neast,-7\n")
@@ -83,19 +84,11 @@ class FileReportClient(ReportClient):
         histories = self.archive(refs["session"])
         rollouts = [data for name, data in histories.items() if name.endswith(".jsonl")]
         assert len(rollouts) == 1 and state["marker"].encode() not in rollouts[0]
-        native = [json.loads(line) for line in rollouts[0].splitlines()]
-        assert native[0]["type"] == "session_meta" and native[0]["payload"]["id"] == session
-        messages = [event["payload"] for event in native if event["type"] == "response_item"
-                    and event["payload"].get("type") == "message"
-                    and event["payload"].get("role") == "assistant"]
-        assert messages[-1]["content"][-1]["text"] == "done"
-        calls = [event["payload"] for event in native if event["type"] == "response_item"
-                 and event["payload"].get("type") == "function_call"]
         expected_arguments = {"operation": operation}
         if policy is not None:
             expected_arguments["policy"] = policy
-        assert any("render" in call.get("name", "") and json.loads(call["arguments"]) == expected_arguments
-                   for call in calls)
+        assert self.native_file_check is not None, "runtime fixture must provide its native Session checks"
+        self.native_file_check(rollouts[0], session, expected_arguments)
         return state["marker"], (refs["artifact"], raw)
 
     def ingest(self, row, delivery, directory, cert, existing=False, fail_write=False):

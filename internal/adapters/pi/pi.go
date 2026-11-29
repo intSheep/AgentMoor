@@ -11,7 +11,7 @@ type Adapter struct{ workspace.Layout }
 
 func New() Adapter {
 	return Adapter{workspace.Layout{
-		ID: "pi", Version: "0.1.0", TestedRuntime: "1.7.0",
+		ID: "pi", Version: "0.2.0", TestedRuntime: "1.7.0",
 		Markers: []string{".pi/"}, SkillParents: []string{".pi", ".agents"},
 		MaxDepth: 6, RootFilePattern: "*.md", SkipHiddenAndDependencies: true,
 		ReadSessions: sessions,
@@ -20,6 +20,8 @@ func New() Adapter {
 
 func (a Adapter) Descriptor() adapter.Descriptor {
 	d := a.Layout.Descriptor()
-	d.TaskModes = []string{task.TextTurn, task.ContinueTurn}
+	d.TaskModes = []string{task.TextTurn, task.ContinueTurn, task.FileTurn}
 	return d
 }
+
+func (a Adapter) IsolatedModelProtocol() task.ModelProtocol { return task.ModelChatCompletions }

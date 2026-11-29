@@ -1,4 +1,4 @@
-"""Exercise the production isolated SaaS path with real fixed Codex and scripted TLS model."""
+"""Exercise the production isolated SaaS path with fixed native CLIs and a scripted TLS model."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -31,6 +31,7 @@ from saas_contract import ReportClient
 from skill_report_contract import SkillCatalog, SkillReportClient
 from sandbox_provider_skill import IsolatedSkillCatalog, PROOF_PATH
 from sandbox_provider_quota import PrivateKubernetesAPI
+from runtimes import native_file_check
 
 
 def now():
@@ -51,6 +52,12 @@ def strip_private(value):
 
 
 class ProviderSmoke:
+    adapter_id = "codex"
+
+    @property
+    def dependency_cache(self):
+        return DEPENDENCY_CACHE if self.adapter_id == "codex" else "agentmoor-validation-cache:provider-pi-1.7.0"
+
     def __init__(self, probe):
         self.p = probe
         self.image = "agentmoor-provider:" + probe.cluster
@@ -61,7 +68,7 @@ class ProviderSmoke:
         self.followers = {}
         self.lock, self.stop = threading.Lock(), threading.Event()
         self.result = {"status": "in_progress", "started_at_utc": now(),
-                       "scope": "production sandbox provider / real Codex / scripted private-CA TLS model",
+                       "scope": "production sandbox provider / fixed native CLI / scripted private-CA TLS model",
                        "real_model_key_used": False, "scenarios": [], "limitations": [
                            "Single owned kind node with Calico and runsc/systrap; not production HA or arbitrary escape proof.",
                            "Model responses and report tools are synthetic fixtures; no live-model quality claim.",
@@ -78,10 +85,13 @@ class ProviderSmoke:
         return self.p.apply({"apiVersion": "v1", "kind": "List", "items": list(items)})
 
     def build(self):
-        self.stage("build_real_codex_with_public_ca_only")
+        self.stage("build_real_" + self.adapter_id + "_with_public_ca_only")
         relevant = ["cmd", "internal", "tests/kubernetes/sandbox_provider_smoke.py",
                     "tests/kubernetes/sandbox_provider_native.py", "tests/kubernetes/sandbox_provider_model.py",
+                    "tests/kubernetes/sandbox_provider_chat.py",
                     "tests/kubernetes/sandbox_provider_skill.py", "tests/kubernetes/sandbox_provider_quota.py",
+                    "tests/kubernetes/runtimes.py", "tests/saas_file_contract.py", "tests/kubernetes/contract.py",
+                    "tests/kubernetes/skill_report_contract.py", "tests/kubernetes/Dockerfile", "tests/kubernetes/install_native.py",
                     "tests/kubernetes/gvisor_security_probe.py", "tests/kubernetes/gvisor_probe.py"]
         require(not self.p.run("git", "-C", ROOT, "status", "--short", "--", *relevant).strip(),
                 "commit implementation and provider fixtures before acceptance")
@@ -101,13 +111,14 @@ class ProviderSmoke:
         context = self.p.directory / "provider-public-build"
         context.mkdir()
         shutil.copyfile(self.cert, context / "ca.crt")
-        for name in ("sandbox_provider_native.py", "sandbox_provider_model.py"):
+        for name in ("sandbox_provider_native.py", "sandbox_provider_model.py", "sandbox_provider_chat.py"):
             shutil.copyfile(ROOT / "tests/kubernetes" / name, context / name)
+        (context / "native-runtime.json").write_text(json.dumps({"adapter": self.adapter_id}))
         dockerfile = "\n".join(["FROM " + self.base_image, "USER 0:0",
             "COPY ca.crt /usr/local/share/ca-certificates/agentmoor-provider.crt",
             "COPY ca.crt /etc/agentmoor/gateway-ca.pem", "RUN update-ca-certificates",
             "RUN printf 'owned-readonly-sentinel\\n' > /etc/agentmoor/readonly-sentinel && chmod 666 /etc/agentmoor/readonly-sentinel",
-            "COPY sandbox_provider_native.py sandbox_provider_model.py /opt/test/",
+            "COPY sandbox_provider_native.py sandbox_provider_model.py sandbox_provider_chat.py native-runtime.json /opt/test/",
             "RUN chmod 755 /opt/test/sandbox_provider_native.py", "USER 65532:65532", ""])
         (context / "Dockerfile").write_text(dockerfile)
         build_log = self.p.directory / "provider-image-build.log"
@@ -116,8 +127,8 @@ class ProviderSmoke:
                 # Cache hints are an optimization, never the acceptance source.
                 # COPY still hashes the exact current Go and fixture bytes.
                 command = ["docker", "build", "-f", str(ROOT / "tests/kubernetes/Dockerfile"),
-                           "--build-arg", "AGENT=codex", "-t", self.base_image, str(ROOT)]
-                hinted = command[:2] + ["--cache-from", DEPENDENCY_CACHE,
+                           "--build-arg", "AGENT=" + self.adapter_id, "-t", self.base_image, str(ROOT)]
+                hinted = command[:2] + ["--cache-from", self.dependency_cache,
                     "--cache-from", "agentmoor-validation-cache:int79-e79066b-codex"] + command[2:]
                 first = subprocess.run(hinted, stdout=stream, stderr=subprocess.STDOUT, timeout=900)
                 if first.returncode:
@@ -133,8 +144,8 @@ class ProviderSmoke:
                     stream.write("\nRetrying legacy Docker cache restore failure without cache hints.\n")
                     stream.flush()
                     subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, check=True, timeout=900)
-                self.p.run("docker", "tag", self.base_image, DEPENDENCY_CACHE)
-                self.result["dependency_cache"] = {"reference": DEPENDENCY_CACHE,
+                self.p.run("docker", "tag", self.base_image, self.dependency_cache)
+                self.result["dependency_cache"] = {"reference": self.dependency_cache,
                     "image_id": json.loads(self.p.run("docker", "image", "inspect", self.base_image))[0]["Id"],
                     "contains_test_ca": False, "contains_run_secrets": False}
                 subprocess.run(["docker", "build", "-t", self.image, str(context)],
@@ -203,7 +214,7 @@ class ProviderSmoke:
         self.kube_ip = json.loads(self.kube("get", "service", "kubernetes", "-o", "json", namespace="default"))["spec"]["clusterIP"]
         self.scopes, allocations, jobs = {}, [], []
         for scenario in ("file", "skill", "no-skill", "text"):
-            scope = {"tenant": "saas", "project": "reports", "runtime": scenario + "-job", "adapter": "codex"}
+            scope = {"tenant": "saas", "project": "reports", "runtime": scenario + "-job", "adapter": self.adapter_id}
             self.scopes[scenario] = scope
             config = {"scope": scope, "endpoint": "https://" + self.origin + ":7401", "workspace": "/run/task/work", "state_dir": "/run/task/state", "artifacts": "out", "execution_policy": "untrusted-isolated.v1", "isolated_provider": "kubernetes-gvisor.v1"}
             self.configmap(scenario + "-worker", {"worker.json": json.dumps(config)})
@@ -217,11 +228,11 @@ class ProviderSmoke:
                 "gateway_ca_path": "/etc/agentmoor/gateway-ca.pem", "runtime_executable": "/opt/test/sandbox_provider_native.py", "model": "gpt-5",
                 "file_tool": "" if scenario == "text" else "/opt/test/report_tool.py" if scenario == "file" else "/opt/test/skill_tool.py",
                 "filesystem_class": "gvisor-overlay2-memory.v1", "cpu_millis": 1000, "memory_mib": 1024, "workspace_mib": 512, "temp_mib": 128},
-                "model": {"upstream_url": "https://" + self.model_origin + ":8443/v1/responses", "api_key_file": "/model-auth/key", "ca_file": "/tls/cert.pem", "max_requests": 32, "max_input_bytes": 8388608, "max_output_bytes": 8388608, "per_request_output_bytes": 524288, "concurrency": 1, "max_output_tokens": 2048}})
+                "model": {"upstream_url": "https://" + self.model_origin + ":8443/v1/" + ("responses" if self.adapter_id == "codex" else "chat/completions"), "api_key_file": "/model-auth/key", "ca_file": "/tls/cert.pem", "max_requests": 32, "max_input_bytes": 8388608, "max_output_bytes": 8388608, "per_request_output_bytes": 524288, "concurrency": 1, "max_output_tokens": 2048}})
         self.configmap("provider-config", {"sandbox.json": json.dumps({"version": "sandbox-deployment.v1", "network_policy": "gateway-only.v1", "gateway_listen": "0.0.0.0:7443", "kubernetes": {}, "profiles": allocations}), "profiles.json": json.dumps(jobs)})
         security = {"runAsNonRoot": True, "runAsUser": 65532, "runAsGroup": 65532, "fsGroup": 65532}
         self.apply({"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "provider-model", "namespace": CONTROL_NS, "labels": {"app": "provider-model"}}, "spec": {"automountServiceAccountToken": False, "restartPolicy": "Never", "securityContext": security,
-            "containers": [{"name": "model", "image": self.image, "imagePullPolicy": "Never", "command": ["python3", "/opt/test/sandbox_provider_model.py", "--tls-cert", "/model-tls/cert.pem", "--tls-key", "/model-tls/key.pem", "--upstream-key-file", "/model-auth/key"], "resources": {"limits": {"memory": "256Mi", "cpu": "500m"}}, "volumeMounts": [{"name": "tls", "mountPath": "/model-tls", "readOnly": True}, {"name": "auth", "mountPath": "/model-auth", "readOnly": True}]}], "volumes": [{"name": "tls", "secret": {"secretName": "provider-tls"}}, {"name": "auth", "secret": {"secretName": "provider-model-auth"}}]}})
+            "containers": [{"name": "model", "image": self.image, "imagePullPolicy": "Never", "command": ["python3", "/opt/test/sandbox_provider_model.py", "--tls-cert", "/model-tls/cert.pem", "--tls-key", "/model-tls/key.pem", "--upstream-key-file", "/model-auth/key", "--adapter", self.adapter_id], "resources": {"limits": {"memory": "256Mi", "cpu": "500m"}}, "volumeMounts": [{"name": "tls", "mountPath": "/model-tls", "readOnly": True}, {"name": "auth", "mountPath": "/model-auth", "readOnly": True}]}], "volumes": [{"name": "tls", "secret": {"secretName": "provider-tls"}}, {"name": "auth", "secret": {"secretName": "provider-model-auth"}}]}})
         mounts = [{"name": n, "mountPath": p, "readOnly": n != "data"} for n, p in (("data", "/data"), ("tls", "/tls"), ("auth", "/model-auth"), ("signing", "/signing"), ("config", "/configuration"))]
         self.configure_storage()
         self.platform_manifest = {"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "agentmoor", "namespace": CONTROL_NS, "labels": GATEWAY_LABEL}, "spec": {"serviceAccountName": "sandbox-controller", "restartPolicy": "Never", "securityContext": security,
@@ -317,6 +328,7 @@ class ProviderSmoke:
             self.configmap(scenario + "-worker", {"worker.json": json.dumps(worker)})
         cls = SkillReportClient if catalog else FileReportClient
         options = {"catalog": catalog} if catalog else {}
+        options["native_file_check"] = native_file_check(self.adapter_id)
         client = cls(endpoint, self.token(scope, "--submit"), scope["runtime"], context, **options)
         self.launch(scenario)
         client.submit()
@@ -360,6 +372,45 @@ class ProviderSmoke:
     def text_round_complete(self, operation, client, assets, checkpoint):
         pass
 
+    def missing_skill(self, endpoint):
+        self.stage("missing_pin_real_native_tool_failure")
+        context = ssl.create_default_context(cafile=str(self.cert))
+        scope = self.scopes["no-skill"]
+        client = FileReportClient(endpoint, self.token(scope, "--submit"), scope["runtime"], context)
+        before = self.kube("logs", "provider-model").count("SKILL_MODEL produce failed")
+        self.launch("no-skill")
+        client.submit()
+        counter = None
+        until = time.monotonic() + 240
+        while time.monotonic() < until:
+            row = json.loads(client.request("GET", client.route))
+            if row["state"] not in ("queued", "running"):
+                break
+            if counter is None:
+                pods = json.loads(self.kube("get", "pods", "-l", "app.kubernetes.io/name=agentmoor-sandbox", "-o", "json", namespace=GUEST_NS))["items"]
+                for pod in pods:
+                    if pod.get("status", {}).get("phase") != "Running":
+                        continue
+                    try:
+                        raw = self.kube("exec", pod["metadata"]["name"], "--", "python3", "-c",
+                            "import json;from pathlib import Path;p=Path('/run/guest/run/workspace/.agentmoor-native-count.json');print(p.read_text() if p.is_file() else 'null')", namespace=GUEST_NS)
+                        counter = json.loads(raw)
+                    except RuntimeError:
+                        continue
+            time.sleep(.15)
+        require(row["state"] == "failed" and not row.get("assets") and not row.get("skills"), "missing Skill pin published a successful result")
+        require(counter is not None, "missing-pin rejection lacks an actual native invocation")
+        try:
+            client.request("GET", client.route + "/checkpoint")
+        except urllib.error.HTTPError as error:
+            require(error.code == 409, "missing-pin failure returned an unexpected checkpoint response")
+        else:
+            raise RuntimeError("missing-pin failure created a successful checkpoint")
+        after = self.kube("logs", "provider-model").count("SKILL_MODEL produce failed")
+        require(after == before + 1, "missing-pin control never returned a real native tool failure to the model")
+        self.result["missing_skill"] = {"state": row["state"], "success_assets": 0, "checkpoint_created": False,
+            "native_tool_failure_observed": True, **self.deleted(counter)}
+
     def text_scenario(self, endpoint):
         self.stage("text_three_real_isolated_rounds")
         scope = self.scopes["text"]
@@ -397,7 +448,7 @@ class ProviderSmoke:
             rollouts = [raw for name, raw in histories.items() if name.endswith(".jsonl")]
             require(len(rollouts) == 1, "text execution published multiple native sessions")
             native = [json.loads(line) for line in rollouts[0].splitlines()]
-            require(native[0]["type"] == "session_meta" and native[0]["payload"]["id"] == session,
+            require((native[0]["type"] == "session_meta" and native[0]["payload"]["id"] == session) if self.adapter_id == "codex" else (native[0]["type"] == "session" and native[0]["version"] == 3 and native[0]["id"] == session),
                     "text continuation changed the original native Session ID")
             rounds.append({"operation": operation, "task_id": row["id"], "turn_id": row.get("turn_id", ""),
                            "execution_policy": row.get("execution_policy"), "assets": row["assets"], "answer": answer,
@@ -550,6 +601,8 @@ class ProviderSmoke:
                         self.text_scenario(endpoint)
                         continue
                     state = self.scenario(endpoint, scenario)
+                    if scenario == "skill":
+                        self.missing_skill(endpoint)
                     if scenario == "file":
                         self.cancel_file(*state)
                         self.lose_file_guest(*state)
@@ -601,7 +654,7 @@ class ProviderSmoke:
             require(remaining.returncode != 0, "owned provider image tag remains after cleanup")
         self.result["provider_image_tags_removed"] = True
         if "dependency_cache" in self.result:
-            cache = json.loads(self.p.run("docker", "image", "inspect", DEPENDENCY_CACHE))[0]
+            cache = json.loads(self.p.run("docker", "image", "inspect", self.dependency_cache))[0]
             require(cache["Id"] == self.result["dependency_cache"]["image_id"], "dependency cache identity changed")
             self.result["dependency_cache"]["retained"] = True
 
@@ -609,6 +662,7 @@ class ProviderSmoke:
 def main(smoke_factory=ProviderSmoke, scenario_choices=("file", "skill", "both", "text"), default_scenario="file"):
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--agent", choices=("codex", "pi"), default="codex")
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--calico-manifest", type=Path)
     parser.add_argument("--containerd-cache", type=Path, default=os.environ.get("GVISOR_SECURITY_CONTAINERD_CACHE"))
@@ -618,6 +672,8 @@ def main(smoke_factory=ProviderSmoke, scenario_choices=("file", "skill", "both",
     with tempfile.TemporaryDirectory(prefix="agentmoor-provider-") as directory:
         probe = SecurityProbe(Path(directory), options.bundle, options.calico_manifest, containerd_cache=options.containerd_cache)
         smoke = smoke_factory(probe)
+        smoke.adapter_id = options.agent
+        smoke.result["adapter"] = options.agent
         code = 1
         try:
             probe.prepare()

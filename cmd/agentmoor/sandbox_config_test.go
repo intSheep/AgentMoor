@@ -19,6 +19,8 @@ import (
 
 	"github.com/intSheep/AgentMoor/internal/adapter"
 	"github.com/intSheep/AgentMoor/internal/adapters/codex"
+	"github.com/intSheep/AgentMoor/internal/adapters/opencode"
+	"github.com/intSheep/AgentMoor/internal/adapters/pi"
 	"github.com/intSheep/AgentMoor/internal/asset"
 	"github.com/intSheep/AgentMoor/internal/platform"
 	"github.com/intSheep/AgentMoor/internal/sandboxgateway"
@@ -105,6 +107,42 @@ func TestSandboxDeploymentBindsTrustedProfiles(t *testing.T) {
 	p.Scope.Runtime = "another-runtime"
 	if _, ok = runtime.selection(p.Scope); ok || requests.Load() != 0 {
 		t.Fatal("missing allocation selected or startup contacted a remote service")
+	}
+}
+
+func TestSandboxDeploymentBindsNativeProtocolAndRejectsUnverifiedRuntime(t *testing.T) {
+	config, _, catalog, _, _, requests := sandboxDeploymentFixture(t)
+	registry, err := adapter.NewRegistry(codex.New(), pi.New(), opencode.New())
+	if err != nil {
+		t.Fatal(err)
+	}
+	config.Profiles[0].Execution.Scope.Adapter = "opencode"
+	if runtime, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, config), "0.0.0.0:7401", registry, catalog); err == nil {
+		runtime.gateway.Close()
+		t.Fatal("text-only runtime admitted to isolated execution")
+	}
+	config.Profiles[0].Execution.Scope.Adapter = "pi"
+	config.Profiles[0].Model.UpstreamURL = strings.TrimSuffix(config.Profiles[0].Model.UpstreamURL, "/responses") + "/chat/completions"
+	runtime, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, config), "0.0.0.0:7401", registry, catalog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer runtime.gateway.Close()
+	p := config.Profiles[0].Execution
+	p.APIProbePort, p.KubeProbeAddress = 7401, config.Kubernetes.ProbeAddress
+	p.ModelMaxTokens = config.Profiles[0].Model.MaxOutputTokens
+	fingerprint, err := p.Fingerprint()
+	if err != nil {
+		t.Fatal(err)
+	}
+	selection, ok := runtime.selection(p.Scope)
+	if !ok || selection.Fingerprint != fingerprint || selection.AdapterID != "pi" || requests.Load() != 0 {
+		t.Fatal("Pi did not bind its fixed native protocol/token policy without network access")
+	}
+	config.Profiles[0].Execution.ModelMaxTokens = config.Profiles[0].Model.MaxOutputTokens + 1
+	if other, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, config), "0.0.0.0:7401", registry, catalog); err == nil {
+		other.gateway.Close()
+		t.Fatal("guest token limit exceeded gateway policy")
 	}
 }
 

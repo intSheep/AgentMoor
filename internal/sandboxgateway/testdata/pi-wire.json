@@ -1,0 +1,282 @@
+{
+  "provenance": {
+    "runtime_version": "1.7.0",
+    "capture_kind": "actual fixed native Pi; read, render, final; scripted local model",
+    "sanitization": "System prose replaced with synthetic text; local allocation and distribution paths replaced; native wire fields, function schemas, calls and results retained."
+  },
+  "requests": [
+    {
+      "model": "agentmoor-test",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Synthetic captured Pi system text"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use the pinned native skill and render a report."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_completion_tokens": 8192,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "mcp__report__render",
+            "description": "Render the pinned report",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model": "agentmoor-test",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Synthetic captured Pi system text"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use the pinned native skill and render a report."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_0",
+              "type": "function",
+              "function": {
+                "name": "read",
+                "arguments": "{\"path\":\"/run/guest/test/home/.pi/agent/skills/pinned-report/SKILL.md\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "---\nname: pinned-report\ndescription: Synthetic pinned report rule\n---\nSKILL_POLICY={\"operation\":\"produce\",\"marker\":\"native-read-policy\"}\nUse the report render tool.\n",
+          "tool_call_id": "call_0"
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_completion_tokens": 8192,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "mcp__report__render",
+            "description": "Render the pinned report",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model": "agentmoor-test",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Synthetic captured Pi system text"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use the pinned native skill and render a report."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_0",
+              "type": "function",
+              "function": {
+                "name": "read",
+                "arguments": "{\"path\":\"/run/guest/test/home/.pi/agent/skills/pinned-report/SKILL.md\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "---\nname: pinned-report\ndescription: Synthetic pinned report rule\n---\nSKILL_POLICY={\"operation\":\"produce\",\"marker\":\"native-read-policy\"}\nUse the report render tool.\n",
+          "tool_call_id": "call_0"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "mcp__report__render",
+                "arguments": "{\"operation\":\"produce\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "written",
+          "tool_call_id": "call_1"
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_completion_tokens": 8192,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "mcp__report__render",
+            "description": "Render the pinned report",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

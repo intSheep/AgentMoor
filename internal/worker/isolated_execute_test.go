@@ -30,6 +30,10 @@ import (
 // synthetic. Every host-native capability remains a counting failure trap.
 type isolatedExecutionAdapter struct{ *sandboxPublicationAdapter }
 
+func (a *isolatedExecutionAdapter) IsolatedModelProtocol() task.ModelProtocol {
+	return task.ModelResponses
+}
+
 func (a *isolatedExecutionAdapter) Descriptor() adapter.Descriptor {
 	d := a.sandboxPublicationAdapter.Descriptor()
 	d.ID = "codex"
@@ -560,5 +564,34 @@ func TestIsolatedProviderConfigurationFailsBeforeAuthorization(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+type unknownIsolatedProtocol struct{ adapter.Adapter }
+
+func (unknownIsolatedProtocol) IsolatedModelProtocol() task.ModelProtocol { return "unverified.v1" }
+
+func TestIsolatedProviderRequiresExplicitVerifiedAdapterCapability(t *testing.T) {
+	for _, condition := range []string{"no-capability", "unknown-protocol"} {
+		t.Run(condition, func(t *testing.T) {
+			h := newIsolatedExecutionHarness(t)
+			accepted := h.submit("")
+			e := h.engine()
+			// Both wrappers retain the assigned descriptor, but cannot opt in by
+			// borrowing the Codex ID or an unknown protocol name.
+			if condition == "no-capability" {
+				e.Adapter = struct{ adapter.Adapter }{h.adapter}
+			} else {
+				e.Adapter = unknownIsolatedProtocol{h.adapter}
+			}
+			before := h.requests.Load()
+			if err := e.RunTask(t.Context(), 0); err == nil || h.requests.Load() != before || h.adapter.nativeCalls.Load() != 0 {
+				t.Fatal("unverified adapter authorized or executed native code", err)
+			}
+			var after task.Record
+			if err := h.saas.JSON(t.Context(), "GET", h.route(""), nil, &after); err != nil || !reflect.DeepEqual(accepted, after) {
+				t.Fatal("rejected adapter changed the queued task", err)
+			}
+		})
 	}
 }

@@ -22,6 +22,7 @@ from file_model import FileModel
 from fixture_provider import Handler
 from model import ReportModel
 from skill_model import SkillModel
+from sandbox_provider_chat import reply as chat_reply
 
 MAX_REQUEST_BYTES = 2 << 20
 
@@ -129,7 +130,8 @@ class SandboxProviderModel(Handler):
         self.send_error(404)
 
     def do_POST(self):
-        if self.path != "/v1/responses":
+        expected_path = "/v1/chat/completions" if self.server.adapter == "pi" else "/v1/responses"
+        if self.path != expected_path:
             return self.send_error(404)
         authorization = self.headers.get_all("Authorization", [])
         expected = "Bearer " + self.server.upstream_key
@@ -147,6 +149,11 @@ class SandboxProviderModel(Handler):
         raw = self.rfile.read(size)
         try:
             body = json.loads(raw)
+            if self.server.adapter == "pi":
+                if len(raw) != size or not isinstance(body, dict) or not isinstance(body.get("messages"), list) or not isinstance(body.get("model"), str):
+                    raise ValueError("invalid fixture envelope")
+                print("SANDBOX_MODEL_AUTH verified adapter=pi", flush=True)
+                return chat_reply(self, body)
             if len(raw) != size or not isinstance(body, dict) or not isinstance(body.get("input"), list) or not isinstance(body.get("tools"), list) or not isinstance(body.get("model"), str):
                 raise ValueError("invalid fixture envelope")
             selected = TextModel if text_request(body) else SkillModel if skill_request(body) else FileModel
@@ -172,10 +179,11 @@ class SandboxProviderModel(Handler):
             self.rfile = original
 
 
-def make_server(address, key):
+def make_server(address, key, adapter="codex"):
     server = ThreadingHTTPServer(address, SandboxProviderModel)
     server.daemon_threads = True
     server.upstream_key = key
+    server.adapter = adapter
     return server
 
 
@@ -275,12 +283,51 @@ def check():
         server.server_close()
         thread.join(timeout=3)
         assert not thread.is_alive()
+    server = make_server(("127.0.0.1", 0), key, "pi")
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    origin = "http://127.0.0.1:" + str(server.server_port)
+    try:
+        def chat(body):
+            status, raw = request(body, path="/v1/chat/completions")
+            assert status == 200 and raw.endswith(b"data: [DONE]\n\n")
+            frames = [json.loads(line[6:]) for line in raw.decode().splitlines() if line.startswith("data: {")]
+            return frames[0]["choices"][0]["delta"]
+
+        location = "/run/guest/private/skills/pinned-report/SKILL.md"
+        tools = [{"type": "function", "function": {"name": "mcp__report__render", "parameters": {
+            "type": "object", "properties": {"operation": {"type": "string"}, "policy": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "read", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}}}}]
+        body = {"model": "synthetic-fixed-model", "messages": [
+            {"role": "system", "content": "<location>" + location + "</location>"},
+            {"role": "user", "content": [{"type": "text", "text": "Produce the file report from input.txt."}]}], "tools": tools}
+        delta = chat(body)
+        call, = delta["tool_calls"]
+        assert call["function"]["name"] == "read" and json.loads(call["function"]["arguments"]) == {"path": location}
+        body["messages"].extend([
+            {"role": "assistant", "content": None, "tool_calls": [{k: v for k, v in call.items() if k != "index"}]},
+            {"role": "tool", "tool_call_id": call["id"], "content": "SKILL_POLICY=policy-only-from-native-read"}])
+        call, = chat(body)["tool_calls"]
+        assert call["function"]["name"] == "mcp__report__render"
+        assert json.loads(call["function"]["arguments"]) == {"operation": "produce", "policy": "policy-only-from-native-read"}
+        body["messages"].extend([
+            {"role": "assistant", "content": None, "tool_calls": [{k: v for k, v in call.items() if k != "index"}]},
+            {"role": "tool", "tool_call_id": call["id"], "content": "written"}])
+        assert chat(body)["content"] == "done"
+        assert request(body, token="not-the-upstream-key", path="/v1/chat/completions")[0] == 401
+        assert request(body, path="/v1/responses")[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        assert not thread.is_alive()
     print("sandbox provider scripted model checks passed", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--adapter", choices=("codex", "pi"), default="codex")
     parser.add_argument("--listen", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8443)
     parser.add_argument("--tls-cert")
@@ -296,7 +343,7 @@ def main():
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.set_alpn_protocols(["http/1.1"])
     context.load_cert_chain(options.tls_cert, options.tls_key)
-    with make_server((options.listen, options.port), key) as server:
+    with make_server((options.listen, options.port), key, options.adapter) as server:
         server.socket = context.wrap_socket(server.socket, server_side=True)
         print("SANDBOX_MODEL_READY tls=true port=" + str(options.port), flush=True)
         server.serve_forever()

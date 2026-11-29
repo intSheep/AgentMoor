@@ -57,6 +57,9 @@ func podTemplate(p Profile, r platform.SandboxRun, caps platform.SandboxCapabili
 	if p.FileTool != "" {
 		args = append(args, "--file-tool", p.FileTool)
 	}
+	if p.ModelMaxTokens != 0 {
+		args = append(args, "--model-max-tokens", strconv.Itoa(p.ModelMaxTokens))
+	}
 	if p.APIProbePort != 0 {
 		args = append(args, "--deny-api-address", net.JoinHostPort(p.GatewayIP, strconv.Itoa(p.APIProbePort)),
 			"--deny-kube-address", p.KubeProbeAddress)

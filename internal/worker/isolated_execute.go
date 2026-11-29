@@ -23,7 +23,8 @@ func (e *Engine) validateIsolatedTask() error {
 		return fmt.Errorf("isolated tasks require HTTPS and a data-only Worker without a native CLI or session directory")
 	}
 	d := e.Adapter.Descriptor()
-	if d.ID != "codex" || c.Scope.Adapter != d.ID || d.TestedRuntime == "" ||
+	runtime, verified := e.Adapter.(task.IsolatedRuntime)
+	if !verified || !runtime.IsolatedModelProtocol().Valid() || c.Scope.Adapter != d.ID || d.TestedRuntime == "" ||
 		(c.AdapterVersion != "" && c.AdapterVersion != d.Version) || (c.RuntimeVersion != "" && c.RuntimeVersion != d.TestedRuntime) {
 		return fmt.Errorf("unverified isolated adapter/runtime allocation")
 	}
