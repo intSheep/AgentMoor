@@ -79,6 +79,10 @@ Authorization: Bearer <submit-token>
 | `POST /v1/tasks/{id}/turns/{uuid}/cancel` | 沿用首轮的排队取消和执行中取消确认语义。后续追问从最近成功的回合继续。 |
 | `GET /v1/tasks/{id}/checkpoint` | 读凭据可获取当前原生会话 ID 和最近成功发布的工作区、会话引用。新问题固定从接受时的这组版本出发。 |
 
+任务已存在但尚未有成功 checkpoint 时，`GET /v1/tasks/{id}/checkpoint` 保持返回 **409**，并提供稳定的响应头 `X-Agentmoor-Error-Code: checkpoint_unavailable`；纯文本正文为 `no successful checkpoint is available`（末尾换行）。SaaS 客户端应按响应头区分此情况，不解析正文。任务仍为 `queued` 或 `running` 时，继续查询任务状态；首轮已经 `failed` 或 `cancelled` 且没有成功记录时，不能凭此请求继续原生会话，应按任务契约分配新逻辑任务。已有成功 checkpoint 的后续回合失败或取消，仍返回 **200** 和最近成功的固定版本。
+
+同一任务 ID 修改已提交内容等真正冲突仍返回 **409**、正文 `version conflict`，不带上述原因码。任务不存在或属于其他作用域时仍返回 **404**；鉴权错误保持 **401/403**，不会披露 checkpoint 是否存在。此次仅细分 checkpoint 查询的诊断：现有按状态码处理 409 的客户端继续兼容；需要区分原因的客户端读取新响应头。成功记录缺少必要资产引用的旧 **425** 语义不变。
+
 调度器和 HTTP 服务共用持久目录。服务启动或重启后会检查已排队的追问，以作用域和请求 ID 生成稳定的 Job 名称。Worker 领取成功后恢复两份固定版本、调用原生续聊命令，再分别发布回答、工作区和会话。每轮写入独立的资产键，失败或取消的发布不会替换已成功的会话。排队和执行各有 15 分钟期限，失联的执行超过期限后显示 `interrupted`。新请求可以从最近成功的回合重试。
 
 ### 在 Kubernetes 打开自动调度
