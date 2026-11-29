@@ -128,3 +128,5 @@ QUOTA_OUTPUT=/absolute/new/quota.json make test-k8s-sandbox-quota
 固定源码 `7d0cb519fb527b20634404eaf73d6877420cab48` 的 `PROVIDER_AGENT=opencode PROVIDER_SCENARIO=all` 首轮通过，使用 OpenCode 1.19.6、rg 15.1.0 和脚本 Chat 模型。文件、固定 Skill、文本各三轮新 gVisor Pod，原生 ID、旧消息与固定版本保持；另验证执行中取消（约 1.261 秒）、精确 UID guest 丢失及恢复、原 UUID 重投不新建 guest、缺 pin 真实工具失败且无成功资产/checkpoint。三份 Skill proof 覆盖私有文件、凭据环境、只读根及两个控制面端口超时拒绝；文本另复读 11 份旧资产。
 
 共 14 个真实 guest，各有实际 Pod/CRI/Sentry 及删除检查。最终专属节点、外部 fixture 和三个临时 image tag 经独立核实已清理，保留不含本轮 CA/密钥的 `agentmoor-validation-cache:provider-opencode-1.19.6` 公开依赖缓存；原有三个集群及节点身份保持。参考 Linux ARM64/containerd 2.4.2/runsc release-20261123.1/Calico 3.33 组合与有限 canary 的边界不变，未扩展为真实模型质量、任意逃逸、生产 HA 或自然到期验收。[适配器与本机反例](opencode-adapter.md)
+
+同源码另完成完整六 CLI 的普通受信文本回归，24 组检查与 12 次新 Pod 追问均通过；不将该矩阵写成六个 CLI 均完成强隔离。[源码、原始日志、清理和范围索引](evidence/opencode-gvisor-execution-2026-11-29.json)

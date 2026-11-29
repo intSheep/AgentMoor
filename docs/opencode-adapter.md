@@ -68,3 +68,5 @@ make test-k8s
 源码 `7d0cb519fb527b20634404eaf73d6877420cab48` 的 `PROVIDER_SCENARIO=all` 在 Linux ARM64 首轮通过。文件、Skill、文本各三轮，使用三个不同 Pod 恢复原生 ID；共 14 个实际 gVisor guest。活跃工具取消约 **1.261 秒**，旧 checkpoint 和版本保持；按 UID 删除运行中 guest 后任务失败，原 UUID 重投不另建 guest，新 UUID 从旧成功结果恢复。缺 pin 真实工具失败，无成功资产或 checkpoint。
 
 三次 Skill 脚本 proof 核对九个私有路径不可读、共享凭据环境缺失、只读镜像写入 EROFS、主 API/Kubernetes API 两条连接超时；来源 head 升到 v2 后仍执行固定 v1 包。每轮核对实际 CRI、runsc/Sentry 和停止清理，最后独立确认自有节点、临时镜像标签已删除，原有集群不变。文本场景另复读 11 份旧资产字节。实际参考组合为 containerd 2.4.2、runsc release-20261123.1/systrap、Calico 3.33 和禁 swap 的专属节点；Linux x64 仅固定官方摘要，未执行本轮原生程序。真实模型质量、生产 HA、任意逃逸与实等十五分钟自然到期不属于本轮结论。
+
+同一源码的完整六 CLI `make test-k8s` 通过 24 组公开 HTTP 检查和 12 次新 Pod 追问，六个运行时的原生执行取消均通过；这是普通受信文本回归。索引分别保留各阶段的实际源码与未提交文件摘要，原始归档含 401 个校验过的普通文件；没有把后续文档头或早期本机控制冒充最终集群来源。[完整来源与原始证据](evidence/opencode-gvisor-execution-2026-11-29.json)

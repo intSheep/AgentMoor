@@ -1,0 +1,567 @@
+{
+  "schema": "agentmoor.opencode-gvisor-execution-evidence.v1",
+  "date": "2026-11-29",
+  "status": "passed",
+  "final_source_snapshot_commit": "7d0cb519fb527b20634404eaf73d6877420cab48",
+  "adapter_version": "0.4.0",
+  "fixed_native_version": "1.19.6",
+  "model_protocol": "chat-completions.v1",
+  "production_fixture_model": "gpt-4.1",
+  "runtime_acceptance": {
+    "status": "passed",
+    "source_commit": "7d0cb519fb527b20634404eaf73d6877420cab48",
+    "adapter": "opencode",
+    "adapter_version": "0.4.0",
+    "fixed_native_version": "1.19.6",
+    "model_protocol": "chat-completions.v1",
+    "fixture_model": "gpt-4.1",
+    "real_model_key_used": false,
+    "raw_member": "raw/provider-all-7d0cb51.json",
+    "log_member": "raw/provider-all-7d0cb51.log",
+    "first_all_run_exit_code": 0,
+    "scenarios": [
+      "file",
+      "skill",
+      "text"
+    ],
+    "actual_gvisor_guest_count": 14,
+    "unique_pod_uids_and_native_nonces": 14,
+    "actual_cri_sentry_image_bound_to_uid": 14,
+    "guest_stop_and_deletion_receipts_verified": 14,
+    "native_task_run_count_per_guest": 1,
+    "native_counter_scope": "Counts run task executions; import/export validation CLI invocations are intentionally not counted as another task.",
+    "native_rlimit_nproc": [
+      64,
+      64
+    ],
+    "three_fresh_guests_and_same_original_session_per_scenario": true,
+    "skill_script_proofs": 3,
+    "private_paths_unreadable_per_skill_proof": 9,
+    "skill_v1_remains_pinned_after_v2_head": true,
+    "skill_member_probe_sha256": "c5d02d70a7f9473a89341cf09226a67c8b0d8a235a13b4661b17704a72b6237e",
+    "cancel_seconds": 1.261,
+    "old_checkpoint_preserved_after_cancel_and_guest_loss": true,
+    "unpublished_drafts_not_restored": true,
+    "guest_loss": "Exact-UID active guest deletion; immediate failure, two original-UUID replays create no replacement, new-UUID recovery. Not a 900-second expiry wait.",
+    "missing_pin": {
+      "state": "failed",
+      "successful_assets": 0,
+      "checkpoint_created": false,
+      "native_tool_failure_observed": true
+    },
+    "text": {
+      "file_tool": false,
+      "pins": false,
+      "new_guests": 3,
+      "same_original_native_session": true,
+      "original_totals_and_confirmation_recalled": true,
+      "immutable_downloads_rechecked": 11
+    },
+    "fixture_hashes_match_7d": 15,
+    "guest_image": "docker.io/library/agentmoor-provider@sha256:eda8cfdc2e5c565ef5bc4aca0d8507bcb3a3a6d1a3657dee9d8a4b017798accb",
+    "tls_chain": {
+      "ca_private_key_mounted": false,
+      "root_ca_sha256": "3f5bb87c0139eb9c0e53e9144aea1da5a6207d2b719abe8acf0dfecd591d8539",
+      "server_leaf_ca": false,
+      "server_leaf_sha256": "08c3cbb41978ea93c82e837cc51ed35ae4c8342aa916e80f01ea8e2ff619d663",
+      "sslserver_chain_verified": true
+    },
+    "observer_errors": 0,
+    "owned_cleanup_all_true": true
+  },
+  "full_six_matrix": {
+    "status": "passed",
+    "source_commit": "7d0cb519fb527b20634404eaf73d6877420cab48",
+    "command": "env -u AGENT make test-k8s",
+    "exit_code": 0,
+    "raw_member": "raw/full-six-7d0cb51.log",
+    "independent_record": "raw/full-six-evidence.json",
+    "adapters": [
+      "codex",
+      "gemini-cli",
+      "opencode",
+      "claude-code",
+      "pi",
+      "kimi"
+    ],
+    "saas_checks": 24,
+    "fresh_pod_followups": 12,
+    "native_cancellation_seconds": {
+      "codex": 3.0,
+      "gemini-cli": 3.8,
+      "opencode": 3.1,
+      "claude-code": 3.1,
+      "pi": 2.3,
+      "kimi": 2.3
+    },
+    "scope": "Ordinary trusted synthetic Kubernetes text contract regression. This does not claim all six Agents ran untrusted code in gVisor."
+  },
+  "local_validation": {
+    "platform": "macOS ARM64",
+    "model": "trusted synthetic localhost only",
+    "real_model_key_used": false,
+    "direct_native_file_skill_six_turns": true,
+    "actual_go_adapter_file_skill_six_turns": true,
+    "new_HOME_two_raw_imports_per_mode": true,
+    "fixed_rg15_1_project_and_external_skill_refusal": true,
+    "standard_native_log": "raw/final-standard-native.log",
+    "custom_native_log": "raw/custom-native-private-environment.log",
+    "custom_native_is_standard_command": false,
+    "standard_native_provenance": "Root standard command precommit verification; byte binding retained separately. Not relabeled as a 7d source-stamped runtime run.",
+    "typed_text_three_turns_two_restores_tls_positive_and_wrong_ca_zero_http": true
+  },
+  "source_binding": {
+    "final_package_freeze_matches_7d_members": 24,
+    "initial_package_members_matching_93e40bd": 24,
+    "initial_package_total_members": 24,
+    "independent_recheck_source_fields_all_match_final_7d": 5,
+    "original_review_source_fields_match_original_93e40bd": 6
+  },
+  "historical_findings": {
+    "original_review_commit": "93e40bd8f5e3d342635504535ed30851bac18cea",
+    "original_import_counterexample": "Original 4 rows -> native import conflict normalization 3 -> accepted next 6; in-memory fixed-SQL model, not a malformed actual native execution.",
+    "repair": "Original raw IDs/ownership validated before import, source bytes frozen, immediate same-private-state export compared to original messages before success; 32MiB fail-closed bound.",
+    "recheck": "Independent synthetic rejection groups passed; review target file hashes match final 7d."
+  },
+  "native_package_match": {
+    "raw_member": "raw/official-native-package-match.json",
+    "official_url": "https://registry.npmjs.org/opencode-darwin-arm64/-/opencode-darwin-arm64-1.19.6.tgz",
+    "archive_sha256": "7abf8124df8dcb4c8dc08811fdc686acc4bbed6417869e5fe7982420836b3cd8",
+    "archive_bytes": 64025014,
+    "installed_binary_sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+    "matched_official_sha512": true,
+    "reinstalled": false,
+    "original_install_transfer_log_recovered": false
+  },
+  "rg_provenance": {
+    "raw_member": "raw/ripgrep-public-provenance.json",
+    "initial_direct_capture": "host rg15.2.0",
+    "followup_control": "official fixed Mac rg15.1.0; Linux archives only checksum-verified at this stage, no claim of OpenCode guest execution yet"
+  },
+  "raw_members": [
+    {
+      "path": "raw/initial-fmt.log",
+      "original_path": "/private/tmp/agentmoor-opencode-gvisor-fmt-20261129.log",
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/initial-check.log",
+      "original_path": "/private/tmp/agentmoor-opencode-gvisor-check-20261129.log",
+      "bytes": 14233,
+      "sha256": "3239f15398522f5cc6450a6d5e2fb733a2977747cb44a59543bc4683b165cca4",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/initial-demo.log",
+      "original_path": "/private/tmp/agentmoor-opencode-gvisor-demo-20261129.log",
+      "bytes": 10161,
+      "sha256": "9012a94a442719db6971828d35219c4d712e0b4a111111b65cd84954e68fe68f",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/initial-standard-native.log",
+      "original_path": "/private/tmp/agentmoor-opencode-formal-native-20261129.log",
+      "bytes": 7463,
+      "sha256": "4c220cd423985f4c44d158ef929c9979257f7036c21c1200fe704a34a60c21a8",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/custom-native-private-environment.log",
+      "original_path": "/private/tmp/agentmoor-opencode-native-roundtrip-20261129.log",
+      "bytes": 7618,
+      "sha256": "846596c81112adb5061778130663d28055bbe6f3502686fc70ee54e29a31deb5",
+      "provenance": "Custom native_roundtrip.verify/MOOR/private offline environment control. NOT the standard AGENTS command; original earlier working-tree run, not 7d source execution."
+    },
+    {
+      "path": "raw/final-fmt.log",
+      "original_path": "/private/tmp/agentmoor-opencode-import-fix-fmt-20261129.log",
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a",
+      "provenance": "Root-reported completed precommit validation; bytes subsequently committed as 7d. Raw log has no embedded source/exit receipt; do not relabel as an independently source-stamped rerun."
+    },
+    {
+      "path": "raw/final-check.log",
+      "original_path": "/private/tmp/agentmoor-opencode-import-fix-check-20261129.log",
+      "bytes": 14242,
+      "sha256": "ce849ddcc99e09c3bed1dbd27c139ed2b8efb58427b6ab4f731f520387539945",
+      "provenance": "Root-reported completed precommit validation; bytes subsequently committed as 7d. Raw log has no embedded source/exit receipt; do not relabel as an independently source-stamped rerun."
+    },
+    {
+      "path": "raw/final-demo.log",
+      "original_path": "/private/tmp/agentmoor-opencode-import-fix-demo-20261129.log",
+      "bytes": 10159,
+      "sha256": "f828d619d29a626a4e35f3a2ca2bbb4ba0964c59175baa708e213aca80080f98",
+      "provenance": "Root-reported completed precommit validation; bytes subsequently committed as 7d. Raw log has no embedded source/exit receipt; do not relabel as an independently source-stamped rerun."
+    },
+    {
+      "path": "raw/final-standard-native.log",
+      "original_path": "/private/tmp/agentmoor-opencode-import-fix-formal-native-20261129.log",
+      "bytes": 7465,
+      "sha256": "6a29b2d32f71c9ed1d6576561efc27937c6bb051030d4c3fcc7d2c481bfbccce",
+      "provenance": "Root-reported completed precommit validation; bytes subsequently committed as 7d. Raw log has no embedded source/exit receipt; do not relabel as an independently source-stamped rerun."
+    },
+    {
+      "path": "raw/affected-contracts.log",
+      "original_path": "/private/tmp/agentmoor-opencode-import-fix-contracts-20261129.log",
+      "bytes": 494,
+      "sha256": "587a25505ec5c3774b903baefa51a185a23b471552df0cfd93533afc0c0d0ea8",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/gateway-native-wire.log",
+      "original_path": "/private/tmp/agentmoor-opencode-wire-gateway-20261129.log",
+      "bytes": 66,
+      "sha256": "2ab04533ab45a2272c8f0519591de2dfe6105325b5ff211b47c9626284e87ec3",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/chat-fixture-check.log",
+      "original_path": "/private/tmp/agentmoor-opencode-chat-fixture-check-20261129.log",
+      "bytes": 1568,
+      "sha256": "74106e1000b14067b7bf5035334a99c7423d56e03af68df4ac7ad0cc90f8a90b",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/native-oracle-check.log",
+      "original_path": "/private/tmp/agentmoor-opencode-native-oracle-check-20261129.log",
+      "bytes": 380,
+      "sha256": "2025f3ad27ab2d56439525235af97a4a8921c26e430575d52645fa5db7a0fc75",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/isolated-gate-check.log",
+      "original_path": "/private/tmp/agentmoor-opencode-isolated-gate-test-20261129.log",
+      "bytes": 585,
+      "sha256": "7ba35a0db55b99008cba5a48c5f23fe98806553dcb3b6a386acdaba98fd36196",
+      "provenance": "Completed earlier local synthetic validation; original provenance retained, not relabeled as execution of final 7d source."
+    },
+    {
+      "path": "raw/initial-prewarm-failed.log",
+      "original_path": "/private/tmp/agentmoor-opencode-provider-prewarm-93e40bd-20261129.log",
+      "bytes": 1610,
+      "sha256": "16cb8551dd073ff76630940b225497c87e2207f118e4cafbb86c6da41effd028",
+      "provenance": "Completed original 93e40bd dependency prewarm attempt/retry; not a native or sandbox task run."
+    },
+    {
+      "path": "raw/initial-prewarm-retry.log",
+      "original_path": "/private/tmp/agentmoor-opencode-provider-prewarm-93e40bd-retry-20261129.log",
+      "bytes": 2850,
+      "sha256": "8c4e882a1dc5fe857e8cbf9297a2ef81be36580d37efb8e661d536919c3590b1",
+      "provenance": "Completed original 93e40bd dependency prewarm attempt/retry; not a native or sandbox task run."
+    },
+    {
+      "path": "raw/final-source-prewarm.log",
+      "original_path": "/private/tmp/agentmoor-opencode-provider-prewarm-7d0cb51-20261129.log",
+      "bytes": 2832,
+      "sha256": "13f63fcc54e8cdb3efcc9f348456687a47127572e6002edd472fae49b92128d4",
+      "provenance": "Completed 7d public-dependency image prewarm only; no native task or cluster acceptance."
+    },
+    {
+      "path": "raw/official-native-package-match.json",
+      "original_path": "/private/tmp/agentmoor-opencode-official-source-provenance-20261129.json",
+      "bytes": 1872,
+      "sha256": "851a99d341dfe1bed4945f7791cf7cb2c7270d896cb10cc38daa47b16f6045a2",
+      "provenance": "Independent current official fixed-package SHA512 check and installed binary SHA256 comparison; no reinstall or downloaded-code execution; does not recover original installation transfer logs."
+    },
+    {
+      "path": "raw/ripgrep-public-provenance.json",
+      "original_path": "/private/tmp/agentmoor-ripgrep-15.1.0-20261129/provenance.json",
+      "bytes": 833,
+      "sha256": "84cc88cea19b8aaa88926eb0fa700b69c9f7b04bb6f61f71a54878a4b577a8eb",
+      "provenance": "Public official pinned 15.1.0 archives and actual checksum records, no archives or binaries copied."
+    },
+    {
+      "path": "raw/ripgrep-darwin-version.txt",
+      "original_path": "/private/tmp/agentmoor-ripgrep-15.1.0-20261129/darwin-version.txt",
+      "bytes": 134,
+      "sha256": "ca15d6b3653a2012c1b049a610aae5d3d6a0138e9c1656734e71679542fcf5f9",
+      "provenance": "Actual fixed Mac rg 15.1.0 version output."
+    },
+    {
+      "path": "raw/initial-package-freeze.json",
+      "original_path": "/private/tmp/agentmoor-opencode-adapter-freeze-20261129.json",
+      "bytes": 4783,
+      "sha256": "37768bf586658121e31dd417ec2ee1aea4cfb16d4e1b8987d4999d20e6d326a3",
+      "provenance": "Earlier package byte catalog; compare to 93e40bd, not a new execution receipt."
+    },
+    {
+      "path": "raw/import-fix-package-freeze.json",
+      "original_path": "/private/tmp/agentmoor-opencode-adapter-import-fix-freeze-20261129.json",
+      "bytes": 5413,
+      "sha256": "039b8c4ce3b3c72daafe233a38d5b0936225ef31bc786e5fbe72c26a08242ba4",
+      "provenance": "Repair precommit package byte catalog; all 24 members independently matched final 7d source."
+    },
+    {
+      "path": "raw/initial-prewarm.json",
+      "original_path": "/private/tmp/agentmoor-opencode-prewarm-93e40bd-20261129.json",
+      "bytes": 970,
+      "sha256": "12d72e8dadc3cd4c8f5318fbfaa3072423616789e5bf4f10046e502fa594ffb1",
+      "provenance": "Original legacy Docker cache restoration failure and same-source retry result."
+    },
+    {
+      "path": "raw/original-direct-cli-summary.json",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-qzx6uwuk/summary.json",
+      "bytes": 2626,
+      "sha256": "7e187fd4649b6c0daea46a06327a25338fccb27b62fd915e20ba343e70103c72",
+      "provenance": "Earlier fixed native direct-CLI file/Skill six-turn control with initial host rg15.2; not a Go adapter or gVisor run."
+    },
+    {
+      "path": "raw/typed-text-tls-public-provenance.json",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-6dumgdot/tls-provenance.json",
+      "bytes": 374,
+      "sha256": "5818118776c9dc86341e39c4b2a62bbcecd1dbce0a81a86902abaa6f01483736",
+      "provenance": "Public certificate hashes/strict verification result only. No certificates, CA, keys or TLS private directory copied."
+    },
+    {
+      "path": "raw/independent-original-review.json",
+      "original_path": "/private/tmp/agentmoor-opencode-review-93e40bd-20261129/review.json",
+      "bytes": 3250,
+      "sha256": "fdd191d8168e351dab0765cac47c42f67ebe3d3f1dbad5a8000a1b18861a00a6",
+      "provenance": "Independent read-only synthetic review/control at its recorded original source or frozen precommit file hashes. No native CLI or cluster used by reviewer."
+    },
+    {
+      "path": "raw/independent-original-counterexample.log",
+      "original_path": "/private/tmp/agentmoor-opencode-review-93e40bd-20261129/review-overlay.log",
+      "bytes": 373,
+      "sha256": "7bb56a34f1f13aeb088888a75f4d8ef3aba2fb3f1c697f71e17f9c0f9e6dfe22",
+      "provenance": "Independent read-only synthetic review/control at its recorded original source or frozen precommit file hashes. No native CLI or cluster used by reviewer."
+    },
+    {
+      "path": "raw/independent-import-fix-review.json",
+      "original_path": "/private/tmp/agentmoor-opencode-review-93e40bd-20261129/import-fix-recheck.json",
+      "bytes": 2847,
+      "sha256": "b65cb6897f8a1dfbe70d752aa30181d0dfc5d0651d78032133af91daa12e06e2",
+      "provenance": "Independent read-only synthetic review/control at its recorded original source or frozen precommit file hashes. No native CLI or cluster used by reviewer."
+    },
+    {
+      "path": "raw/independent-import-fix-recheck.log",
+      "original_path": "/private/tmp/agentmoor-opencode-review-93e40bd-20261129/import-fix-recheck.log",
+      "bytes": 3076,
+      "sha256": "257f5cffa7fe94db870ce19532f5ee04c62aca0c6d74d8939e9717f90bf1fef4",
+      "provenance": "Independent read-only synthetic review/control at its recorded original source or frozen precommit file hashes. No native CLI or cluster used by reviewer."
+    },
+    {
+      "path": "raw/independent-recheck-cache-denied.log",
+      "original_path": "/private/tmp/agentmoor-opencode-review-93e40bd-20261129/import-fix-recheck-sandbox-denied.log",
+      "bytes": 225,
+      "sha256": "cff03c451e099258a12a1a7340c54412963126be26717edca5952e8ca054f34a",
+      "provenance": "Independent read-only synthetic review/control at its recorded original source or frozen precommit file hashes. No native CLI or cluster used by reviewer."
+    },
+    {
+      "path": "raw/initial-go-file-skill.log",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-duba0n63/adapter-test.log",
+      "bytes": 1398,
+      "sha256": "1f43e8b26d5aec33be19779216cf8c080a982c01e876710cc0eaefff41949052",
+      "provenance": "Earlier precommit initial Go adapter six-turn control; original host rg15.2."
+    },
+    {
+      "path": "raw/initial-go-file-skill-request-bodies.json",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-duba0n63/requests.json",
+      "bytes": 61568,
+      "sha256": "cd18083c43f8ef0dac44c14a28d6328f8587045acf5d8f0bf6223c72737a5d8d",
+      "original_bytes": 200447,
+      "original_sha256": "a3d08fcb1ac65ea608e0efa800063f767df43d0815a4ab338d87332ba92d70a4",
+      "provenance": "Earlier precommit initial Go adapter six-turn control; original host rg15.2. Derived public body-only fixture: native system prose replaced and temporary allocation prefix redacted; no headers were present or copied."
+    },
+    {
+      "path": "raw/fixed-rg-project-external-refusal.log",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-bnoyxiyw/adapter-test.log",
+      "bytes": 1398,
+      "sha256": "f903f87d0b75b60988b1824f8872a4d59616e2f1bb432d3e5564dde7fe774480",
+      "provenance": "Pre-import-fix Go adapter six turns with official rg15.1 and approved synthetic hostile project MCP/external Skill canaries; not final-source execution."
+    },
+    {
+      "path": "raw/fixed-rg-project-external-refusal-request-bodies.json",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-bnoyxiyw/requests.json",
+      "bytes": 61964,
+      "sha256": "6f40adb283f4d0670220fc1284517b6a29fc36ef9087f9189650fbabeae1eadd",
+      "original_bytes": 200447,
+      "original_sha256": "0049a1f67431443287ed4ad9ebac61d0cbfb144da152563278ffb46d48be3a7c",
+      "provenance": "Pre-import-fix Go adapter six turns with official rg15.1 and approved synthetic hostile project MCP/external Skill canaries; not final-source execution. Derived public body-only fixture: native system prose replaced and temporary allocation prefix redacted; no headers were present or copied."
+    },
+    {
+      "path": "raw/typed-text-tls.log",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-6dumgdot/adapter-test.log",
+      "bytes": 598,
+      "sha256": "0d98457ac021341254ec824b5bc6c405ee4caca5ee8a01b7f59a09abad8a14b6",
+      "provenance": "Pre-import-fix Go adapter typed text three rounds, proper TLS leaf accepted, wrong CA rejected with zero additional HTTP; trusted Mac control only."
+    },
+    {
+      "path": "raw/typed-text-tls-request-bodies.json",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-6dumgdot/requests.json",
+      "bytes": 2163,
+      "sha256": "72e9edd7d332032fb4aa9ad88485c95bfe3c3569acbef539e789ca5e1d575ca9",
+      "original_bytes": 29049,
+      "original_sha256": "c074576993ac78e4521c81164aef2662164c566b2371fec4d4085ed2796f527c",
+      "provenance": "Pre-import-fix Go adapter typed text three rounds, proper TLS leaf accepted, wrong CA rejected with zero additional HTTP; trusted Mac control only. Derived public body-only fixture: native system prose replaced and temporary allocation prefix redacted; no headers were present or copied."
+    },
+    {
+      "path": "raw/import-fix-go-file-skill.log",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-btk800gx/adapter-test.log",
+      "bytes": 1398,
+      "sha256": "ac6c8b037de9e53e36fe6f61253e233bb903668b0c11f63dcea34f5a29a40a11",
+      "provenance": "Precommit repair Go adapter file+Skill three turns each with immediate original/imported-message checks; completed before final 32MiB error wording; not a source-stamped 7d rerun."
+    },
+    {
+      "path": "raw/import-fix-go-file-skill-request-bodies.json",
+      "original_path": "/private/tmp/agentmoor-opencode-file-wire-btk800gx/requests.json",
+      "bytes": 61667,
+      "sha256": "7c3222799dfbd0cc23a2f6fe7b645b589f5ee41b33e7f44c1ca596e292149f89",
+      "original_bytes": 200447,
+      "original_sha256": "0e373899b896f0b2f039821664ca00e0867d11cd83afbe06aa9f81721d40ecdf",
+      "provenance": "Precommit repair Go adapter file+Skill three turns each with immediate original/imported-message checks; completed before final 32MiB error wording; not a source-stamped 7d rerun. Derived public body-only fixture: native system prose replaced and temporary allocation prefix redacted; no headers were present or copied."
+    },
+    {
+      "path": "raw/provider-all-7d0cb51.json",
+      "original_path": "/private/tmp/agentmoor-opencode-gvisor-all-7d0cb51-20261129.json",
+      "bytes": 1073038,
+      "sha256": "9fd6f4d7fc5a4d802eb57b4d0759a9521b24483a9c235448a5ddec0c916a09d3",
+      "provenance": "Original completed acceptance/independent cleanup bytes supplied after root confirmed completion. Source remains 7d; no live cluster/Docker query by this auditor."
+    },
+    {
+      "path": "raw/provider-all-7d0cb51.log",
+      "original_path": "/private/tmp/agentmoor-opencode-gvisor-all-7d0cb51-20261129.log",
+      "bytes": 115282,
+      "sha256": "7661125f25eb6aba30a17037d5a5ce1b318d6586cd5f013ffd4c071bb623e674",
+      "provenance": "Original completed acceptance/independent cleanup bytes supplied after root confirmed completion. Source remains 7d; no live cluster/Docker query by this auditor."
+    },
+    {
+      "path": "raw/provider-independent-cleanup.json",
+      "original_path": "/private/tmp/agentmoor-opencode-gvisor-independent-cleanup-7d0cb51-20261129.json",
+      "bytes": 674,
+      "sha256": "fb70c0bd11366529a9ebd85a4a6547bd630720c94f55bc98cea5f7ee33f68280",
+      "provenance": "Original completed acceptance/independent cleanup bytes supplied after root confirmed completion. Source remains 7d; no live cluster/Docker query by this auditor."
+    },
+    {
+      "path": "raw/provider-owned-baseline.json",
+      "original_path": "/private/tmp/agentmoor-opencode-gvisor-owned-baseline-7d0cb51-20261129.json",
+      "bytes": 1251,
+      "sha256": "bab6b923486188a59128bcb2ed6551e69310f67ab1cab9eae2697e17bb7c04f4",
+      "provenance": "Original completed acceptance/independent cleanup bytes supplied after root confirmed completion. Source remains 7d; no live cluster/Docker query by this auditor."
+    },
+    {
+      "path": "raw/full-six-7d0cb51.log",
+      "original_path": "/private/tmp/agentmoor-opencode-full-six-7d0cb51-20261129.log",
+      "bytes": 21815,
+      "sha256": "e11c0a9e0b789ca6e7527a9bd29cdbd2fdff8f92b9e1bb20836cfeeb04ee510b",
+      "provenance": "Original completed acceptance/independent cleanup bytes supplied after root confirmed completion. Source remains 7d; no live cluster/Docker query by this auditor."
+    },
+    {
+      "path": "raw/full-six-evidence.json",
+      "original_path": "/private/tmp/agentmoor-opencode-full-six-evidence-7d0cb51-20261129.json",
+      "bytes": 1262,
+      "sha256": "a504ec7a223a002acc69f1a8d93e1dabd7bc13bc1c194136615a26b94211113c",
+      "provenance": "Original completed acceptance/independent cleanup bytes supplied after root confirmed completion. Source remains 7d; no live cluster/Docker query by this auditor."
+    },
+    {
+      "path": "raw/full-six-owned-baseline.json",
+      "original_path": "/private/tmp/agentmoor-opencode-full-six-owned-baseline-7d0cb51-20261129.json",
+      "bytes": 1251,
+      "sha256": "382d8e4d791302ede0d48c9aa6181a25b0cbe1400ba87c4510a9dcff98e5410b",
+      "provenance": "Original completed acceptance/independent cleanup bytes supplied after root confirmed completion. Source remains 7d; no live cluster/Docker query by this auditor."
+    }
+  ],
+  "source_snapshot_layout": {
+    "source/final-7d0cb51/": "7d0cb519fb527b20634404eaf73d6877420cab48",
+    "source/early-93e40bd/": "93e40bd8f5e3d342635504535ed30851bac18cea",
+    "source/intermediate-76bac16/": "76bac1628c21770da1a3167ff8abfa2c23b744dd"
+  },
+  "source_hash_only": [
+    {
+      "path": "source/final-7d0cb51/internal/guesttransport/transport_test.go",
+      "bytes": 28801,
+      "sha256": "268e335b5757eb98ac871da1aff11a373e80994390f4c7edbd873ad819ad6a4a",
+      "git_commit": "7d0cb519fb527b20634404eaf73d6877420cab48",
+      "packed": false,
+      "reason": "Committed synthetic full capability/private-key literal; source hash retained, bytes excluded."
+    }
+  ],
+  "independent_counterexample_code": {
+    "path": "audit/original-independent-review_test.go",
+    "original_path": "/private/tmp/agentmoor-opencode-review-93e40bd-20261129/review_test.go",
+    "bytes": 2398,
+    "sha256": "10793d6987cfc04e431a8204523ebfe8fd3397344346774b55364ba7c224dd30"
+  },
+  "provenance_limits": [
+    "Earlier native/Go/TLS controls retain their original precommit or 93/76 provenance. Hash comparisons bind selected validated bytes to final source; they are not evidence that those old commands executed final 7d.",
+    "Native raw Session stdout/export fixtures in final source are synthetic; standalone captured request-body fixtures omit native system prose, retain native roles/tool shapes, and carry original and transformed SHA-256 values.",
+    "Only explicit public logs, provenance, body-only requests, public synthetic review code and committed build source are staged. No tls-private/CA/key directories, credential files, headers, downloaded archives or native binaries are copied.",
+    "The SDK remains the existing preview; this stage does not assert a new SDK release or arbitrary model compatibility.",
+    "Provider and full-six bytes were copied only after root confirmed completed exit status and owned cleanup. Source of executed production/fixture code is 7d; later documentation publication changes are not represented as another tested implementation.",
+    "Audit rechecks saved Pod/CRI/Sentry observations, tool proofs, fixed source hashes and independent root cleanup receipts; it does not rerun native programs, Docker or Kubernetes.",
+    "The provider result contains guest-side observations, not an independently retained snapshot of all trusted control/model private mounts. Frozen harness source and actual guest-side private-path/environment/network probes establish the stated finite scope.",
+    "Old native asset bytes, original Session identity, prior message/part preservation and immutable downloads are asserted by the frozen real HTTP/native callbacks; the full downloaded business/native asset archives from the provider run are not separately embedded in this public bundle.",
+    "Public TLS receipt retains certificate hashes and strict-chain verification result, not CA/server certificate or key directories for independent certificate re-verification.",
+    "Original import-loss diagnostic was an in-memory fixed-SQL conflict model, not actual malformed-native execution. Its source93 and repaired precommit file-hash bindings remain distinct from the actual final7d provider run.",
+    "Finite private-path and TCP deny canaries do not prove arbitrary escape resistance, every Internet destination, production HA or all models."
+  ],
+  "archive": {
+    "path": "opencode-gvisor-execution-raw-2026-11-29.tar.gz",
+    "sha256": "19e0d81a6440018088f60a7778d7ca3a2076a919bc06e635b436331c912fb695",
+    "bytes": 897963,
+    "members": 401,
+    "manifest_member": "manifest.json",
+    "manifest_sha256": "e732a2e6b4db752c81466b66b4107159b265c1743d5a6d7d9c5aa1c65989d85c",
+    "format": "sorted deterministic tar.gz; zero timestamps; regular files only"
+  },
+  "source_commit": "7d0cb519fb527b20634404eaf73d6877420cab48",
+  "cleanup": {
+    "provider_raw": "raw/provider-independent-cleanup.json",
+    "provider_baseline_raw": "raw/provider-owned-baseline.json",
+    "full_six_raw": "raw/full-six-evidence.json",
+    "full_six_baseline_raw": "raw/full-six-owned-baseline.json",
+    "provider_owned_cluster": "agentmoor-dd1efe354680",
+    "provider_run_tags_absent": 3,
+    "provider_outside_fixture_expected_name_from_frozen_helper": "agentmoor-dd1efe354680-outside-fixture",
+    "provider_outside_fixture_absent_recorded": true,
+    "outside_name_scope": "Expected exact name derived from frozen helper; raw independent receipt records its absence boolean.",
+    "dependency_cache_intentionally_retained": "agentmoor-validation-cache:provider-opencode-1.19.6",
+    "dependency_cache_image_id_matches_run": true,
+    "full_six_owned_cluster": "agentmoor-b074147400cf",
+    "full_six_run_tags_absent": 6,
+    "full_six_build_containers_absent": 24,
+    "three_preexisting_cluster_node_ids_unchanged": true,
+    "auditor_scope": "Saved root independent observations checked against captured baselines and run identity; auditor did not perform live Docker/cluster queries."
+  },
+  "platform_scope": {
+    "os": "Linux",
+    "architecture": "aarch64/ARM64",
+    "gvisor": "release-20261123.1",
+    "platform": "systrap",
+    "containerd": "2.4.2",
+    "model": "private-CA TLS scripted Chat Completions, fixed gpt-4.1 model label",
+    "storage": "SQLite/local objects",
+    "live_model_quality_claim": false,
+    "linux_x64_runtime_executed_in_this_acceptance": false,
+    "sdk_release_claim": "No new SDK release or tag; existing preview contract unchanged by the import fix."
+  },
+  "allowlist": {
+    "copied": [
+      "Explicit completed public logs/provenance",
+      "body-only synthetic requests, with system prose/path sanitization and original/transformed hashes",
+      "committed source snapshots from exact Git commits",
+      "public independent synthetic review source"
+    ],
+    "excluded": [
+      "tls-private or any runtime CA/key directories",
+      "platform/Worker/storage/model credential files",
+      "capability values and HTTP headers",
+      "downloaded native/rg archives and binary files",
+      "provider temporary diagnostic directories not explicitly allowlisted"
+    ],
+    "hash_only_source_count": 1
+  },
+  "source_catalog": {
+    "member": "source-manifest.json",
+    "sha256": "ad118ef1bf24ccd586d6052f3ae98299f245fdf767ed9501277af744b66e7ae5",
+    "packed_source_files": 349,
+    "hash_only_source_count": 1
+  },
+  "source_hashes": {
+    "member": "manifest.json",
+    "sha256": "e732a2e6b4db752c81466b66b4107159b265c1743d5a6d7d9c5aa1c65989d85c",
+    "scope": "Full member path/size/SHA catalog is inside the archive; compact index avoids duplicate source catalogs."
+  }
+}
