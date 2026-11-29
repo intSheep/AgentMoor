@@ -226,6 +226,56 @@ func TestGenerateRequestRejectsRemoteResourcesUnsafeConfigAndHistory(t *testing.
 	}
 }
 
+func TestGenerateNativeEmptyToolGroupRemainsTextOnly(t *testing.T) {
+	// Fixed Gemini 0.70.0 emits this group when the deployment disables all
+	// tools. It declares no functions; it must not authorize calls either way.
+	var body map[string]any
+	_ = json.Unmarshal(generateBody(false), &body)
+	body["tools"] = []any{map[string]any{"functionDeclarations": []any{}}}
+	raw, _ := json.Marshal(body)
+	f := setupProtocol(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = io.WriteString(w, generateTextStream("synthetic text answer"))
+	}, 0, ProtocolGenerateContent)
+	result, err := f.request(http.MethodPost, generatePathFixture, f.permit.Capabilities.Model, raw)
+	out := closeResponse(t, result, err, http.StatusOK)
+	if !bytes.Contains(out, []byte("synthetic text answer")) || f.requests.Load() != 1 {
+		t.Fatal("native empty declaration request never completed")
+	}
+	f.seenMu.Lock()
+	upstream, _ := json.Marshal(f.seen[0])
+	f.seenMu.Unlock()
+	if !bytes.Equal(upstream, raw) {
+		t.Fatal("empty native declaration group was rewritten")
+	}
+	profile := Profile{Model: "gpt-5", MaxOutputTokens: 1024, PerRequestOutputBytes: 64 << 10}
+	recorder := httptest.NewRecorder()
+	op := &operation{controller: http.NewResponseController(recorder)}
+	if err := forwardGenerateSSE(recorder, op, strings.NewReader(generateToolStream()), profile, raw, syntheticProviderKey, "synthetic-capability"); err == nil || bytes.Contains(recorder.Body.Bytes(), []byte(`"finishReason":"STOP"`)) {
+		t.Fatal("empty declarations authorized an upstream function call")
+	}
+	for name, invalid := range map[string]any{
+		"missing-declarations": []any{map[string]any{}},
+		"null-declarations":    []any{map[string]any{"functionDeclarations": nil}},
+		"wrong-type":           []any{map[string]any{"functionDeclarations": ""}},
+		"remote-tool":          []any{map[string]any{"functionDeclarations": []any{}, "googleSearch": map[string]any{}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			body["tools"] = invalid
+			raw, _ := json.Marshal(body)
+			if _, err := validateGenerateRequest(raw, profile, "unused"); err == nil {
+				t.Fatal("malformed or remote empty tool group accepted")
+			}
+		})
+	}
+	_ = json.Unmarshal(generateBody(true), &body)
+	body["tools"] = []any{map[string]any{"functionDeclarations": []any{}}}
+	raw, _ = json.Marshal(body)
+	if _, err := validateGenerateRequest(raw, profile, "unused"); err == nil {
+		t.Fatal("empty declarations authorized historical function calls")
+	}
+}
+
 func TestGenerateProfileAndBudgetRemainBoundAcrossRestart(t *testing.T) {
 	f := setupProtocol(t, nil, 0, ProtocolGenerateContent)
 	for name, change := range map[string]func(*Profile){"foreign-path": func(p *Profile) { p.UpstreamURL = strings.Replace(p.UpstreamURL, "gpt-5:", "foreign:", 1) }, "foreign-model": func(p *Profile) { p.Model = "foreign" }, "slash-model": func(p *Profile) { p.Model = "models/gpt-5" }, "colon-model": func(p *Profile) { p.Model = "gpt:5" }, "missing-query": func(p *Profile) { p.UpstreamURL = strings.Split(p.UpstreamURL, "?")[0] }, "unknown-query": func(p *Profile) { p.UpstreamURL += "&key=foreign" }, "old-protocol": func(p *Profile) { p.Protocol = "" }} {

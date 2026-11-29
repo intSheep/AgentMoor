@@ -105,7 +105,9 @@ func validateGenerateRequest(raw []byte, p Profile, _ string) ([]byte, error) {
 				return invalid()
 			}
 			functions, ok := group["functionDeclarations"].([]any)
-			if !ok || len(functions) == 0 || len(functions)+len(tools) > 128 {
+			// Fixed Gemini emits an empty declaration array for text-only
+			// turns. It adds no callable names to either history or output.
+			if !ok || len(functions)+len(tools) > 128 {
 				return invalid()
 			}
 			for _, raw := range functions {
