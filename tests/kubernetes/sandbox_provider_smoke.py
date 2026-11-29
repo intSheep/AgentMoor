@@ -84,6 +84,32 @@ class ProviderSmoke:
     def apply(self, *items):
         return self.p.apply({"apiVersion": "v1", "kind": "List", "items": list(items)})
 
+    def prepare_tls(self):
+        self.stage("verify_private_ca_and_server_leaf")
+        private = self.p.directory / "provider-private"
+        private.mkdir()
+        self.cert, self.key = private / "cert.pem", private / "key.pem"
+        self.ca = private / "ca.pem"
+        ca_key, csr, leaf = private / "ca.key", private / "server.csr", private / "leaf.pem"
+        self.p.run("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-sha256",
+                   "-subj", "/CN=AgentMoor fixture root CA", "-addext", "basicConstraints=critical,CA:TRUE",
+                   "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-addext", "subjectKeyIdentifier=hash", "-keyout", ca_key, "-out", self.ca)
+        ca_key.chmod(0o600)
+        self.p.run("openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-sha256",
+                   "-subj", "/CN=" + self.origin, "-keyout", self.key, "-out", csr)
+        self.key.chmod(0o600)
+        extensions = private / "server-extensions.cnf"
+        extensions.write_text("subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:" + self.origin + ",DNS:" + self.model_origin + ",IP:127.0.0.1\n")
+        self.p.run("openssl", "x509", "-req", "-in", csr, "-CA", self.ca, "-CAkey", ca_key,
+                   "-CAcreateserial", "-days", "1", "-sha256", "-extfile", extensions, "-out", leaf)
+        self.p.run("openssl", "verify", "-x509_strict", "-purpose", "sslserver", "-CAfile", self.ca, leaf)
+        self.cert.write_bytes(leaf.read_bytes() + self.ca.read_bytes())
+        self.result["tls_chain"] = {"root_ca_sha256": sha(self.ca.read_bytes()), "server_leaf_sha256": sha(leaf.read_bytes()),
+            "server_leaf_ca": False, "sslserver_chain_verified": True, "ca_private_key_mounted": False}
+        self.model_key = private / "model-key"
+        self.model_key.write_text("synthetic-upstream-" + os.urandom(24).hex())
+        self.model_key.chmod(0o600)
+
     def build(self):
         self.stage("build_real_" + self.adapter_id + "_with_public_ca_only")
         relevant = ["cmd", "internal", "tests/kubernetes/sandbox_provider_smoke.py",
@@ -97,29 +123,9 @@ class ProviderSmoke:
                 "commit implementation and provider fixtures before acceptance")
         self.result["source_commit"] = self.p.run("git", "-C", ROOT, "rev-parse", "HEAD").strip()
         self.result["fixture_sha256"] = {name: sha((ROOT / name).read_bytes()) for name in relevant if (ROOT / name).is_file()}
+        if not hasattr(self, "ca"):
+            self.prepare_tls()
         private = self.p.directory / "provider-private"
-        private.mkdir()
-        self.cert, self.key = private / "cert.pem", private / "key.pem"
-        self.ca = private / "ca.pem"
-        ca_key, csr, leaf = private / "ca.key", private / "server.csr", private / "leaf.pem"
-        self.p.run("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-sha256",
-                   "-subj", "/CN=AgentMoor fixture root CA", "-addext", "basicConstraints=critical,CA:TRUE",
-                   "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-keyout", ca_key, "-out", self.ca)
-        ca_key.chmod(0o600)
-        self.p.run("openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-sha256",
-                   "-subj", "/CN=" + self.origin, "-keyout", self.key, "-out", csr)
-        self.key.chmod(0o600)
-        extensions = private / "server-extensions.cnf"
-        extensions.write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:" + self.origin + ",DNS:" + self.model_origin + ",IP:127.0.0.1\n")
-        self.p.run("openssl", "x509", "-req", "-in", csr, "-CA", self.ca, "-CAkey", ca_key,
-                   "-CAcreateserial", "-days", "1", "-sha256", "-extfile", extensions, "-out", leaf)
-        self.p.run("openssl", "verify", "-purpose", "sslserver", "-CAfile", self.ca, leaf)
-        self.cert.write_bytes(leaf.read_bytes() + self.ca.read_bytes())
-        self.result["tls_chain"] = {"root_ca_sha256": sha(self.ca.read_bytes()), "server_leaf_sha256": sha(leaf.read_bytes()),
-            "server_leaf_ca": False, "sslserver_chain_verified": True, "ca_private_key_mounted": False}
-        self.model_key = private / "model-key"
-        self.model_key.write_text("synthetic-upstream-" + os.urandom(24).hex())
-        self.model_key.chmod(0o600)
         context = self.p.directory / "provider-public-build"
         context.mkdir()
         shutil.copyfile(self.ca, context / "ca.crt")
@@ -688,6 +694,7 @@ def main(smoke_factory=ProviderSmoke, scenario_choices=("file", "skill", "both",
         smoke.result["adapter"] = options.agent
         code = 1
         try:
+            smoke.prepare_tls()
             probe.prepare()
             probe.setup()
             scenarios = ("file", "skill", "text") if options.scenario == "all" else ("file", "skill") if options.scenario == "both" else (options.scenario,)
