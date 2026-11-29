@@ -45,6 +45,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 7 -sha256 \
   -subj /CN=agentmoor-first-task-ca \
   -addext basicConstraints=critical,CA:TRUE \
   -addext keyUsage=critical,keyCertSign,cRLSign \
+  -addext subjectKeyIdentifier=hash \
   -keyout "$FIRST_TASK_DIR/private/ca.key" -out "$FIRST_TASK_DIR/public/ca.crt"
 openssl req -new -newkey rsa:2048 -nodes -sha256 \
   -subj /CN=agentmoor.agentmoor.svc \
@@ -53,13 +54,19 @@ cat > "$FIRST_TASK_DIR/private/tls.ext" <<'EOF'
 basicConstraints=critical,CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
+subjectKeyIdentifier=hash
+authorityKeyIdentifier=keyid,issuer
 subjectAltName=DNS:agentmoor.agentmoor.svc,DNS:localhost,IP:127.0.0.1
 EOF
 openssl x509 -req -days 7 -sha256 \
   -in "$FIRST_TASK_DIR/private/tls.csr" \
   -CA "$FIRST_TASK_DIR/public/ca.crt" -CAkey "$FIRST_TASK_DIR/private/ca.key" -CAcreateserial \
   -extfile "$FIRST_TASK_DIR/private/tls.ext" -out "$FIRST_TASK_DIR/public/tls.crt"
+openssl verify -x509_strict -purpose sslserver \
+  -CAfile "$FIRST_TASK_DIR/public/ca.crt" "$FIRST_TASK_DIR/public/tls.crt"
 ```
+
+最后一条命令应输出 `tls.crt: OK`。它使用严格证书链校验，覆盖 Python 3.13 默认严格客户端要求的 CA 和服务证书标识字段。
 
 平台、Worker 和 guest 可以使用同一份固定镜像。本例提供[小型 Dockerfile](../examples/first-task/Dockerfile)，只构建平台二进制、安装仓库校验和固定的官方 Codex 包，并加入公开 CA。构建上下文列出允许复制的文件，不包含上一步的私有目录，也不包含合成模型程序。
 
