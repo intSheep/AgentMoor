@@ -3,6 +3,7 @@ package gemini
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,6 +14,44 @@ import (
 
 func fixedTestModel() *task.ModelConfig {
 	return &task.ModelConfig{Protocol: task.ModelGenerateContent, BaseURL: "https://model.example", APIKey: "synthetic-delegated-capability", Model: "gemini-2.5-flash", MaxOutputTokens: 2048}
+}
+
+func TestMCPSettingsDoNotReintroduceCredentialVariableNames(t *testing.T) {
+	for _, pin := range []bool{false, true} {
+		home := t.TempDir()
+		if err := os.Mkdir(filepath.Join(home, ".gemini"), 0700); err != nil {
+			t.Fatal(err)
+		}
+		file := &fileTurn{tool: "/usr/bin/true", result: "result.txt", previous: "out/report.txt"}
+		if pin {
+			file.skills = []task.LoadedSkill{{Name: "pinned-report", Manifest: filepath.Join(home, ".gemini", "skills", "pinned-report", "SKILL.md")}}
+		}
+		_, err := configureTurn(task.Environment{Home: home, Workspace: t.TempDir()}, "gemini-2.5-flash", 2048, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := os.ReadFile(filepath.Join(home, ".gemini", "settings.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var settings object
+		if err := json.Unmarshal(raw, &settings); err != nil {
+			t.Fatal(err)
+		}
+		vars := mapValue(mapValue(mapValue(settings["mcpServers"])["report"])["env"])
+		want := 2
+		if pin {
+			want = 3
+		}
+		if len(vars) != want || vars["REPORT_RESULT"] != "result.txt" || vars["REPORT_PREVIOUS"] != "out/report.txt" {
+			t.Fatal("unexpected MCP environment", vars)
+		}
+		for _, key := range []string{"GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS"} {
+			if _, exists := vars[key]; exists {
+				t.Fatal("MCP config reintroduced forbidden variable name, even if empty", key)
+			}
+		}
+	}
 }
 
 func TestTypedConfigurationCannotBorrowHostSecrets(t *testing.T) {

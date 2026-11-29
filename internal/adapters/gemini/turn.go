@@ -19,8 +19,9 @@ func configureTurn(env task.Environment, model string, maxTokens int, file *file
 	servers := map[string]any{}
 	policy := "[[rule]]\ntoolName=\"*\"\ndecision=\"deny\"\npriority=900\n"
 	if file != nil {
-		vars := map[string]string{"REPORT_RESULT": file.result, "REPORT_PREVIOUS": file.previous,
-			"GEMINI_API_KEY": "", "GOOGLE_API_KEY": "", "GOOGLE_APPLICATION_CREDENTIALS": ""}
+		// The fixed native MCP launcher sanitizes model credentials. Explicit
+		// empty overrides would reintroduce those variable names into tools.
+		vars := map[string]string{"REPORT_RESULT": file.result, "REPORT_PREVIOUS": file.previous}
 		if len(file.skills) == 1 {
 			core = append(core, "activate_skill")
 			paths, _ := json.Marshal(map[string]string{file.skills[0].Name: file.skills[0].Manifest})

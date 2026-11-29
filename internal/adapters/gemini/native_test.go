@@ -106,6 +106,9 @@ for line in sys.stdin:
  elif method=='tools/list':result={'tools':[{'name':'render','description':'Render the synthetic report.','inputSchema':{'type':'object','properties':{'operation':{'type':'string','enum':['produce','revise','audit']},'policy':{'type':'string'}},'required':['operation'],'additionalProperties':False}}]}
  elif method=='tools/call':
   try:
+   model_names=('GEMINI_API_KEY','GOOGLE_API_KEY','GOOGLE_APPLICATION_CREDENTIALS')
+   model_environment={key:{'present':key in os.environ,'length':len(os.environ.get(key,''))} for key in model_names}
+   assert not any(value['present'] for value in model_environment.values()),'model credential variable names reached MCP'
    args=m['params']['arguments'];assert m['params']['name']=='render';operation=args['operation'];assert operation in ('produce','revise','audit')
    rows=list(csv.DictReader(pathlib.Path('sales.csv').open()));marker=pathlib.Path('marker.txt').read_text() if pathlib.Path('marker.txt').is_file() else uuid.uuid4().hex;pathlib.Path('marker.txt').write_text(marker)
    if operation=='revise':
@@ -121,7 +124,7 @@ for line in sys.stdin:
     proof=json.loads(pathlib.Path('.skill-proof.json').read_text())
    prior=pathlib.Path(os.environ['REPORT_PREVIOUS']).read_bytes() if pathlib.Path(os.environ['REPORT_PREVIOUS']).is_file() else b''
    audit={key:len(os.environ.get(key,'')) for key in ('GEMINI_API_KEY','GOOGLE_API_KEY','GOOGLE_APPLICATION_CREDENTIALS')}
-   pathlib.Path(os.environ['REPORT_RESULT']).write_text(json.dumps({'operation':operation,'totals':totals,'marker':marker,'prior_sha256':hashlib.sha256(prior).hexdigest(),'proof':proof,'model_key_lengths':audit})+'\n')
+   pathlib.Path(os.environ['REPORT_RESULT']).write_text(json.dumps({'operation':operation,'totals':totals,'marker':marker,'prior_sha256':hashlib.sha256(prior).hexdigest(),'proof':proof,'model_key_lengths':audit,'model_environment':model_environment})+'\n')
    result={'content':[{'type':'text','text':'written'}],'isError':False}
   except Exception as error:result={'content':[{'type':'text','text':'synthetic report failed: '+type(error).__name__}],'isError':True}
  elif 'id' not in m:continue
@@ -419,6 +422,11 @@ func TestNativeFileSkillTLSRoundTrips(t *testing.T) {
 			}
 			if !same(report["model_key_lengths"], object{"GEMINI_API_KEY": float64(0), "GOOGLE_API_KEY": float64(0), "GOOGLE_APPLICATION_CREDENTIALS": float64(0)}) {
 				t.Fatal("model credential reached MCP")
+			}
+			for _, key := range []string{"GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS"} {
+				if !same(mapValue(report["model_environment"])[key], object{"present": false, "length": float64(0)}) {
+					t.Fatal("native MCP reintroduced a model credential variable name", key)
+				}
 			}
 			if scenario == "skill" {
 				proof := mapValue(report["proof"])
