@@ -100,17 +100,29 @@ class ProviderSmoke:
         private = self.p.directory / "provider-private"
         private.mkdir()
         self.cert, self.key = private / "cert.pem", private / "key.pem"
+        self.ca = private / "ca.pem"
+        ca_key, csr, leaf = private / "ca.key", private / "server.csr", private / "leaf.pem"
         self.p.run("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-sha256",
-                   "-subj", "/CN=" + self.origin, "-addext",
-                   "subjectAltName=DNS:" + self.origin + ",DNS:" + self.model_origin + ",IP:127.0.0.1",
-                   "-addext", "basicConstraints=critical,CA:TRUE", "-keyout", self.key, "-out", self.cert)
+                   "-subj", "/CN=AgentMoor fixture root CA", "-addext", "basicConstraints=critical,CA:TRUE",
+                   "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-keyout", ca_key, "-out", self.ca)
+        ca_key.chmod(0o600)
+        self.p.run("openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-sha256",
+                   "-subj", "/CN=" + self.origin, "-keyout", self.key, "-out", csr)
         self.key.chmod(0o600)
+        extensions = private / "server-extensions.cnf"
+        extensions.write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:" + self.origin + ",DNS:" + self.model_origin + ",IP:127.0.0.1\n")
+        self.p.run("openssl", "x509", "-req", "-in", csr, "-CA", self.ca, "-CAkey", ca_key,
+                   "-CAcreateserial", "-days", "1", "-sha256", "-extfile", extensions, "-out", leaf)
+        self.p.run("openssl", "verify", "-purpose", "sslserver", "-CAfile", self.ca, leaf)
+        self.cert.write_bytes(leaf.read_bytes() + self.ca.read_bytes())
+        self.result["tls_chain"] = {"root_ca_sha256": sha(self.ca.read_bytes()), "server_leaf_sha256": sha(leaf.read_bytes()),
+            "server_leaf_ca": False, "sslserver_chain_verified": True, "ca_private_key_mounted": False}
         self.model_key = private / "model-key"
         self.model_key.write_text("synthetic-upstream-" + os.urandom(24).hex())
         self.model_key.chmod(0o600)
         context = self.p.directory / "provider-public-build"
         context.mkdir()
-        shutil.copyfile(self.cert, context / "ca.crt")
+        shutil.copyfile(self.ca, context / "ca.crt")
         for name in ("sandbox_provider_native.py", "sandbox_provider_model.py", "sandbox_provider_chat.py"):
             shutil.copyfile(ROOT / "tests/kubernetes" / name, context / name)
         (context / "native-runtime.json").write_text(json.dumps({"adapter": self.adapter_id}))
@@ -204,7 +216,7 @@ class ProviderSmoke:
         require(self.result["node_memory"] == {"memory.max": str(4 << 30), "memory.swap.max": "0"}, "node swap was not denied")
         self.result["actual_containerd"] = self.p.node_run("containerd", "--version").strip()
         self.result["containerd_service_exec_start"] = self.p.node_run("systemctl", "show", "containerd", "-p", "ExecStart").strip()
-        self.secret("provider-tls", {"cert.pem": self.cert, "key.pem": self.key})
+        self.secret("provider-tls", {"cert.pem": self.cert, "key.pem": self.key, "ca.pem": self.ca})
         self.secret("provider-model-auth", {"key": self.model_key})
         self.secret("provider-signing", {"signing.key": self.platform / "signing.key"})
         self.apply({"apiVersion": "v1", "kind": "Service", "metadata": {"name": "agentmoor", "namespace": CONTROL_NS}, "spec": {"selector": GATEWAY_LABEL, "ports": [{"name": "api", "port": 7401}, {"name": "gateway", "port": 7443}]}},
@@ -228,7 +240,7 @@ class ProviderSmoke:
                 "gateway_ca_path": "/etc/agentmoor/gateway-ca.pem", "runtime_executable": "/opt/test/sandbox_provider_native.py", "model": "gpt-5",
                 "file_tool": "" if scenario == "text" else "/opt/test/report_tool.py" if scenario == "file" else "/opt/test/skill_tool.py",
                 "filesystem_class": "gvisor-overlay2-memory.v1", "cpu_millis": 1000, "memory_mib": 1024, "workspace_mib": 512, "temp_mib": 128},
-                "model": {"upstream_url": "https://" + self.model_origin + ":8443/v1/" + ("responses" if self.adapter_id == "codex" else "chat/completions"), "api_key_file": "/model-auth/key", "ca_file": "/tls/cert.pem", "max_requests": 32, "max_input_bytes": 8388608, "max_output_bytes": 8388608, "per_request_output_bytes": 524288, "concurrency": 1, "max_output_tokens": 2048}})
+                "model": {"upstream_url": "https://" + self.model_origin + ":8443/v1/" + ("responses" if self.adapter_id == "codex" else "chat/completions"), "api_key_file": "/model-auth/key", "ca_file": "/tls/ca.pem", "max_requests": 32, "max_input_bytes": 8388608, "max_output_bytes": 8388608, "per_request_output_bytes": 524288, "concurrency": 1, "max_output_tokens": 2048}})
         self.configmap("provider-config", {"sandbox.json": json.dumps({"version": "sandbox-deployment.v1", "network_policy": "gateway-only.v1", "gateway_listen": "0.0.0.0:7443", "kubernetes": {}, "profiles": allocations}), "profiles.json": json.dumps(jobs)})
         security = {"runAsNonRoot": True, "runAsUser": 65532, "runAsGroup": 65532, "fsGroup": 65532}
         self.apply({"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "provider-model", "namespace": CONTROL_NS, "labels": {"app": "provider-model"}}, "spec": {"automountServiceAccountToken": False, "restartPolicy": "Never", "securityContext": security,
@@ -316,7 +328,7 @@ class ProviderSmoke:
     def scenario(self, endpoint, scenario):
         self.stage(scenario + "_three_real_isolated_rounds")
         scope = self.scopes[scenario]
-        context = ssl.create_default_context(cafile=str(self.cert))
+        context = ssl.create_default_context(cafile=str(self.ca))
         directory = self.p.directory / (scenario + "-business")
         directory.mkdir()
         catalog = IsolatedSkillCatalog(endpoint, self.token(scope, "--write"), context,
@@ -353,7 +365,7 @@ class ProviderSmoke:
             if catalog:
                 isolation_proofs.append(catalog.verify_proof(workspace[PROOF_PATH]))
             if operation != "audit":
-                client.ingest(row, delivery, directory, self.cert, fail_write=operation == "revise")
+                client.ingest(row, delivery, directory, self.ca, fail_write=operation == "revise")
             cp = json.loads(client.request("GET", client.route + "/checkpoint"))
             if catalog and operation == "produce":
                 newer = catalog.advance()
@@ -374,7 +386,7 @@ class ProviderSmoke:
 
     def missing_skill(self, endpoint):
         self.stage("missing_pin_real_native_tool_failure")
-        context = ssl.create_default_context(cafile=str(self.cert))
+        context = ssl.create_default_context(cafile=str(self.ca))
         scope = self.scopes["no-skill"]
         client = FileReportClient(endpoint, self.token(scope, "--submit"), scope["runtime"], context)
         before = self.kube("logs", "provider-model").count("SKILL_MODEL produce failed")
@@ -414,7 +426,7 @@ class ProviderSmoke:
     def text_scenario(self, endpoint):
         self.stage("text_three_real_isolated_rounds")
         scope = self.scopes["text"]
-        context = ssl.create_default_context(cafile=str(self.cert))
+        context = ssl.create_default_context(cafile=str(self.ca))
         client = ReportClient(endpoint, self.token(scope, "--submit"), scope["runtime"], context)
         # Reuse only public fixed-asset download/archive helpers; no file tool
         # or managed Skill is configured for this independent text profile.
@@ -659,7 +671,7 @@ class ProviderSmoke:
             self.result["dependency_cache"]["retained"] = True
 
 
-def main(smoke_factory=ProviderSmoke, scenario_choices=("file", "skill", "both", "text"), default_scenario="file"):
+def main(smoke_factory=ProviderSmoke, scenario_choices=("file", "skill", "both", "text", "all"), default_scenario="file"):
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--agent", choices=("codex", "pi"), default="codex")
@@ -678,7 +690,8 @@ def main(smoke_factory=ProviderSmoke, scenario_choices=("file", "skill", "both",
         try:
             probe.prepare()
             probe.setup()
-            smoke.execute(("file", "skill") if options.scenario == "both" else (options.scenario,))
+            scenarios = ("file", "skill", "text") if options.scenario == "all" else ("file", "skill") if options.scenario == "both" else (options.scenario,)
+            smoke.execute(scenarios)
             code = 0
         except Exception as error:
             smoke.result["status"] = "failed"

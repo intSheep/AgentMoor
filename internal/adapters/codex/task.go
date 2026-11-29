@@ -163,9 +163,9 @@ func runTurn(ctx context.Context, env task.Environment, prompt []byte, id string
 		"-c", `web_search="disabled"`, "--json",
 	}
 	args = append(args, fileSettings...)
-	if env.Model != nil {
-		vars = append(vars, "SSL_CERT_FILE="+env.Model.CAFile, "NODE_EXTRA_CA_CERTS="+env.Model.CAFile)
-	}
+	// The immutable image installs the public CA in its system trust store.
+	// SSL_CERT_FILE also switches this pinned Codex release's TLS backend;
+	// preserve the verified native transport instead of adding an override.
 	if key != "" {
 		vars = append(vars, "OPENAI_API_KEY="+key, "CODEX_API_KEY="+key)
 	}
