@@ -156,3 +156,7 @@ QUOTA_OUTPUT=/absolute/new/quota.json make test-k8s-sandbox-quota
 源码 `7104f8e` 的 Kimi Code 2.8.1 / adapter 0.2.0 完成 14 个真实 gVisor guest：文件、原生单 pin Skill、typed 文本各三轮同 ID，取消约 0.938 秒，精确 guest 丢失恢复和缺 pin 拒绝。受信 guest 分配全新 ControlDir，保持逻辑 cwd；不从资产推导目录，也不回写原始会话。
 
 原生 MCP 只接收运行级模型 capability；平台共享密钥留在网关。工具错误不能被 done / exit 0 掩盖。首次缺 pin fixture 必填参数遗漏的失败与实际 CLI 对照、修复后完整重跑分开记录；同提交另完成 Codex/Pi/OpenCode ALL 与六 CLI 普通文本矩阵。[来源、实际结果和原件/派生说明](evidence/kimi-gvisor-execution-2026-11-29.json) · [Kimi 范围](kimi-adapter.md)
+
+## 2026-11-29：Gemini 0.4.1 Skill 完整性复验
+
+源码 `3c339c7` 修复 Skill 摘要资源边界，真实 Linux ARM64/gVisor Skill 三轮同 ID 与缺 pin 拒绝通过（4 个 guest）；完整六 CLI 普通文本回归另通过 24 组检查、12 次新 Pod 追问。原 0.4.0 的 14-guest ALL 结果保留历史来源，本次不冒充另一次 ALL。固定 adapter_version 的部署更新为 0.4.1；CLI0.70.0、原生 Session 格式、限权模型与隔离配置保持。[源码、实际允许/拒绝与原件/派生说明](evidence/gemini-skill-integrity-2026-11-29.json)。

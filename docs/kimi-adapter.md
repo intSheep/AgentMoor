@@ -63,6 +63,6 @@ make test-k8s
 
 同一最终源码另完成 Codex、Pi、OpenCode ALL，各 14 个实际 guest，总计 56 个（包含预期取消和拒绝）；六 CLI 普通受信文本矩阵另通过 24 组检查、12 次新 Pod 追问。make fmt/check/demo、刚构建程序的原生资产往返、实际 typed 原生九轮及工具错误/未知工具/错误 CA 负例通过。错误 CA 在本机固定 CLI 对照中为自然 exit 1、HTTP 0，不与集群场景混写。
 
-共享 Chat 网关按本轮请求的输出上限检查 usage，校验 total=prompt+completion；合法重叠细项分别受父计数约束，不相加。Skill 资源树摘要以文件长度分帧，真实不同树拆分反例现在被区分。Gemini 同类摘要问题已另列 INT-114 优先修复，不将本轮 Kimi 修复写成其它适配器已修。
+共享 Chat 网关按本轮请求的输出上限检查 usage，校验 total=prompt+completion；合法重叠细项分别受父计数约束，不相加。Skill 资源树摘要以文件长度分帧，真实不同树拆分反例现在被区分。Gemini 同类摘要问题由 [0.4.1 独立修复与复验](gemini-adapter.md#2026-11-29041-skill-资源完整性修复)另行记录，不属于本轮 Kimi 验收来源。
 
 这是固定 Linux ARM64、私有 TLS 和合成模型的验收；未验证真实模型质量、Linux x64、生产 HA 或任意沙箱逃逸。公开包保留原件 SHA/大小和精确字段派生摘要；原始模型请求、SSE、Session 和 stdout 仅留本地，不复制上游完整系统提示或本轮 capability。[来源、实际结果和原件/派生说明](evidence/kimi-gvisor-execution-2026-11-29.json)。

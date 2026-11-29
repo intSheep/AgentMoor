@@ -1,0 +1,3825 @@
+{
+  "schema": "agentmoor.gemini-skill-integrity-evidence.v1",
+  "status": "passed",
+  "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+  "scope": {
+    "status": "passed",
+    "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+    "claims": [
+      "Source3c339c7, basec192; Gemini adapter0.4.1, native0.70.0 unchanged.",
+      "Mac legacy wrong-allow/new framed-deny are two successful native single Skill rounds; no Mac destruction/resume claim.",
+      "Linux gVisor scenario=skill four guests passed, independently cleaned; separate from Mac diagnostic.",
+      "Root completed pipeline and full-six24/12 with final inventory."
+    ],
+    "limitations": [
+      "Controlled synthetic model only; no live-model/x64/HA/universal escape claim.",
+      "Native/source/raw JSON/full-six original log are hash-only. No public parser fixture copy.",
+      "Explicit reviewed root allowlist, not arbitrary-input confidentiality guarantee."
+    ]
+  },
+  "archive": {
+    "name": "gemini-skill-integrity-raw-2026-11-29.tar.gz",
+    "bytes": 77582,
+    "sha256": "91818904ed14533824bb0539b50b8b7edbab9fb3bab7bb20d48e61a7367e15cb",
+    "regular_members": 20,
+    "manifest_members": 19,
+    "manifest_sha256": "1e1140aee7230c0f8d1666e22ffed6132d05ed72c31e0b74d4d82bfd09590620"
+  },
+  "originals_and_derivations": [
+    {
+      "id": "formal/check.log",
+      "kind": "small-log",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 24695,
+        "sha256": "fd816b57e0ce196b1b4ef65ed9d8f7288c21daf066c52e98f26240cd2cfa55cf"
+      },
+      "mode": "copy-safe",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": true,
+      "public": {
+        "path": "public/formal/check.log",
+        "bytes": 24695,
+        "sha256": "fd816b57e0ce196b1b4ef65ed9d8f7288c21daf066c52e98f26240cd2cfa55cf"
+      }
+    },
+    {
+      "id": "formal/demo.log",
+      "kind": "native-stdout",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 10160,
+        "sha256": "b7b9818dbba972fb738939e71f4fe52d3e8ac93c798a479ee741d1333dd2c361"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "formal/native-roundtrip.log",
+      "kind": "native-stdout",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7001,
+        "sha256": "d2650642de6323603eecf319412ad40fe603ad8cc0077af86562d8c49abfba6b"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "formal/typed-native.log",
+      "kind": "native-stdout",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3157,
+        "sha256": "9e23fcefca0177aad2a3ac0d203579a5bf15d3923f4a80f02ba3b865fee611aa"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "formal/summary",
+      "kind": "formal-result",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2432,
+        "sha256": "8320bdae3ac018da18d5add8d456e1a6ae2c0a9dcbca54a644b6bb22891efb4d"
+      },
+      "mode": "json-select",
+      "scope": "Safe scalar projection; source original SHA retained.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "status": "/status",
+        "source_commit": "/source_commit",
+        "scope": "/scope",
+        "native_executable_sha256": "/native_executable_sha256",
+        "bin_agentmoor_sha256": "/bin_agentmoor_sha256",
+        "commands/0/label": "/commands/0/label",
+        "commands/0/argv": "/commands/0/argv",
+        "commands/0/started_at": "/commands/0/started_at",
+        "commands/0/finished_at": "/commands/0/finished_at",
+        "commands/0/exit_code": "/commands/0/exit_code",
+        "commands/0/log_sha256": "/commands/0/log_sha256",
+        "commands/0/log_bytes": "/commands/0/log_bytes",
+        "commands/1/label": "/commands/1/label",
+        "commands/1/argv": "/commands/1/argv",
+        "commands/1/started_at": "/commands/1/started_at",
+        "commands/1/finished_at": "/commands/1/finished_at",
+        "commands/1/exit_code": "/commands/1/exit_code",
+        "commands/1/log_sha256": "/commands/1/log_sha256",
+        "commands/1/log_bytes": "/commands/1/log_bytes",
+        "commands/2/label": "/commands/2/label",
+        "commands/2/argv": "/commands/2/argv",
+        "commands/2/started_at": "/commands/2/started_at",
+        "commands/2/finished_at": "/commands/2/finished_at",
+        "commands/2/exit_code": "/commands/2/exit_code",
+        "commands/2/log_sha256": "/commands/2/log_sha256",
+        "commands/2/log_bytes": "/commands/2/log_bytes",
+        "commands/3/label": "/commands/3/label",
+        "commands/3/argv": "/commands/3/argv",
+        "commands/3/started_at": "/commands/3/started_at",
+        "commands/3/finished_at": "/commands/3/finished_at",
+        "commands/3/exit_code": "/commands/3/exit_code",
+        "commands/3/log_sha256": "/commands/3/log_sha256",
+        "commands/3/log_bytes": "/commands/3/log_bytes"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/formal/summary.json",
+        "bytes": 4842,
+        "sha256": "576874cd14fd02f92f73297dbe0c19f4c8aac9ce4af19f64c60d677a4642d961"
+      }
+    },
+    {
+      "id": "native/formal/file-0-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 342,
+        "sha256": "0309ffcd9f9558b019117eab516a089bfe80be8c1a596be48e3794ecf695a953"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-0-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1246,
+        "sha256": "1b469d0af1adea73a3fa32d5aad47d56892c3e4ed9c2a8ed75623ba51a52730b"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-0-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3798,
+        "sha256": "a1625ddd3900ec76313d9a3bf81b11bee81a0271b387a16646968d24fe467151"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-0-report.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 498,
+        "sha256": "ed54052fbed3df83716ed11c202ebc6a9965f88e8c5517734ff44c2b19856d61"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-1-home-metadata-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-1-home-metadata-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 44,
+        "sha256": "07cc47487c67b4162ab099fd4c9535ecf0e386f5b576deb7fa862c7c4a669d6e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-1-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 342,
+        "sha256": "0309ffcd9f9558b019117eab516a089bfe80be8c1a596be48e3794ecf695a953"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-1-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1189,
+        "sha256": "a72c59bfe79a592f7e7698c758f1622bdd6c641f5c520cf4b59faa9cd13b6286"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-1-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7656,
+        "sha256": "1976ab0e3c888632f883e9e96a63894b9f77f0f4bd1adda193a6ff5b999899bc"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-1-report.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 497,
+        "sha256": "890838d25cc920e3fddd3cb774dd7d42a4c18a882c3efac7bcfd205a72a6921f"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-2-home-metadata-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-2-home-metadata-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 44,
+        "sha256": "07cc47487c67b4162ab099fd4c9535ecf0e386f5b576deb7fa862c7c4a669d6e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-2-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 419,
+        "sha256": "315efcf74c381fe9f43bc921c84091ca24436a267b3bfcd76b5c705089309c7f"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-2-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1187,
+        "sha256": "6cad18632eb359239f219c49c4921087fbb4b7f91a3d46f619cd86041fccea94"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-2-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 11509,
+        "sha256": "8ed8882f81774e0909ed967372a5600716e3f761417992fc0ebb37e164a9241e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/file-2-report.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 496,
+        "sha256": "b8c3706fd723318d6816c0e829158a5be7e11fddcb5c7c7e15fa98db744c0243"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-00.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 21739,
+        "sha256": "8fb510a710990b05fef49308d48a2b60d633876945fec653ca352a808e27d9ea"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-00.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "8f26b221a32bcaa84c535bdc69fe565beb335a1259d46cc8b1c930af177e1436"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-01.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 22182,
+        "sha256": "570592b8669eaf8f87c7c9f471ff64f60c72f4917e4b252d86918b46b607d324"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-01.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "73360be2317957910bde3d50d6f28c4175e63a3f7694fec7409caf807d74d2ae"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-02.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 22316,
+        "sha256": "5fb25df8f08cb742ce417ef9d87b316272148923936fdd1158baa634a095f613"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-02.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "0e6e6af2610db7aba26343ad71be9b5b845d19b7dd0fffcca8a7864f6490f5ce"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-03.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 22758,
+        "sha256": "d3515a972c991f47e64028ac08af63fa12c959dbf5bea90caa5a05ffb44828bf"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-03.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "6c98c4e39b7e3d309ccd31c886a1514a240fc940285fb7b6a01a9c13e08dc36c"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-04.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 22891,
+        "sha256": "e82fc3e2ef7c72b477636860383ff7dd88cd24deeea83e21d714f2b11d526aa7"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-04.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "b203dff12c54060c9e64d3696fb33a18ac589b18dab91a1f359938b1bbc12174"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-05.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 23332,
+        "sha256": "3d1aeff46d1299eaa07028c451cd68a6807a7e620919203dc107275c0cbe9239"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-05.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "6b3ec3f84478ee6f1cfa726fbaf155461fafed3f726526b29f80e545fe445d1a"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-06.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 23445,
+        "sha256": "f126253529950bbd493bf5d07af73e9d3984e30d1ba52f2f2d46f8dab9912006"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-06.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "749754850add13ab09b28a659b5c11a42a8966e3744fefe6fa80d030f3ee7ceb"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-07.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 24430,
+        "sha256": "83a7e18769c02b09c4de6dad86c9e63162cdac98cad3aefd976f8c8cdc2bd109"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-07.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "45dbb7f80ec5c6a3c95d1e3d46adc8d6183107f8137bcef962a0b36de188aafd"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-08.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 24938,
+        "sha256": "75e447475635d5510830c1bfa815bfb834e586d381f42a363db1274eab58a091"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-08.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "c61e9a49ec341533127c13f20fe5c8ecf04dbfa4b7f643e6d3be4569cd2c0032"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-09.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 25072,
+        "sha256": "8ad0e47c97acdc6c0eefa4aa98c058475bf00a62a67f1729c1f221286e638696"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-09.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "47476fbc0b7e8e59a69b5b275f1289fa34fa32cd1d452b15cd692ac4abde517c"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-10.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 26057,
+        "sha256": "67c83421ba3687dab316103446ab8d3616b76c670cdcc0bc8e14562b43dab02e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-10.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "52557b9dfd257d80a6b944e8288aa186fce29c215ba0faabbd9b7d6102bb499e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-11.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 26564,
+        "sha256": "5272386cfec5e3d25794be0759e9ffdba7de4da2920c2abbd5f6bb2c76ba365e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-11.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "520d3ae46d166f3ca105ef59978ae21b2a986871c53106a52837f92f853a82d4"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-12.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 26697,
+        "sha256": "040fffed9d5f8ea0d910dfe33fbd720f44de702bbce23ca1df09cea14f9b19b1"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-12.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "feba9410efbb00f99bde2249b9595832d95a101deea1f576c0398374e1285e82"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-13.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 27682,
+        "sha256": "b5fe929e8951124608e8f534796b78838956663aebd86be981c4a1445dbc85cd"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-13.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "c177c0270a654986204ffec3a5fa243885652487816c1379e3a2b30676fae484"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-14.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 28188,
+        "sha256": "9a8873262a7de3fb21f71c8e76229cff9b69e52f0dc3d3e0a3e71207460dbecf"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-14.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "7f4ff7ebbc1f4b44eb88255ce51bef62683f3024caec00047a1fbaf21f2deeed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-15.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 21755,
+        "sha256": "83c1bd0af5d996b65952176b654d694df3a78d92030bb474d61050b1f86faa50"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-15.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "f39b1d8f96123433b326b2fbf522255859d2d5ead06fe16945973252779d29f1"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-16.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 22446,
+        "sha256": "da615ade8eba0da1338ac28ee5dd6b8d25500085f2a680bc43aa3288c15800cb"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/request-16.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "517e6e416ba59990de2f86af9806ad29b5c8d7e6948e31f51c040c91607768d2"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-00.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 380,
+        "sha256": "a2c07fcaf46c6dd2a91ebd95d58e3d70ada70d1105d89f6638cc68951a4af621"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-01.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-02.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 379,
+        "sha256": "eaa7cd14a5118203f3b7fa084353933d623b35bace5764667c57225d710ff60f"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-03.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-04.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 378,
+        "sha256": "0c81c68da56daaeb1aabdcd7b7a5a820cd0162591123dc851b86513336409f4a"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-05.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-06.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 378,
+        "sha256": "79fb1765b6a4cc4f67caa611ab15b9077d9c7b9d6fd78e905140952ccc1e2f55"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-07.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 445,
+        "sha256": "86f8beb0c87d2ccb609b8b6b2b10870f0083594565c72fdccab39673da2c14a1"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-08.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-09.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 378,
+        "sha256": "52ec5aaf1ac55bf6f5488095d5d4e9b602b3c2ff3bf5db9fdd0b94dbfc396427"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-10.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 444,
+        "sha256": "fdf5d17fd9a38b1ae5b6ab081c9bb057ee1774ae989ce82997ca2a55c8d77c3a"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-11.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-12.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 378,
+        "sha256": "bb5902e34900b736120ccd483814cd0d02bfb95a24406506349bb5c2ff6488ea"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-13.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 443,
+        "sha256": "d1d8fe6e8ea72a32637bf8df36cfe35202bf571cc5fe68984036099a3f1a1a8c"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-14.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-15.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 380,
+        "sha256": "cf88d360b393968f8e729f4083b657397fd8de329fabaf40e996c6a349949346"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/response-16.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-0-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 419,
+        "sha256": "315efcf74c381fe9f43bc921c84091ca24436a267b3bfcd76b5c705089309c7f"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-0-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2320,
+        "sha256": "6a49cb32ba8d4e0af4c4140d549737a3a749bdd2bb3c2f9694ad53263009c982"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-0-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7950,
+        "sha256": "a60cb9b44813643c34a776462e0587b2415cd0fec85b4c3fba67c38197cf4a7a"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-0-report.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 695,
+        "sha256": "232e032f58ca95e0817a05796013b546b985a00aaf786c4536868fcefebf39bb"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-1-home-metadata-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-1-home-metadata-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 44,
+        "sha256": "07cc47487c67b4162ab099fd4c9535ecf0e386f5b576deb7fa862c7c4a669d6e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-1-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 342,
+        "sha256": "0309ffcd9f9558b019117eab516a089bfe80be8c1a596be48e3794ecf695a953"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-1-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2263,
+        "sha256": "2a18fe32eafe99354d5d3d88a0005726af3b841ddc1bde040bf999b06143fa04"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-1-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 16259,
+        "sha256": "c9c23deee7a1e33960564be4f81141e3edf197d7d5ec1998926f07369e1299ff"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-1-report.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 694,
+        "sha256": "5f9c5fe6c2d84f553606e0349711850ba4bc5e14a29f302697cef05eac9a3ca2"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-2-home-metadata-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-2-home-metadata-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 44,
+        "sha256": "07cc47487c67b4162ab099fd4c9535ecf0e386f5b576deb7fa862c7c4a669d6e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-2-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 419,
+        "sha256": "315efcf74c381fe9f43bc921c84091ca24436a267b3bfcd76b5c705089309c7f"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-2-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2261,
+        "sha256": "15d0f521add3a62395c5a7dcea3985936b38aeafcd247ad5139c735c33088ed7"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-2-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 24563,
+        "sha256": "16bde6deb26e97f49544ac110b1b6f508a2c55354018d8edad4ce075925db156"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/skill-2-report.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 693,
+        "sha256": "8addadff1208c5fbcdcdedd9836474509ba086c569cfe183b4f28b17669bd3f3"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-00.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 21294,
+        "sha256": "bade8b0e15c2e8ee9fa6a221a58fd6161350fbb3e42328b4be92df8465e15970"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-00.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "8c673c06e8b3969fb0fe094e1f3e8f1f8df72dc5370a28a80cb4eca64dd5719b"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-01.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 21626,
+        "sha256": "789d5ad9f6d32d9955a4fd529db1607a0ae8fe6de02eb73c79dd22bd4e5ac292"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-01.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "8ef7323bf98f65132afad574092a0d095fd05ed5a08004ff90984128784c61f3"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-02.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 21958,
+        "sha256": "6625d55401d1e9378d37a9662520cad8f5c6c907b20193100cc2d88a2e43be5e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-02.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "71ad21c69a00a88af918318324ab7926e426397c7378c207e442a8ad04dfe043"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-03.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 21187,
+        "sha256": "7dc3685f1d7af665bac6e3bdb64e26c5155d4822bde983795f791290d652f1a7"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-03.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "798ceadc15b012f276b2c5ab4b3a1c952d255900fcac3d47b0febcea87d3d8ec"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-04.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 21605,
+        "sha256": "6f77deaf8b3446457a07c717166069fe662bd46d150c9893b3a6e359adcc7b37"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/request-04.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 395,
+        "sha256": "f6cb9d4baf5f0f88abf46a28b109903cd1484125fdb378103e5722628eba6cd8"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/response-00.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 332,
+        "sha256": "b38a49b96a7d467eb48bc8065812967f8b22cb38b6e2b1dd467ec26fa792b911"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/response-01.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 332,
+        "sha256": "982fb207d2d724aefa7b6c97127794d3b49148b322d950feb6e262a898520e3d"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/response-02.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 332,
+        "sha256": "e8b7104c963a44a8484d2c979aa2241f0b09abadcf04015c31f61b45e8133cfc"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/response-03.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 360,
+        "sha256": "eac8157c4e726867ea9d593854cf05fd4fb85fcdb776edc7e1aae7ac64ad62f2"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/response-04.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/round-0-answer.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 92,
+        "sha256": "066cd429d3f72e0df6b749f06334ba4991c3eebe08834aaf64d7a114879b38a3"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/round-0-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1935,
+        "sha256": "9bb4f93a37bf45d653a06ead4aba70d3bd15e98bf92411bca92900264f794a3b"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/round-1-answer.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 92,
+        "sha256": "3f476cc320297b201696e1c2ed9765a8fa99b63f7e4767e6d062f327c5df08c8"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/round-1-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3805,
+        "sha256": "c8161cc5ce3e0d9760979ea06eeb26cc8355ec69a2221159c9d58fb158fbcee9"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/round-2-answer.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 92,
+        "sha256": "aecb040d87483a7e01af85ad3f33f7037c437b960c1ec13d11ad07105d6bb8d1"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/round-2-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 5675,
+        "sha256": "7a9b997bff7d113bd0f504ea973381801cd4099311582aef1dcc3956bf725127"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-0-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 342,
+        "sha256": "0309ffcd9f9558b019117eab516a089bfe80be8c1a596be48e3794ecf695a953"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-0-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 930,
+        "sha256": "c599b718c76d956175f0f9b7354181d7c76998682998b6b7f5390f098cd76745"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-1-home-metadata-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-1-home-metadata-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 44,
+        "sha256": "07cc47487c67b4162ab099fd4c9535ecf0e386f5b576deb7fa862c7c4a669d6e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-1-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 342,
+        "sha256": "0309ffcd9f9558b019117eab516a089bfe80be8c1a596be48e3794ecf695a953"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-1-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 887,
+        "sha256": "7d905b88e2fefe713bc208ef074a1c63985687d9697511c0f76ce98b535370d3"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-2-home-metadata-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-2-home-metadata-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 44,
+        "sha256": "07cc47487c67b4162ab099fd4c9535ecf0e386f5b576deb7fa862c7c4a669d6e"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-2-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 419,
+        "sha256": "315efcf74c381fe9f43bc921c84091ca24436a267b3bfcd76b5c705089309c7f"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-2-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 887,
+        "sha256": "123754c1f184708e059fa1189575c2f6226e5574127e9b6f0e45342e973f7339"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-negative-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 495,
+        "sha256": "7ee64eedaee2d4af35c5c3d4b14db51b3121b7ead4877271acfaa5534383a234"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/text/text-negative-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1213,
+        "sha256": "66c0988309567cc93b234ca9137edd294c28a62c0405d42a095e342a4b342860"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/tls-control.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 287,
+        "sha256": "3f7308b13188d6ffa75b8ccf162238727e09bbf1c7e37e1ed50543964b8a11ef"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/tool-error-home-task-stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 503,
+        "sha256": "b626d0f22c2507e163b22871507f5ad9dd657ab519f1958c21255a56facceb64"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/tool-error-home-task-stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1626,
+        "sha256": "d811da14cb8de52df29aa01e987000dc1dab9ef19004a5703642875aafea0391"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/formal/tool-error-native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 4342,
+        "sha256": "2a9290276ff46f31f8659c222e83fbdb288ebeb6d72cb199b5802165186ecfa9"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "package/freeze",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7412,
+        "sha256": "706d4ce362201736c88827a314060047c39132739e0527c98d815d4a44f92cdb"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "package/summary",
+      "kind": "formal-result",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7412,
+        "sha256": "706d4ce362201736c88827a314060047c39132739e0527c98d815d4a44f92cdb"
+      },
+      "mode": "json-select",
+      "scope": "Safe scalar projection; source original SHA retained.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "scope": "/scope",
+        "baseline_head": "/baseline_head",
+        "branch": "/branch",
+        "package_manifest_sha256": "/package_manifest_sha256",
+        "adapter_version": "/adapter_version",
+        "native_runtime_unchanged": "/native_runtime_unchanged",
+        "session_format_unchanged": "/session_format_unchanged",
+        "sdk_protocol_flags_unchanged": "/sdk_protocol_flags_unchanged",
+        "source_unchanged_during_checks": "/source_unchanged_during_checks"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/package/summary.json",
+        "bytes": 1477,
+        "sha256": "8e5820a53e12cd243535191db811757332c7f19cbbdbeaf62aaeb72f60fbc01f"
+      }
+    },
+    {
+      "id": "package/baseline-control.log",
+      "kind": "small-log",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 298,
+        "sha256": "274fbed70628596e7b7b1a7e7a9e9e28225b482f2942f2227afc925df92dd820"
+      },
+      "mode": "copy-safe",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": true,
+      "public": {
+        "path": "public/package/baseline-control.log",
+        "bytes": 298,
+        "sha256": "274fbed70628596e7b7b1a7e7a9e9e28225b482f2942f2227afc925df92dd820"
+      }
+    },
+    {
+      "id": "package/baseline-file.go",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 6513,
+        "sha256": "712f9514aa126631c12767369b6939b91f2f996c227dbbe5d32e541ad893cf5c"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "package/vet.log",
+      "kind": "small-log",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "copy-safe",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": true,
+      "public": {
+        "path": "public/package/vet.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "package/source-before-checks.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3791,
+        "sha256": "096d7d108b38368a904ef30f42fc144e9802a7d3f72c8c4baf8aa2eb8c75a66b"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "package/race.log",
+      "kind": "small-log",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 67,
+        "sha256": "f6f4ee5261c1dd13bf4617e08dd7a9f10feac2947778803d01516e33125a107e"
+      },
+      "mode": "copy-safe",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": true,
+      "public": {
+        "path": "public/package/race.log",
+        "bytes": 67,
+        "sha256": "f6f4ee5261c1dd13bf4617e08dd7a9f10feac2947778803d01516e33125a107e"
+      }
+    },
+    {
+      "id": "package/source-after-checks.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3889,
+        "sha256": "e6be97f89b6fac3ec5d2d5ba751a0b915b6de8adc05f8ba7e66c4858bf0f78a7"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "package/baseline-overlay.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 177,
+        "sha256": "ec7fec6514ca7702ddd7a87b6f947732e1646ce4bbdbd2e8f58c3c40ed4a3b2c"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "package/package.log",
+      "kind": "small-log",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 12034,
+        "sha256": "df9ec3faaf0a7058f42d14dc5f717b0e7ae87e7279d6513764a0392ad7b63309"
+      },
+      "mode": "copy-safe",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": true,
+      "public": {
+        "path": "public/package/package.log",
+        "bytes": 12034,
+        "sha256": "df9ec3faaf0a7058f42d14dc5f717b0e7ae87e7279d6513764a0392ad7b63309"
+      }
+    },
+    {
+      "id": "review/original-two-tree/freeze.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1660,
+        "sha256": "32ea26587baf7f7b3be433d856f47894cd9ff95d58dd4c38533edab55ea798e2"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "review/original-two-tree/result.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2385,
+        "sha256": "fb452e9d6e69569ec918db4a2ceb3d068f04c5fffa6a53a3150a47d56f315893"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "review/independent-final/freeze.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1556,
+        "sha256": "3c2f8ab9a897c10a1969372ef5abc964cce2120ed5d34c0876f51fada519d745"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "review/independent-final/result.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2617,
+        "sha256": "95e42699b3dc20368772a6592e98f2029032b4f10b76c985efcc23e9fa1d8f4d"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "review/original-two-tree/summary",
+      "kind": "formal-result",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2385,
+        "sha256": "fb452e9d6e69569ec918db4a2ceb3d068f04c5fffa6a53a3150a47d56f315893"
+      },
+      "mode": "json-select",
+      "scope": "Safe scalar projection; source original SHA retained.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "status": "/status",
+        "issue": "/issue",
+        "main_commit_before": "/main_commit_before",
+        "main_commit_after": "/main_commit_after",
+        "main_file_sha256": "/main_file_sha256",
+        "reproduction/baseline_expected_failure_exit": "/reproduction/baseline_expected_failure_exit",
+        "reproduction/same_old_digest": "/reproduction/same_old_digest",
+        "reproduction/unchanged_manifest": "/reproduction/unchanged_manifest",
+        "suggestion_validation/exit_code": "/suggestion_validation/exit_code"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/review/original-two-tree/summary.json",
+        "bytes": 1535,
+        "sha256": "2b3705ef0324b8cd45892f5acccd830100ac8ce27c3573a5e82cccfda66747a0"
+      }
+    },
+    {
+      "id": "review/independent-final/summary",
+      "kind": "formal-result",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2617,
+        "sha256": "95e42699b3dc20368772a6592e98f2029032b4f10b76c985efcc23e9fa1d8f4d"
+      },
+      "mode": "json-select",
+      "scope": "Safe scalar projection; source original SHA retained.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "status": "/status",
+        "task": "/task",
+        "author_freeze_sha256": "/author_freeze_sha256",
+        "baseline_commit": "/baseline_commit",
+        "head_after": "/head_after",
+        "package_files": "/package_files",
+        "package_source_unchanged": "/package_source_unchanged",
+        "validation/final_independent_overlay_race/exit_code": "/validation/final_independent_overlay_race/exit_code",
+        "validation/old_immutable_c192_overlay/exit_code": "/validation/old_immutable_c192_overlay/exit_code"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/review/independent-final/summary.json",
+        "bytes": 1480,
+        "sha256": "bc8bb35b98645b1d4cccae4ba23b3c0ec1319adeddff782ef1e10e4ad38e827f"
+      }
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/after-skill/SKILL.md",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 199,
+        "sha256": "b04a2f8313d32597fa88379d1e231912236fe9cfa9c8acf5b61a3fa855eccc41"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/after-skill/references/a",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 18,
+        "sha256": "7bd17f67343fb15efa1915a88f08c8b72a338bf6a733d2a4cb6c0df222a46ecc"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/after-skill/references/b",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 15,
+        "sha256": "a4405d0d041e8e8cd333cc76f401ed7b0eb1542d4ce3bec59811c4bfe4be89da"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/after-skill/references/rule.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 66,
+        "sha256": "f9a35d667a17d70f6340cb04acfb82648516d61d730bede5526dc0e6185e356f"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/after-skill/scripts/check.py",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 575,
+        "sha256": "c2231f76525cfea1e9b5ef916a1982277170c4344d86c2a815fcb7cb15ab2049"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/before-skill/SKILL.md",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 199,
+        "sha256": "b04a2f8313d32597fa88379d1e231912236fe9cfa9c8acf5b61a3fa855eccc41"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/before-skill/references/a",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 50,
+        "sha256": "73c2059de533727f19ed2a22389a0e3745d938fcd047928ee432d1a13bd957fb"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/before-skill/references/rule.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 66,
+        "sha256": "f9a35d667a17d70f6340cb04acfb82648516d61d730bede5526dc0e6185e356f"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/before-skill/scripts/check.py",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 575,
+        "sha256": "c2231f76525cfea1e9b5ef916a1982277170c4344d86c2a815fcb7cb15ab2049"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/command.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 508,
+        "sha256": "4e9744b35b639c2950d8d3faddedcf8577efe05810b0cabd71c825165545c964"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/driver-result.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 194,
+        "sha256": "6c18b5c909a7c20788c5c343fbcc55ba4701b5040702a3fa965ecb3953c65e48"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/framed-after.bin",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1043,
+        "sha256": "c924f8992a9f23813523550e84c3b6283bcaca4bc4cac1696dc0995694f81c13"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/framed-before.bin",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1040,
+        "sha256": "f3b8b888563900fe6590f3dc397194f7789af267028640111cc6e32c2d21688c"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/go-test.log",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 196,
+        "sha256": "e5cb7db70be5cca47e32b089fa5e40739c2ede1fa83d706ed7dd5dc4a485647e"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/agentmoor-policy.toml",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 229,
+        "sha256": "3e1893b679a259d78d277d22345fa02c1078fb9ba4d9e91ecb3dda99ab8f1437"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/history/controller/.project_root",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 93,
+        "sha256": "27db8c1aa21026760a7c43373cc72004e83091cc6a4c28645c6376cb522e02e9"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/projects.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 137,
+        "sha256": "296172c23948fbed16296ed21edc1f1ebe3de422b646a3c61e7e74f073822a67"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/settings.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1461,
+        "sha256": "a84e1a0b5ee118b10a07542d238bd96ed5d48bcc01df5a319a76a5e2096af05c"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/skills/pinned-report/SKILL.md",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 199,
+        "sha256": "b04a2f8313d32597fa88379d1e231912236fe9cfa9c8acf5b61a3fa855eccc41"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/skills/pinned-report/references/a",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 18,
+        "sha256": "7bd17f67343fb15efa1915a88f08c8b72a338bf6a733d2a4cb6c0df222a46ecc"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/skills/pinned-report/references/b",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 15,
+        "sha256": "a4405d0d041e8e8cd333cc76f401ed7b0eb1542d4ce3bec59811c4bfe4be89da"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/skills/pinned-report/references/rule.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 66,
+        "sha256": "f9a35d667a17d70f6340cb04acfb82648516d61d730bede5526dc0e6185e356f"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/skills/pinned-report/scripts/check.py",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 575,
+        "sha256": "c2231f76525cfea1e9b5ef916a1982277170c4344d86c2a815fcb7cb15ab2049"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/tmp/controller/.project_root",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 93,
+        "sha256": "27db8c1aa21026760a7c43373cc72004e83091cc6a4c28645c6376cb522e02e9"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/home/.gemini/tmp/controller/chats/session-2026-11-29T11-58-8492589f.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7788,
+        "sha256": "885268a0948751704d78986527f9b7fdd761ceac79c298d189d0bf684e7ad899"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/legacy-after.bin",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1020,
+        "sha256": "7b0e2535a695fa5287df11d64f612264cf1091e9ca8a283a74a8499673523c7a"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/legacy-before.bin",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1020,
+        "sha256": "7b0e2535a695fa5287df11d64f612264cf1091e9ca8a283a74a8499673523c7a"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/native-exit.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 17,
+        "sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7788,
+        "sha256": "885268a0948751704d78986527f9b7fdd761ceac79c298d189d0bf684e7ad899"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/native.stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 342,
+        "sha256": "0309ffcd9f9558b019117eab516a089bfe80be8c1a596be48e3794ecf695a953"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/native.stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2275,
+        "sha256": "573391c299c1a737659f33c5eef842d329432681993cec0e5d905b082e044388"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/report.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 728,
+        "sha256": "6a3c3b79801cd965f35608e1f285bc5f08adf0e5e483aebdee0df144b08fd744"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/request-00.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 23286,
+        "sha256": "554bcf3f8644470b0a962048e1ef3d95c0a95e0c9a87ab70778a2b3ff7bb5597"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/request-00.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 306,
+        "sha256": "99330a36f1c4e0e4e89eb6cce67344ce1b0fea5ff84013f76b99e79bbb678839"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/request-01.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 24259,
+        "sha256": "aab244b3da4e2d8c3971292303b0c2062431ea8c5d52b84fb58b73e68bfc8766"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/request-01.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 306,
+        "sha256": "9140836fe8f75b0b955db10de2e87b676609bec4d1e226bf44017675f189c1ee"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/request-02.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 24767,
+        "sha256": "bf1964c08bf3b706e0d02e7a1b5cfdd10ca52046d5eb13457997cf88cf5a5394"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/request-02.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 306,
+        "sha256": "ec5bb2f1675ea1b3c3dd987a4644722fa94853eb6e7ad5c3c52cf9681e5d50eb"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/response-00.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 378,
+        "sha256": "583fb3bfad8b7c9922486493e1687b7409d8d6aa308e02963eac1eb5d436c5a2"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/response-01.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 445,
+        "sha256": "8bc9ca1a53c1a43c4b6af4a92b2ff3a0c8a9304387a23d6abb50c4dfbfb0324c"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/response-02.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/result.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2022,
+        "sha256": "6205b5a404bba28c6b53914cd3cde3f33268c07556ea01cc4a8f204046e5b909"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/source-after.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 4244,
+        "sha256": "f979dc672062ba578c5b6944c1daa87094f9f0e813b6416857f37e31798360d3"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/source-before.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 4244,
+        "sha256": "f979dc672062ba578c5b6944c1daa87094f9f0e813b6416857f37e31798360d3"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/tools/capture-native",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 606,
+        "sha256": "8f3b0a28b95bbf5f190f7ec0054f5cdfeec0394b8fcf3462961c88a8d56f347e"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/tools/report-tool",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3085,
+        "sha256": "5c895a5091722f9501749e8d4aa14187b6801f089f2f6084fe8dd8dadf6d0836"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/tools/root-ca.pem",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 461,
+        "sha256": "e86559d730ae4ab086e31c66f18408bedcfc845ef16799edb2ef479f65796cdf"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/version/.gemini/projects.json.b86c4154-8809-4e30-9bd3-61a6367b0360.tmp",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/version/.gemini/projects.json.ef014e80-255f-4dab-97c6-ab84906cc299.tmp",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/version.stdout",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7,
+        "sha256": "3bbac2b8bc8b6dfafcf20756d1a420e1758fc32244e99f57d0130b0c44a16457"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/workspace/.skill-proof.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 232,
+        "sha256": "735834796fc79dc445335645c48d5ea65440e065b974393842446da5448b5baa"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/workspace/marker.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 32,
+        "sha256": "475883d9740d0bdeec911894aad0c61115adff559825e09d1988ac54ef78ae40"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/workspace/sales.csv",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 45,
+        "sha256": "5402ca01b6166d74c61e99002d39c8c8889f2f367fea4d12d83995c659e94578"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old/workspace/staged-result.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 728,
+        "sha256": "6a3c3b79801cd965f35608e1f285bc5f08adf0e5e483aebdee0df144b08fd744"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/allow-old-overlay.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 360,
+        "sha256": "10b29abf53f2d637f7caa0735441da860bb372675e04d6f15ce2b6108523ffc0"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/after-skill/SKILL.md",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 199,
+        "sha256": "aae9c80fd132968b7333e833b63f43050b7b0257435962a0814a8715137d5bac"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/after-skill/references/a",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 18,
+        "sha256": "7bd17f67343fb15efa1915a88f08c8b72a338bf6a733d2a4cb6c0df222a46ecc"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/after-skill/references/b",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 15,
+        "sha256": "a4405d0d041e8e8cd333cc76f401ed7b0eb1542d4ce3bec59811c4bfe4be89da"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/after-skill/references/rule.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 66,
+        "sha256": "0ef7923957fc8d63dff8aa3e1b76135b5309567b352f2bafdab88000b7b83efa"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/after-skill/scripts/check.py",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 575,
+        "sha256": "c2231f76525cfea1e9b5ef916a1982277170c4344d86c2a815fcb7cb15ab2049"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/before-skill/SKILL.md",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 199,
+        "sha256": "aae9c80fd132968b7333e833b63f43050b7b0257435962a0814a8715137d5bac"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/before-skill/references/a",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 50,
+        "sha256": "73c2059de533727f19ed2a22389a0e3745d938fcd047928ee432d1a13bd957fb"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/before-skill/references/rule.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 66,
+        "sha256": "0ef7923957fc8d63dff8aa3e1b76135b5309567b352f2bafdab88000b7b83efa"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/before-skill/scripts/check.py",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 575,
+        "sha256": "c2231f76525cfea1e9b5ef916a1982277170c4344d86c2a815fcb7cb15ab2049"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/command.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 507,
+        "sha256": "f5825ad935dc38c395ea87e96cc6482d00c3fddd34804871557bf20c7e6e02ec"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/driver-result.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 194,
+        "sha256": "6c18b5c909a7c20788c5c343fbcc55ba4701b5040702a3fa965ecb3953c65e48"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/framed-after.bin",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1043,
+        "sha256": "796ea899dcd53cafdd1121e38e63cc69660f5bbe815fbae16b93393009b559ef"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/framed-before.bin",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1040,
+        "sha256": "f90275c44959484134f7e697773129565bb0e3ba8984388a395934407b01b19d"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/go-test.log",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 196,
+        "sha256": "9188b818bca1dff9ee17b1252f66ec7bf24dd31d7ba80665168dd54ef5073c08"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/agentmoor-policy.toml",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 229,
+        "sha256": "3e1893b679a259d78d277d22345fa02c1078fb9ba4d9e91ecb3dda99ab8f1437"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/history/controller/.project_root",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 92,
+        "sha256": "15ad6e7bff99fd61f9be5ec09d95e93d7d510f8c3a914041b92bd19800b12265"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/projects.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 136,
+        "sha256": "d7e55d3a27f06f3d455250dad8254e9f168a21fc7043d23716af77be9bd176d3"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/settings.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1458,
+        "sha256": "4e2fcdc4f53c0fca370747fb376c2dbac1d70915ed3ad495b8dc2d80056d19cc"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/skills/pinned-report/SKILL.md",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 199,
+        "sha256": "aae9c80fd132968b7333e833b63f43050b7b0257435962a0814a8715137d5bac"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/skills/pinned-report/references/a",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 18,
+        "sha256": "7bd17f67343fb15efa1915a88f08c8b72a338bf6a733d2a4cb6c0df222a46ecc"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/skills/pinned-report/references/b",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 15,
+        "sha256": "a4405d0d041e8e8cd333cc76f401ed7b0eb1542d4ce3bec59811c4bfe4be89da"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/skills/pinned-report/references/rule.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 66,
+        "sha256": "0ef7923957fc8d63dff8aa3e1b76135b5309567b352f2bafdab88000b7b83efa"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/skills/pinned-report/scripts/check.py",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 575,
+        "sha256": "c2231f76525cfea1e9b5ef916a1982277170c4344d86c2a815fcb7cb15ab2049"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/tmp/controller/.project_root",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 92,
+        "sha256": "15ad6e7bff99fd61f9be5ec09d95e93d7d510f8c3a914041b92bd19800b12265"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/home/.gemini/tmp/controller/chats/session-2026-11-29T11-58-af5c6bee.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7781,
+        "sha256": "27b713d31da9d000185a4171f1c0d32abc46d72c3c94678c107afc08b6d193f8"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/legacy-after.bin",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1020,
+        "sha256": "090ea178ceba8a3636c92c38b9fc4bf915d609c0ce0ec4dca4e4e395a317fcb2"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/legacy-before.bin",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1020,
+        "sha256": "090ea178ceba8a3636c92c38b9fc4bf915d609c0ce0ec4dca4e4e395a317fcb2"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/native-exit.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 17,
+        "sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/native.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7781,
+        "sha256": "27b713d31da9d000185a4171f1c0d32abc46d72c3c94678c107afc08b6d193f8"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/native.stderr.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 342,
+        "sha256": "0309ffcd9f9558b019117eab516a089bfe80be8c1a596be48e3794ecf695a953"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/native.stdout.jsonl",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2273,
+        "sha256": "9bca9de90c264386b91c6b802421d7d35205c6192fdf3fa2a19a88ddc3ccde05"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/report.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 728,
+        "sha256": "7979af5fc89bc9f63ba00b1fc5476323c60bf41e65aa685b1341cf5d12bff076"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/request-00.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 23281,
+        "sha256": "9e4ece3c8575331d6877304aa5197625170026d3f53dfd15c3c4fac87a552216"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/request-00.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 306,
+        "sha256": "cc6cf6c026fb1456bb6073cde58f90267a2e58a81726ed5b1bf8a84a6d059927"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/request-01.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 24253,
+        "sha256": "537aa47ec5aac772d3612377960c3adcfbeee469ede568adfbab0c629bf56781"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/request-01.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 306,
+        "sha256": "96e92169993605301b3dc65c3d4e69f13420359bc8dc46f5c95ada90425f44ad"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/request-02.body.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 24761,
+        "sha256": "dcb3266829e61cc4c28ffc553aacac93b42bf99a8595ff93d9118e22bcd87e68"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/request-02.meta.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 306,
+        "sha256": "545d9294caf4a8f26eca1647c952614f7f0ba15e8c2a6810eab8851dc24559e2"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/response-00.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 378,
+        "sha256": "cfebece257bd93a37950411700bf3989fb4f872d92e62180f374dc913e9322a4"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/response-01.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 445,
+        "sha256": "7042c927c538f7c56678e32c6ac9624069526c17045657467edce8932b3dea8c"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/response-02.sse",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 234,
+        "sha256": "b481b10d713fe92d5d1037190ad322f8376d8b79be1cdaad769bc2cbbbcd39ed"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/result.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2095,
+        "sha256": "80a55849d770b36437fe031530825fe1ff2b6597ab5ac0db9073381ac7eee132"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/source-after.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 4244,
+        "sha256": "f979dc672062ba578c5b6944c1daa87094f9f0e813b6416857f37e31798360d3"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/source-before.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 4244,
+        "sha256": "f979dc672062ba578c5b6944c1daa87094f9f0e813b6416857f37e31798360d3"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/tools/capture-native",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 605,
+        "sha256": "c6d21eb394b9e0f7c69156b8add1487957b4d00edfd5b6bd11a72ce0626cf581"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/tools/report-tool",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3085,
+        "sha256": "5c895a5091722f9501749e8d4aa14187b6801f089f2f6084fe8dd8dadf6d0836"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/tools/root-ca.pem",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 461,
+        "sha256": "1befc66c510f5f61fbdd4382e2650fbad550e0333a26ab2050d06094f85e64fd"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/version/.gemini/projects.json.b1e948d2-39d5-468a-9c44-5f5f8db5b820.tmp",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/version/.gemini/projects.json.e30120a9-1a3c-43d5-b799-d6b0e1d955d0.tmp",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/version.stdout",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 7,
+        "sha256": "3bbac2b8bc8b6dfafcf20756d1a420e1758fc32244e99f57d0130b0c44a16457"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/workspace/.skill-proof.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 232,
+        "sha256": "ba44a85e4fba36609bcc1e422eea48f9d9547d632c85e1807a3ae5a8add9d025"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/workspace/marker.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 32,
+        "sha256": "601dd60dc88816babf355cfa0697dff7f0650be3919f9936c5862b6dca52d257"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/workspace/sales.csv",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 45,
+        "sha256": "5402ca01b6166d74c61e99002d39c8c8889f2f367fea4d12d83995c659e94578"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new/workspace/staged-result.txt",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 728,
+        "sha256": "7979af5fc89bc9f63ba00b1fc5476323c60bf41e65aa685b1341cf5d12bff076"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/deny-new-overlay.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 203,
+        "sha256": "3e65ceb245010d318f1101bd4dccb9ef82c36896248eae54220f607ae1a500bf"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/legacy-file.go",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 6513,
+        "sha256": "712f9514aa126631c12767369b6939b91f2f996c227dbbe5d32e541ad893cf5c"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/preparation.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1749,
+        "sha256": "d8b9ba641c93b48866d4c8d8138142be35e185bcb50e0ff3114f79e3bd4a835c"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/probe_test.go",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 14765,
+        "sha256": "3fea870e9e66436745e1bf9d1ee614bc04611ffc3dcd6364f6bee7adf847e167"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/run_probe.py",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 6003,
+        "sha256": "e025853599e98cbd40ad88228845fe8f26d9f4efc7365aec3943c9246e6279c1"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/summary.json",
+      "kind": "native-session",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 4113,
+        "sha256": "a987a8af255121a9bf0702095adb14c416f6445b5770c52a6a368fd191d61907"
+      },
+      "mode": "hash-only",
+      "scope": "Trusted Mac single-turn synthetic diagnostic original; retained private, not gVisor; Home/Workspace retained.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/manifest.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 19534,
+        "sha256": "1acc3c6088ce8c62c45f7de75620a9013d68e43f7f63c20ebafd35f9d4cf9658"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "native/mac-diagnostic/freeze.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 853,
+        "sha256": "0766d2d5883a3bb7d036c908776097b89209a7df3fcef56fca0a29d472be7b03"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "mac-diagnostic/summary",
+      "kind": "formal-result",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 4113,
+        "sha256": "a987a8af255121a9bf0702095adb14c416f6445b5770c52a6a368fd191d61907"
+      },
+      "mode": "json-select",
+      "scope": "Trusted Mac proper-CA synthetic native control only; no gVisor/deployment/resume/physical-destruction claim. Exact original result SHA retained.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "status": "/status",
+        "scope": "/scope",
+        "fixed_runtime": "/fixed_runtime",
+        "native_wrapper_sha256": "/native_wrapper_sha256",
+        "owner_source_freeze_sha256": "/owner_source_freeze_sha256",
+        "owner_package_manifest_sha256": "/owner_package_manifest_sha256",
+        "only_legacy_production_override": "/only_legacy_production_override",
+        "causal_conclusion": "/causal_conclusion",
+        "no_repository_edit": "/no_repository_edit",
+        "no_cluster_operation": "/no_cluster_operation",
+        "no_real_model_key": "/no_real_model_key",
+        "cases/0/case": "/cases/0/case",
+        "cases/0/result_sha256": "/cases/0/result_sha256",
+        "cases/0/go_test_exit_code": "/cases/0/go_test_exit_code",
+        "cases/0/native_exit_code": "/cases/0/native_exit_code",
+        "cases/0/model_http_requests": "/cases/0/model_http_requests",
+        "cases/0/actual_native_tools": "/cases/0/actual_native_tools",
+        "cases/0/report_written": "/cases/0/report_written",
+        "cases/0/native_terminal_success": "/cases/0/native_terminal_success",
+        "cases/0/native_durable_proof_valid": "/cases/0/native_durable_proof_valid",
+        "cases/0/adapter_accepted": "/cases/0/adapter_accepted",
+        "cases/0/adapter_error": "/cases/0/adapter_error",
+        "cases/0/resource_modes": "/cases/0/resource_modes",
+        "cases/0/legacy_transcript_sha256": "/cases/0/legacy_transcript_sha256",
+        "cases/0/framed_before_sha256": "/cases/0/framed_before_sha256",
+        "cases/0/framed_after_sha256": "/cases/0/framed_after_sha256",
+        "cases/0/package_source_unchanged": "/cases/0/package_source_unchanged",
+        "cases/0/git_head_before": "/cases/0/git_head_before",
+        "cases/0/git_head_after": "/cases/0/git_head_after",
+        "cases/1/case": "/cases/1/case",
+        "cases/1/result_sha256": "/cases/1/result_sha256",
+        "cases/1/go_test_exit_code": "/cases/1/go_test_exit_code",
+        "cases/1/native_exit_code": "/cases/1/native_exit_code",
+        "cases/1/model_http_requests": "/cases/1/model_http_requests",
+        "cases/1/actual_native_tools": "/cases/1/actual_native_tools",
+        "cases/1/report_written": "/cases/1/report_written",
+        "cases/1/native_terminal_success": "/cases/1/native_terminal_success",
+        "cases/1/native_durable_proof_valid": "/cases/1/native_durable_proof_valid",
+        "cases/1/adapter_accepted": "/cases/1/adapter_accepted",
+        "cases/1/adapter_error": "/cases/1/adapter_error",
+        "cases/1/resource_modes": "/cases/1/resource_modes",
+        "cases/1/legacy_transcript_sha256": "/cases/1/legacy_transcript_sha256",
+        "cases/1/framed_before_sha256": "/cases/1/framed_before_sha256",
+        "cases/1/framed_after_sha256": "/cases/1/framed_after_sha256",
+        "cases/1/package_source_unchanged": "/cases/1/package_source_unchanged",
+        "cases/1/git_head_before": "/cases/1/git_head_before",
+        "cases/1/git_head_after": "/cases/1/git_head_after"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/mac-diagnostic/summary.json",
+        "bytes": 7247,
+        "sha256": "e4e24ea23663064f1132954b77124888c68c0e27ed08327eb38905b37bedd7a9"
+      }
+    },
+    {
+      "id": "review/mac-independent/result.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3723,
+        "sha256": "8b0b78375577db63fc36ea6b6f2640ea501747af88bc55e2b47be55a85f665ee"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "review/mac-independent/freeze.json",
+      "kind": "provenance",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 966,
+        "sha256": "048b8bd506e214cc1d9a80342471e3fc38f1e5339dd23a968d1cbc50e0b6ce9a"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "review/mac-independent/summary",
+      "kind": "formal-result",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 3723,
+        "sha256": "8b0b78375577db63fc36ea6b6f2640ea501747af88bc55e2b47be55a85f665ee"
+      },
+      "mode": "json-select",
+      "scope": "Safe scalar projection; source original SHA retained.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "status": "/status",
+        "source_commit": "/source_commit",
+        "original_members_hashed": "/original_members_hashed",
+        "original_summary_sha256": "/original_summary_sha256",
+        "original_freeze_sha256": "/original_freeze_sha256"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/review/mac-independent/summary.json",
+        "bytes": 1027,
+        "sha256": "e17dd5abdd04ef32f75fe8a4e62c12e9890c7ce8c8043dcd34fbe8fce670bf68"
+      }
+    },
+    {
+      "id": "gvisor-skill/summary",
+      "kind": "provider-result",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 459434,
+        "sha256": "867b3ac2beee22286a5acea60a9b1972bcdeb8c0e9aa30627a2a5eea55810878"
+      },
+      "mode": "json-select",
+      "scope": "Real Linux ARM64 gVisor Gemini scenario=skill, four guests; separate from trusted Mac diagnostic.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "adapter": "/adapter",
+        "build_log_sha256": "/build_log_sha256",
+        "cleanup/owned_image_tag_removed": "/cleanup/owned_image_tag_removed",
+        "cleanup/owned_node_removed": "/cleanup/owned_node_removed",
+        "cleanup/owned_outside_fixture_removed": "/cleanup/owned_outside_fixture_removed",
+        "docker_image_id": "/docker_image_id",
+        "finished_at_utc": "/finished_at_utc",
+        "guest_image": "/guest_image",
+        "missing_skill/checkpoint_created": "/missing_skill/checkpoint_created",
+        "missing_skill/counter/count": "/missing_skill/counter/count",
+        "missing_skill/counter/forbidden_environment_present": "/missing_skill/counter/forbidden_environment_present",
+        "missing_skill/counter/nonce": "/missing_skill/counter/nonce",
+        "missing_skill/counter/pod": "/missing_skill/counter/pod",
+        "missing_skill/counter/rlimit_nproc": "/missing_skill/counter/rlimit_nproc",
+        "missing_skill/deleted": "/missing_skill/deleted",
+        "missing_skill/native_tool_failure_observed": "/missing_skill/native_tool_failure_observed",
+        "missing_skill/no_live_gofer_or_shim": "/missing_skill/no_live_gofer_or_shim",
+        "missing_skill/no_live_sentry": "/missing_skill/no_live_sentry",
+        "missing_skill/no_ready_cri": "/missing_skill/no_ready_cri",
+        "missing_skill/pod_name": "/missing_skill/pod_name",
+        "missing_skill/pod_uid": "/missing_skill/pod_uid",
+        "missing_skill/state": "/missing_skill/state",
+        "missing_skill/stopped_cri_history/0/id": "/missing_skill/stopped_cri_history/0/id",
+        "missing_skill/stopped_cri_history/0/state": "/missing_skill/stopped_cri_history/0/state",
+        "missing_skill/success_assets": "/missing_skill/success_assets",
+        "observer_errors": "/observer_errors",
+        "provider_image_tags_removed": "/provider_image_tags_removed",
+        "real_model_key_used": "/real_model_key_used",
+        "running_guest_observations/0/pod/metadata/name": "/running_guest_observations/0/pod/metadata/name",
+        "running_guest_observations/0/pod/metadata/namespace": "/running_guest_observations/0/pod/metadata/namespace",
+        "running_guest_observations/0/pod/metadata/uid": "/running_guest_observations/0/pod/metadata/uid",
+        "field_0031": "/running_guest_observations/0/pod/spec/automountServiceAccountToken",
+        "running_guest_observations/0/pod/spec/containers/0/image": "/running_guest_observations/0/pod/spec/containers/0/image",
+        "running_guest_observations/0/pod/spec/nodeName": "/running_guest_observations/0/pod/spec/nodeName",
+        "running_guest_observations/0/pod/spec/runtimeClassName": "/running_guest_observations/0/pod/spec/runtimeClassName",
+        "running_guest_observations/0/runtime/cri/info/image": "/running_guest_observations/0/runtime/cri/info/image",
+        "running_guest_observations/0/runtime/cri/info/pid": "/running_guest_observations/0/runtime/cri/info/pid",
+        "running_guest_observations/0/runtime/cri/info/runtimeOptions/config_path": "/running_guest_observations/0/runtime/cri/info/runtimeOptions/config_path",
+        "running_guest_observations/0/runtime/cri/info/runtimeOptions/type_url": "/running_guest_observations/0/runtime/cri/info/runtimeOptions/type_url",
+        "running_guest_observations/0/runtime/cri/info/runtimeType": "/running_guest_observations/0/runtime/cri/info/runtimeType",
+        "running_guest_observations/0/runtime/cri/status/id": "/running_guest_observations/0/runtime/cri/status/id",
+        "running_guest_observations/0/runtime/cri/status/metadata/uid": "/running_guest_observations/0/runtime/cri/status/metadata/uid",
+        "running_guest_observations/0/runtime/cri/status/runtimeHandler": "/running_guest_observations/0/runtime/cri/status/runtimeHandler",
+        "running_guest_observations/0/runtime/cri/status/state": "/running_guest_observations/0/runtime/cri/status/state",
+        "running_guest_observations/0/runtime/pod_uid": "/running_guest_observations/0/runtime/pod_uid",
+        "running_guest_observations/0/runtime/sandbox_id": "/running_guest_observations/0/runtime/sandbox_id",
+        "running_guest_observations/0/runtime/sentry_pid": "/running_guest_observations/0/runtime/sentry_pid",
+        "running_guest_observations/0/runtime/sentry_process": "/running_guest_observations/0/runtime/sentry_process",
+        "running_guest_observations/1/pod/metadata/name": "/running_guest_observations/1/pod/metadata/name",
+        "running_guest_observations/1/pod/metadata/namespace": "/running_guest_observations/1/pod/metadata/namespace",
+        "running_guest_observations/1/pod/metadata/uid": "/running_guest_observations/1/pod/metadata/uid",
+        "field_0051": "/running_guest_observations/1/pod/spec/automountServiceAccountToken",
+        "running_guest_observations/1/pod/spec/containers/0/image": "/running_guest_observations/1/pod/spec/containers/0/image",
+        "running_guest_observations/1/pod/spec/nodeName": "/running_guest_observations/1/pod/spec/nodeName",
+        "running_guest_observations/1/pod/spec/runtimeClassName": "/running_guest_observations/1/pod/spec/runtimeClassName",
+        "running_guest_observations/1/runtime/cri/info/image": "/running_guest_observations/1/runtime/cri/info/image",
+        "running_guest_observations/1/runtime/cri/info/pid": "/running_guest_observations/1/runtime/cri/info/pid",
+        "running_guest_observations/1/runtime/cri/info/runtimeOptions/config_path": "/running_guest_observations/1/runtime/cri/info/runtimeOptions/config_path",
+        "running_guest_observations/1/runtime/cri/info/runtimeOptions/type_url": "/running_guest_observations/1/runtime/cri/info/runtimeOptions/type_url",
+        "running_guest_observations/1/runtime/cri/info/runtimeType": "/running_guest_observations/1/runtime/cri/info/runtimeType",
+        "running_guest_observations/1/runtime/cri/status/id": "/running_guest_observations/1/runtime/cri/status/id",
+        "running_guest_observations/1/runtime/cri/status/metadata/uid": "/running_guest_observations/1/runtime/cri/status/metadata/uid",
+        "running_guest_observations/1/runtime/cri/status/runtimeHandler": "/running_guest_observations/1/runtime/cri/status/runtimeHandler",
+        "running_guest_observations/1/runtime/cri/status/state": "/running_guest_observations/1/runtime/cri/status/state",
+        "running_guest_observations/1/runtime/pod_uid": "/running_guest_observations/1/runtime/pod_uid",
+        "running_guest_observations/1/runtime/sandbox_id": "/running_guest_observations/1/runtime/sandbox_id",
+        "running_guest_observations/1/runtime/sentry_pid": "/running_guest_observations/1/runtime/sentry_pid",
+        "running_guest_observations/1/runtime/sentry_process": "/running_guest_observations/1/runtime/sentry_process",
+        "running_guest_observations/2/pod/metadata/name": "/running_guest_observations/2/pod/metadata/name",
+        "running_guest_observations/2/pod/metadata/namespace": "/running_guest_observations/2/pod/metadata/namespace",
+        "running_guest_observations/2/pod/metadata/uid": "/running_guest_observations/2/pod/metadata/uid",
+        "field_0071": "/running_guest_observations/2/pod/spec/automountServiceAccountToken",
+        "running_guest_observations/2/pod/spec/containers/0/image": "/running_guest_observations/2/pod/spec/containers/0/image",
+        "running_guest_observations/2/pod/spec/nodeName": "/running_guest_observations/2/pod/spec/nodeName",
+        "running_guest_observations/2/pod/spec/runtimeClassName": "/running_guest_observations/2/pod/spec/runtimeClassName",
+        "running_guest_observations/2/runtime/cri/info/image": "/running_guest_observations/2/runtime/cri/info/image",
+        "running_guest_observations/2/runtime/cri/info/pid": "/running_guest_observations/2/runtime/cri/info/pid",
+        "running_guest_observations/2/runtime/cri/info/runtimeOptions/config_path": "/running_guest_observations/2/runtime/cri/info/runtimeOptions/config_path",
+        "running_guest_observations/2/runtime/cri/info/runtimeOptions/type_url": "/running_guest_observations/2/runtime/cri/info/runtimeOptions/type_url",
+        "running_guest_observations/2/runtime/cri/info/runtimeType": "/running_guest_observations/2/runtime/cri/info/runtimeType",
+        "running_guest_observations/2/runtime/cri/status/id": "/running_guest_observations/2/runtime/cri/status/id",
+        "running_guest_observations/2/runtime/cri/status/metadata/uid": "/running_guest_observations/2/runtime/cri/status/metadata/uid",
+        "running_guest_observations/2/runtime/cri/status/runtimeHandler": "/running_guest_observations/2/runtime/cri/status/runtimeHandler",
+        "running_guest_observations/2/runtime/cri/status/state": "/running_guest_observations/2/runtime/cri/status/state",
+        "running_guest_observations/2/runtime/pod_uid": "/running_guest_observations/2/runtime/pod_uid",
+        "running_guest_observations/2/runtime/sandbox_id": "/running_guest_observations/2/runtime/sandbox_id",
+        "running_guest_observations/2/runtime/sentry_pid": "/running_guest_observations/2/runtime/sentry_pid",
+        "running_guest_observations/2/runtime/sentry_process": "/running_guest_observations/2/runtime/sentry_process",
+        "running_guest_observations/3/pod/metadata/name": "/running_guest_observations/3/pod/metadata/name",
+        "running_guest_observations/3/pod/metadata/namespace": "/running_guest_observations/3/pod/metadata/namespace",
+        "running_guest_observations/3/pod/metadata/uid": "/running_guest_observations/3/pod/metadata/uid",
+        "field_0091": "/running_guest_observations/3/pod/spec/automountServiceAccountToken",
+        "running_guest_observations/3/pod/spec/containers/0/image": "/running_guest_observations/3/pod/spec/containers/0/image",
+        "running_guest_observations/3/pod/spec/nodeName": "/running_guest_observations/3/pod/spec/nodeName",
+        "running_guest_observations/3/pod/spec/runtimeClassName": "/running_guest_observations/3/pod/spec/runtimeClassName",
+        "running_guest_observations/3/runtime/cri/info/image": "/running_guest_observations/3/runtime/cri/info/image",
+        "running_guest_observations/3/runtime/cri/info/pid": "/running_guest_observations/3/runtime/cri/info/pid",
+        "running_guest_observations/3/runtime/cri/info/runtimeOptions/config_path": "/running_guest_observations/3/runtime/cri/info/runtimeOptions/config_path",
+        "running_guest_observations/3/runtime/cri/info/runtimeOptions/type_url": "/running_guest_observations/3/runtime/cri/info/runtimeOptions/type_url",
+        "running_guest_observations/3/runtime/cri/info/runtimeType": "/running_guest_observations/3/runtime/cri/info/runtimeType",
+        "running_guest_observations/3/runtime/cri/status/id": "/running_guest_observations/3/runtime/cri/status/id",
+        "running_guest_observations/3/runtime/cri/status/metadata/uid": "/running_guest_observations/3/runtime/cri/status/metadata/uid",
+        "running_guest_observations/3/runtime/cri/status/runtimeHandler": "/running_guest_observations/3/runtime/cri/status/runtimeHandler",
+        "running_guest_observations/3/runtime/cri/status/state": "/running_guest_observations/3/runtime/cri/status/state",
+        "running_guest_observations/3/runtime/pod_uid": "/running_guest_observations/3/runtime/pod_uid",
+        "running_guest_observations/3/runtime/sandbox_id": "/running_guest_observations/3/runtime/sandbox_id",
+        "running_guest_observations/3/runtime/sentry_pid": "/running_guest_observations/3/runtime/sentry_pid",
+        "running_guest_observations/3/runtime/sentry_process": "/running_guest_observations/3/runtime/sentry_process",
+        "runtime_setup/architecture": "/runtime_setup/architecture",
+        "runtime_setup/bundle_sha512": "/runtime_setup/bundle_sha512",
+        "runtime_setup/bundle_size": "/runtime_setup/bundle_size",
+        "runtime_setup/bundle_source": "/runtime_setup/bundle_source",
+        "runtime_setup/bundle_url": "/runtime_setup/bundle_url",
+        "runtime_setup/busybox_image": "/runtime_setup/busybox_image",
+        "runtime_setup/cluster": "/runtime_setup/cluster",
+        "runtime_setup/kind_node_image": "/runtime_setup/kind_node_image",
+        "runtime_setup/node_image_id": "/runtime_setup/node_image_id",
+        "runtime_setup/proof/actual_gid": "/runtime_setup/proof/actual_gid",
+        "runtime_setup/proof/actual_uid": "/runtime_setup/proof/actual_uid",
+        "runtime_setup/proof/cri_runtime_type": "/runtime_setup/proof/cri_runtime_type",
+        "runtime_setup/proof/image_id": "/runtime_setup/proof/image_id",
+        "runtime_setup/proof/negative_container_started": "/runtime_setup/proof/negative_container_started",
+        "runtime_setup/proof/negative_failure_count": "/runtime_setup/proof/negative_failure_count",
+        "runtime_setup/proof/negative_observation_seconds": "/runtime_setup/proof/negative_observation_seconds",
+        "runtime_setup/proof/negative_phase": "/runtime_setup/proof/negative_phase",
+        "runtime_setup/proof/negative_pod_uid": "/runtime_setup/proof/negative_pod_uid",
+        "runtime_setup/proof/negative_sandbox_created": "/runtime_setup/proof/negative_sandbox_created",
+        "runtime_setup/proof/platform": "/runtime_setup/proof/platform",
+        "runtime_setup/proof/positive_pod_uid": "/runtime_setup/proof/positive_pod_uid",
+        "runtime_setup/proof/restart_count": "/runtime_setup/proof/restart_count",
+        "runtime_setup/proof/runtime_handler": "/runtime_setup/proof/runtime_handler",
+        "runtime_setup/proof/sandbox_id": "/runtime_setup/proof/sandbox_id",
+        "runtime_setup/release_commit": "/runtime_setup/release_commit",
+        "runtime_setup/release_tag": "/runtime_setup/release_tag",
+        "runtime_setup/release_url": "/runtime_setup/release_url",
+        "runtime_setup/runsc_version": "/runtime_setup/runsc_version",
+        "runtime_setup/status": "/runtime_setup/status",
+        "scenarios/0/business_rows": "/scenarios/0/business_rows",
+        "scenarios/0/checkpoint/session/id": "/scenarios/0/checkpoint/session/id",
+        "scenarios/0/checkpoint/session/kind": "/scenarios/0/checkpoint/session/kind",
+        "scenarios/0/checkpoint/session/sha256": "/scenarios/0/checkpoint/session/sha256",
+        "scenarios/0/checkpoint/session/version": "/scenarios/0/checkpoint/session/version",
+        "scenarios/0/checkpoint/session_id": "/scenarios/0/checkpoint/session_id",
+        "scenarios/0/checkpoint/workspace/id": "/scenarios/0/checkpoint/workspace/id",
+        "scenarios/0/checkpoint/workspace/kind": "/scenarios/0/checkpoint/workspace/kind",
+        "scenarios/0/checkpoint/workspace/sha256": "/scenarios/0/checkpoint/workspace/sha256",
+        "scenarios/0/checkpoint/workspace/version": "/scenarios/0/checkpoint/workspace/version",
+        "scenarios/0/rounds/0/artifact/id": "/scenarios/0/rounds/0/artifact/id",
+        "scenarios/0/rounds/0/artifact/kind": "/scenarios/0/rounds/0/artifact/kind",
+        "scenarios/0/rounds/0/artifact/sha256": "/scenarios/0/rounds/0/artifact/sha256",
+        "scenarios/0/rounds/0/artifact/version": "/scenarios/0/rounds/0/artifact/version",
+        "scenarios/0/rounds/0/counter/count": "/scenarios/0/rounds/0/counter/count",
+        "scenarios/0/rounds/0/counter/forbidden_environment_present": "/scenarios/0/rounds/0/counter/forbidden_environment_present",
+        "scenarios/0/rounds/0/counter/nonce": "/scenarios/0/rounds/0/counter/nonce",
+        "scenarios/0/rounds/0/counter/pod": "/scenarios/0/rounds/0/counter/pod",
+        "scenarios/0/rounds/0/counter/rlimit_nproc": "/scenarios/0/rounds/0/counter/rlimit_nproc",
+        "scenarios/0/rounds/0/deleted": "/scenarios/0/rounds/0/deleted",
+        "scenarios/0/rounds/0/no_live_gofer_or_shim": "/scenarios/0/rounds/0/no_live_gofer_or_shim",
+        "scenarios/0/rounds/0/no_live_sentry": "/scenarios/0/rounds/0/no_live_sentry",
+        "scenarios/0/rounds/0/no_ready_cri": "/scenarios/0/rounds/0/no_ready_cri",
+        "scenarios/0/rounds/0/operation": "/scenarios/0/rounds/0/operation",
+        "scenarios/0/rounds/0/pod_name": "/scenarios/0/rounds/0/pod_name",
+        "scenarios/0/rounds/0/pod_uid": "/scenarios/0/rounds/0/pod_uid",
+        "scenarios/0/rounds/0/stopped_cri_history/0/id": "/scenarios/0/rounds/0/stopped_cri_history/0/id",
+        "scenarios/0/rounds/0/stopped_cri_history/0/state": "/scenarios/0/rounds/0/stopped_cri_history/0/state",
+        "scenarios/0/rounds/1/artifact/id": "/scenarios/0/rounds/1/artifact/id",
+        "scenarios/0/rounds/1/artifact/kind": "/scenarios/0/rounds/1/artifact/kind",
+        "scenarios/0/rounds/1/artifact/sha256": "/scenarios/0/rounds/1/artifact/sha256",
+        "scenarios/0/rounds/1/artifact/version": "/scenarios/0/rounds/1/artifact/version",
+        "scenarios/0/rounds/1/counter/count": "/scenarios/0/rounds/1/counter/count",
+        "scenarios/0/rounds/1/counter/forbidden_environment_present": "/scenarios/0/rounds/1/counter/forbidden_environment_present",
+        "scenarios/0/rounds/1/counter/nonce": "/scenarios/0/rounds/1/counter/nonce",
+        "scenarios/0/rounds/1/counter/pod": "/scenarios/0/rounds/1/counter/pod",
+        "scenarios/0/rounds/1/counter/rlimit_nproc": "/scenarios/0/rounds/1/counter/rlimit_nproc",
+        "scenarios/0/rounds/1/deleted": "/scenarios/0/rounds/1/deleted",
+        "scenarios/0/rounds/1/no_live_gofer_or_shim": "/scenarios/0/rounds/1/no_live_gofer_or_shim",
+        "scenarios/0/rounds/1/no_live_sentry": "/scenarios/0/rounds/1/no_live_sentry",
+        "scenarios/0/rounds/1/no_ready_cri": "/scenarios/0/rounds/1/no_ready_cri",
+        "scenarios/0/rounds/1/operation": "/scenarios/0/rounds/1/operation",
+        "scenarios/0/rounds/1/pod_name": "/scenarios/0/rounds/1/pod_name",
+        "scenarios/0/rounds/1/pod_uid": "/scenarios/0/rounds/1/pod_uid",
+        "scenarios/0/rounds/1/stopped_cri_history/0/id": "/scenarios/0/rounds/1/stopped_cri_history/0/id",
+        "scenarios/0/rounds/1/stopped_cri_history/0/state": "/scenarios/0/rounds/1/stopped_cri_history/0/state",
+        "scenarios/0/rounds/2/artifact/id": "/scenarios/0/rounds/2/artifact/id",
+        "scenarios/0/rounds/2/artifact/kind": "/scenarios/0/rounds/2/artifact/kind",
+        "scenarios/0/rounds/2/artifact/sha256": "/scenarios/0/rounds/2/artifact/sha256",
+        "scenarios/0/rounds/2/artifact/version": "/scenarios/0/rounds/2/artifact/version",
+        "scenarios/0/rounds/2/counter/count": "/scenarios/0/rounds/2/counter/count",
+        "scenarios/0/rounds/2/counter/forbidden_environment_present": "/scenarios/0/rounds/2/counter/forbidden_environment_present",
+        "scenarios/0/rounds/2/counter/nonce": "/scenarios/0/rounds/2/counter/nonce",
+        "scenarios/0/rounds/2/counter/pod": "/scenarios/0/rounds/2/counter/pod",
+        "scenarios/0/rounds/2/counter/rlimit_nproc": "/scenarios/0/rounds/2/counter/rlimit_nproc",
+        "scenarios/0/rounds/2/deleted": "/scenarios/0/rounds/2/deleted",
+        "scenarios/0/rounds/2/no_live_gofer_or_shim": "/scenarios/0/rounds/2/no_live_gofer_or_shim",
+        "scenarios/0/rounds/2/no_live_sentry": "/scenarios/0/rounds/2/no_live_sentry",
+        "scenarios/0/rounds/2/no_ready_cri": "/scenarios/0/rounds/2/no_ready_cri",
+        "scenarios/0/rounds/2/operation": "/scenarios/0/rounds/2/operation",
+        "scenarios/0/rounds/2/pod_name": "/scenarios/0/rounds/2/pod_name",
+        "scenarios/0/rounds/2/pod_uid": "/scenarios/0/rounds/2/pod_uid",
+        "scenarios/0/rounds/2/stopped_cri_history/0/id": "/scenarios/0/rounds/2/stopped_cri_history/0/id",
+        "scenarios/0/rounds/2/stopped_cri_history/0/state": "/scenarios/0/rounds/2/stopped_cri_history/0/state",
+        "scenarios/0/scenario": "/scenarios/0/scenario",
+        "scenarios/0/session_sha256": "/scenarios/0/session_sha256",
+        "scope": "/scope",
+        "source_commit": "/source_commit",
+        "stage": "/stage",
+        "started_at_utc": "/started_at_utc",
+        "status": "/status"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/gvisor-skill/summary.json",
+        "bytes": 40007,
+        "sha256": "6c6a473fac9e123903ac84238283e27c7bd3cb7eb8c8fc1ecf4b469d232dc364"
+      }
+    },
+    {
+      "id": "gvisor-skill/log",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 45105,
+        "sha256": "e32830305aec1149957b9373dc3c0b6b62b996fc9edb7ee511c8abfce19bcc98"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "gvisor-skill/baseline.json",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2667,
+        "sha256": "6f0ce12952bcf89a9fa72a7f8b4ae0faadb76195c2590643f16f527d26445be7"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "gvisor-skill/cleanup.json",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1530,
+        "sha256": "3857eb2d512e27928400fc6664dcc72843da712bb8b8cfad06d1557aec41f61c"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "gvisor-skill/strict-cleanup",
+      "kind": "cleanup",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1119,
+        "sha256": "d4c0a4c65f8063419378e94e23bccf357690e738a77a9fef7985c2e34000fe5f"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "build/agentmoor-8ecfbcddeb89-provider-image-build.log",
+      "kind": "small-log",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 6455,
+        "sha256": "370c87871e8eb68804dec04ef7b21766a6e8528042a3369cb7f876943098e05e"
+      },
+      "mode": "copy-safe",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": true,
+      "public": {
+        "path": "public/build/agentmoor-8ecfbcddeb89-provider-image-build.log",
+        "bytes": 6455,
+        "sha256": "370c87871e8eb68804dec04ef7b21766a6e8528042a3369cb7f876943098e05e"
+      }
+    },
+    {
+      "id": "build/agentmoor-8ecfbcddeb89-fixture-build.log",
+      "kind": "small-log",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1160,
+        "sha256": "4ee7661db692c860d93a1aef15fff430c75e2c1cf65fa604617af39665013a9e"
+      },
+      "mode": "copy-safe",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": true,
+      "public": {
+        "path": "public/build/agentmoor-8ecfbcddeb89-fixture-build.log",
+        "bytes": 1160,
+        "sha256": "4ee7661db692c860d93a1aef15fff430c75e2c1cf65fa604617af39665013a9e"
+      }
+    },
+    {
+      "id": "pipeline/result",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1272,
+        "sha256": "f6567eb238093f20218d4d56fd660fcfe82325827d62daed46c3b6c857e9fc7b"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "full-six/verified",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1987,
+        "sha256": "1e3ccb26338e6bdb286e88416e0d184ca13e82dc525cd52152ab84fb27cc69f5"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "full-six/baseline",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2667,
+        "sha256": "81d1d2bf945b88bc3aef1c6826d2e29d31d710fcec89228e57f19968887cc372"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "full-six/original-log",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 21385,
+        "sha256": "81c6a370a0cbebaa63bccc12666617566d6bc734857b139256bd74a444f61f7f"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "final/inventory",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1807,
+        "sha256": "34632f5bcbfb8f35874df5a1a8dcf17e5e7e9b622be58fbcb95bd3976a3d0ddb"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "final/snapshot",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 2667,
+        "sha256": "6ea2e7a892b851dbe11b512accb9fa2cbd5e0e25f8d6ccd5807c29dc8fee1a9d"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "build/manifest",
+      "kind": "runtime-proof",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 895,
+        "sha256": "fbeb23f8379c14e8789e34214e3a4ce2a1dc880ec6d2040fd26fda97748e46c8"
+      },
+      "mode": "hash-only",
+      "scope": "Exact source3c339c7; raw bytes private.",
+      "packed": false
+    },
+    {
+      "id": "full-six/summary",
+      "kind": "formal-result",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1987,
+        "sha256": "1e3ccb26338e6bdb286e88416e0d184ca13e82dc525cd52152ab84fb27cc69f5"
+      },
+      "mode": "json-select",
+      "scope": "Safe scalar projection; source original SHA retained.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "source_commit": "/source_commit",
+        "command": "/command",
+        "exit_code": "/exit_code",
+        "adapters": "/adapters",
+        "saas_checks": "/saas_checks",
+        "fresh_pod_followups": "/fresh_pod_followups",
+        "owned_cluster": "/owned_cluster",
+        "owned_node_absent": "/owned_node_absent",
+        "owned_tags_absent": "/owned_tags_absent",
+        "owned_build_containers_absent": "/owned_build_containers_absent",
+        "preexisting_clusters_and_node_ids_unchanged": "/preexisting_clusters_and_node_ids_unchanged",
+        "scope": "/scope",
+        "time_utc": "/time_utc",
+        "native_cancellation_seconds/codex": "/native_cancellation_seconds/codex",
+        "native_cancellation_seconds/gemini-cli": "/native_cancellation_seconds/gemini-cli",
+        "native_cancellation_seconds/opencode": "/native_cancellation_seconds/opencode",
+        "native_cancellation_seconds/claude-code": "/native_cancellation_seconds/claude-code",
+        "native_cancellation_seconds/kimi": "/native_cancellation_seconds/kimi",
+        "native_cancellation_seconds/pi": "/native_cancellation_seconds/pi"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/full-six/summary.json",
+        "bytes": 3012,
+        "sha256": "91515fec2fc1f454ecda7d07f1da60b1d492a9445a55629d4fbc7ec496d9adf4"
+      }
+    },
+    {
+      "id": "final/inventory-summary",
+      "kind": "cleanup",
+      "source_commit": "3c339c77e5e3edd07143b84468b777dc097c7895",
+      "original": {
+        "bytes": 1807,
+        "sha256": "34632f5bcbfb8f35874df5a1a8dcf17e5e7e9b622be58fbcb95bd3976a3d0ddb"
+      },
+      "mode": "json-select",
+      "scope": "Safe scalar projection; source original SHA retained.",
+      "transform": "Exact explicit JSON-pointer projection, not original bytes.",
+      "selection": {
+        "status": "/status",
+        "source_commit": "/source_commit",
+        "actual_gvisor_guests": "/actual_gvisor_guests",
+        "scope": "/scope",
+        "full_six_checks": "/full_six_checks",
+        "full_six_fresh_pod_followups": "/full_six_fresh_pod_followups",
+        "owned_clusters_absent": "/owned_clusters_absent",
+        "owned_tags_absent": "/owned_tags_absent",
+        "owned_build_containers_absent": "/owned_build_containers_absent",
+        "original_node_ids_unchanged": "/original_node_ids_unchanged",
+        "original_api_kimi_cache_id_unchanged": "/original_api_kimi_cache_id_unchanged",
+        "time_utc": "/time_utc"
+      },
+      "packed": true,
+      "public": {
+        "path": "public/final/inventory-summary.json",
+        "bytes": 2290,
+        "sha256": "b178fbb9c3757ad0f3d2bc246efaa728ccf0896ef3ffe714f04984972ce3259d"
+      }
+    }
+  ],
+  "policy": "Native raw HTTP/SSE/session/stdout are hash-only. Public fixtures/projections are derived and never claimed as original restore bytes. All originals remain local."
+}

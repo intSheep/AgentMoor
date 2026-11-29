@@ -254,3 +254,7 @@ INT-90 保留旧实现 R2/R3 的真实失败：只停止自有节点 kubelet，A
 同源码 Codex、Pi、OpenCode 各另通过 14 guest ALL；合计 56 个实际 guest，包含应取消和应失败的控制。普通受信六 CLI 文本矩阵另通过 24 组检查和 12 次新 Pod 追问。首轮 `fc4046c` 缺 pin 反例在工具调用前被原生 schema 拒绝，保留失败来源；补必需参数后重新完整运行，不放宽标准。
 
 真实模型、Linux x64、生产 HA 与通用逃逸保证不在本轮范围。普通 Worker 直接执行 Kimi 仍限文本；文件/Skill 使用隔离启动器。[来源、实际结果和原件/派生说明](evidence/kimi-gvisor-execution-2026-11-29.json) · [配置与复验](kimi-adapter.md)
+
+## 2026-11-29：Gemini 0.4.1 资源树摘要修复
+
+`3c339c7` 的真实资源拆分控制在旧摘要下输入相同、新摘要下不同；固定原生 CLI 的实际两次成功报告分别被旧门禁误放行、新门禁准确拒绝。该对照是受信 Mac 合成执行，私有目录保留，不声称沙箱/销毁/续问。真实 gVisor 另验证 Skill 三轮与缺 pin（4 guest），普通 full6 另通过 24 检查/12 新 Pod 追问；最终 2 集群/9 标签/31 构建容器回收。只改摘要分帧与 adapter patch0.4.1，CLI/Session 格式/SDK/协议不变。[源码、实际允许/拒绝与原件/派生说明](evidence/gemini-skill-integrity-2026-11-29.json)。

@@ -99,7 +99,13 @@ func skillDigest(skills []task.LoadedSkill) ([32]byte, error) {
 			if err != nil {
 				return err
 			}
-			fmt.Fprintf(hash, "%s\x00%d\x00", name, info.Mode())
+			// Frame each payload length: arbitrary resource bytes can otherwise
+			// swallow the next entry's header without changing the hash input.
+			size := int64(0)
+			if info.Mode().IsRegular() {
+				size = info.Size()
+			}
+			fmt.Fprintf(hash, "%s\x00%d\x00%d\x00", name, info.Mode(), size)
 			if entry.IsDir() {
 				return nil
 			}
