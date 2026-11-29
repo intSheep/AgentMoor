@@ -1,0 +1,21 @@
+# Dedicated first-task deployment. Use an already verified Linux/gVisor cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agentmoor
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentmoor
+  namespace: agentmoor
+spec:
+  selector:
+    app: agentmoor
+  ports:
+    - name: api
+      port: 7401
+      targetPort: 7401
+    - name: gateway
+      port: 7443
+      targetPort: 7443
