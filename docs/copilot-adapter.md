@@ -12,7 +12,7 @@
 | 文件报告 | 只开放部署方固定的 `report-render` MCP 工具。 |
 | 第三方 Skill | 文件任务可分配一个固定版本的原生 Skill；保留 manifest、脚本和资源原字节。 |
 
-本页实现正在验收，尚不宣称已通过 Linux/gVisor 集群。当前本机固定 CLI 已完成文件、Skill、文本各三轮接续；集群结果另行记录。客户代码与第三方 Skill 必须走已验证的强隔离提供方，未配置或不可用时拒绝执行。[执行边界](security-boundary.md)
+实现源码 `bbcaa1c8c3e331b2036b3f6440d9aee829aa5cc3` 已通过固定Mac原生九轮、标准原生往返、单Copilot普通文本4检查/2新Pod追问及真实Linux ARM64 gVisor ALL14 guest。文件/Skill/文本各三轮、取消0.627秒、UID丢失恢复、缺pin真实工具失败及owned清理均已完成。独立完整七CLI源码 `b5c7f3178d6683b493363b7338d637dc541aa6c3` 已通过28检查/14次新Pod追问及七个原生取消；只有run.sh默认列表改变，其余739个tracked输入相同。普通Worker直接执行仍只支持文本，文件/Skill走隔离启动器。客户代码与第三方 Skill 必须走已验证的强隔离提供方，未配置或不可用时拒绝执行。[执行边界](security-boundary.md)
 
 ## 目录、配置与恢复
 
@@ -24,7 +24,7 @@ typed 执行由受信启动器明确分配全新的 Home、Workspace 和 `Contro
 
 恢复前验证完整原生事件、身份、控制元数据和工具配置。父事件允许原生的合法分支；每进程重新从 0 计数的 turnId 不能单独标识本轮。当前用户问题、事件 ID、实际工具调用和结果必须一致。后续 Skill 上下文引用还要绑定最初激活内容和当前分配的 manifest，不能只核对一个策略名称。
 
-执行恢复仅接受已验证的主会话格式：五个原生文件与已知空目录，不接受 fork、rewind、compaction 或未知控制记录。其它原始资产仍可无损保存，但超出这份执行格式时会明确拒绝。相同控制目录下原生省略重复记录的行为，须由仍保留的有效历史上下文和当前回合证据共同验证。
+执行恢复仅接受已验证的主会话格式：五个原生文件与已知空目录，不接受 fork、rewind、compaction 或未知控制记录。其它原始资产仍可无损保存，但超出这份执行格式时会明确拒绝。同cwd合法resume允许继承已经验证、未变化的有效system上下文；初次/换cwd/上下文变更仍要求新system。原生可省略重复零计费usage snapshot，当前使用记录与递增watermark仍必需。固定CLI在此恢复形状下首个stdout turn_start的parent可能不同，只有该打印字段按已观察投影比较；其ID/data和整个durable父图仍严格绑定。
 
 CLI 退出 0 或最终回复 `done` 都不足以发布结果：工具错误、未知工具、未关闭的工具池、错误或缺失的 Skill、截断记录以及原包变化均拒绝。Skill 资源摘要按文件长度分帧，避免不同文件拆分得到相同摘要。
 
@@ -48,3 +48,13 @@ make test-k8s-sandbox-provider PROVIDER_AGENT=copilot PROVIDER_SCENARIO=all
 ```
 
 测试使用真实固定 CLI 与合成模型，不需要真实模型密钥。集群验收通过后才加入默认完整矩阵。真实模型质量、其它 CPU 架构和独立用户接入反馈保留各自验证范围。
+
+
+## 验收来源与限制
+
+Copilot ALL 首次通过；同源码的 OpenCode 回归首轮在依赖构建阶段超时，未启动应用 guest，随后重试14 guest通过。`ac89099` 的首次同目录恢复校验误拒已保留，适配器与独立校验根据实际原件同步修复后重跑。错误 CA 的本机控制为12秒诊断终止、HTTP0，不称自然退出。公开包仅记录原生请求、SSE、Session 和 stdout 原件的哈希与大小；原始字节保留本地，派生 fixtures 另记变换与摘要。
+
+完整七CLI普通文本矩阵在独立b5源码通过28/14；其Copilot原生取消3.1秒。两个gVisor ALL使用BBC源码，Copilot取消0.627秒，OpenCode重试取消1.269秒；r2流水线明确复用先前已完成的普通Copilot和CopilotALL，通过不冒称重新运行。每次与最终跨场owned清理、所有失败来源及原件/派生索引见 [copilot-gvisor-execution-2026-11-29.json](evidence/copilot-gvisor-execution-2026-11-29.json)。真实供应商模型与模型质量、Linux x64执行及独立第三方接入仍未验证；SDK新增可选接口仅属于source-only预览，已发布alpha.2不会被原位改写。
+
+
+辅助依赖准备保留各次构建与重试来源，使用相同固定 Dockerfile 和 CLI 摘要；这些构建不计作业务执行或强隔离验收。

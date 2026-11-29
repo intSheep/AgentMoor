@@ -104,7 +104,7 @@ HTTP 按以下能力分别授权；同一凭据可以组合多种能力。
 
 `artifacts` 是工作区内已存在的交付目录。省略它可只捕获工作区、Skill 及已配置的会话。`artifact_session` 可由控制面明确提供关联会话 ID。`managed_skills` 是平台管理的 Skill 清单路径数组，例如 `[".agents/skills/greet/SKILL.md"]`，路径相对于工作区。
 
-`runtime_cli` 可指定工作区外受信可执行文件的绝对路径。提供它时，平台会记录实测版本。`runtime_version` 可要求该程序的 `--version` 输出精确匹配，`adapter_version` 可固定适配器实现版本。使用 `agentmoor inspect <adapter> <workspace> <绝对可执行文件>` 查看两者。
+`runtime_cli` 可指定工作区外受信可执行文件的绝对路径。提供它时，平台会记录实测版本。`runtime_version` 可要求适配器返回的版本精确匹配，`adapter_version` 可固定适配器实现版本。Copilot 仅将已识别的完整两行原生输出规范化为 `1.0.117`；未知形状不会标记为已验证，隔离执行会拒绝。使用 `agentmoor inspect <adapter> <workspace> <绝对可执行文件>` 查看版本与验证状态。
 
 ### 任务执行的信任策略
 
@@ -204,7 +204,7 @@ make build
 python3 tests/native_roundtrip.py codex /absolute/path/to/codex
 ```
 
-第一个参数也可以是 `claude-code`、`gemini-cli`、`opencode`、`pi` 或 `kimi`。本次使用的精确版本见[验收矩阵](mvp.md)。测试给 CLI 创建独立临时主目录和合成凭据，并让它向本机模拟模型发出两轮请求。发行版本、模型端点和会话约束见 [Pi](pi-adapter.md) 与 [Kimi Code](kimi-adapter.md) 适配说明。
+第一个参数也可以是 `claude-code`、`gemini-cli`、`opencode`、`pi`、`kimi` 或 `copilot`。本次使用的精确版本见[验收矩阵](mvp.md)。测试给 CLI 创建独立临时主目录和合成凭据，并让它向本机模拟模型发出两轮请求。发行版本、模型端点和会话约束见 [Pi](pi-adapter.md) 与 [Kimi Code](kimi-adapter.md) 适配说明。
 
 ## 可选：开启工作区增量上传
 
@@ -223,3 +223,10 @@ python3 tests/native_roundtrip.py codex /absolute/path/to/codex
 文件改名、权限和删除会产生新的工作区版本，相同 body 可复用，历史版本继续保留。恢复仍必须使用新目标路径。增量上传仍有完整本地扫描、打包，以及平台提交时的完整后端读取成本，不能据上传量减少承诺耗时变短。限制、GC、可复制的测量命令和 `make test-k8s-workspace-parts` 入口见[工作区增量上传](workspace-incremental.md)。
 
 生产隔离提供方与 PostgreSQL/S3 的组合复验使用 `PERSISTENT_OUTPUT=/absolute/new/evidence.json make test-k8s-sandbox-persistent`。它创建专属节点，运行真实 Codex 三轮，在前两轮后重建 API 并核对持久数据与运维审计；服务镜像缓存、所需固定运行时缓存及实际边界见[组合验收说明](sandbox-persistent-acceptance.md)。
+
+
+### Copilot 固定版本复验范围
+
+[Copilot CLI 1.0.117 / adapter0.1.0](copilot-adapter.md) 的 `bbcaa1c` 已通过标准本机原生恢复、单CLI普通集群和真实gVisor ALL。来源仅用固定官方npm平台包及其归档/二进制摘要，不混用同版本号的其它发行渠道。平台共享模型key仍只在可信网关，MCP子进程按presence拒绝Copilot/GH账号与模型变量。
+
+`make test-k8s AGENT=copilot` 只验证受信合成文本契约；`make test-k8s-sandbox-provider PROVIDER_AGENT=copilot PROVIDER_SCENARIO=all` 才验证报告、Skill、typed文本、取消、丢失恢复及缺pin强隔离路径。默认七CLI `make test-k8s` 的独立 `b5c7f31` 运行已通过28检查/14次新Pod追问和七个原生取消；普通矩阵属于受信合成文本，不替代gVisor ALL。Copilot普通Worker直接路径只支持文本，文件/Skill使用隔离启动器。源码、每场/跨场清理及历史失败见[公开证据](evidence/copilot-gvisor-execution-2026-11-29.json)。

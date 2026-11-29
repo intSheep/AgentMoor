@@ -37,6 +37,6 @@ P1 的资产生命周期、冻结发布重试、历史引用保护和可选增�
 
 从实际集成者视角：[INT-105](https://linear.app/intsheep/issue/INT-105) 已合并清晰的 checkpoint 未就绪原因；[INT-104](https://linear.app/intsheep/issue/INT-104) 的[公开起步包](first-task.md)已合并并完成真实 Codex/gVisor 三轮部署演练；[INT-112](https://linear.app/intsheep/issue/INT-112) 接着验证上传代码项目、真实修改/测试、下载 patch/日志以及两个新 Pod 继续修复，不能用报告脚本替代。随后 [INT-113](https://linear.app/intsheep/issue/INT-113) 补起步客户端断网后原 UUID 恢复，避免重复执行。
 
-新增运行时先推进 [Copilot CLI](https://linear.app/intsheep/issue/INT-107)，再评估 [Qwen Code](https://linear.app/intsheep/issue/INT-106)；固定版本可信探针与正式支持分开。Copilot 1.0.117 正在实现独立适配器与完整验收，已有不同绝对目录下原会话恢复探针。Qwen 暂受逻辑 cwd 绑定限制，不改原 Session 绕过。正式接入仍须原生、单 CLI 集群、完整矩阵及 gVisor 逐项验收。
+新增运行时先推进 [Copilot CLI](https://linear.app/intsheep/issue/INT-107)，再评估 [Qwen Code](https://linear.app/intsheep/issue/INT-106)；固定版本可信探针与正式支持分开。Copilot 1.0.117 / adapter0.1.0 的 `bbcaa1c` 已完成独立适配器、Mac原生九轮、单Copilot集群与Copilot/OpenCode各14guest的gVisor ALL；七CLI完整受信文本矩阵使用仅默认列表不同的 `b5c7f31`，已通过28检查/14新Pod追问和全部取消。源码与历史失败分别保留在[Copilot说明](copilot-adapter.md)及验收索引；Copilot普通Worker直接路径限文本。Qwen 暂受逻辑 cwd 绑定限制，不改原 Session 绕过。正式接入仍须原生、单 CLI 集群、完整矩阵及 gVisor 逐项验收。
 
 SDK 仍为 0.x；[下一次不可变预览发布](https://linear.app/intsheep/issue/INT-115) 会补齐新增接口、迁移说明与仓库外远程安装验证。[真实独立接入反馈](https://linear.app/intsheep/issue/INT-99)到位后才评审 1.0，维护者和 agent 演练不替代该门槛。真实模型测试按既定安排后补。

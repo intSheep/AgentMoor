@@ -258,3 +258,14 @@ INT-90 保留旧实现 R2/R3 的真实失败：只停止自有节点 kubelet，A
 ## 2026-11-29：Gemini 0.4.1 资源树摘要修复
 
 `3c339c7` 的真实资源拆分控制在旧摘要下输入相同、新摘要下不同；固定原生 CLI 的实际两次成功报告分别被旧门禁误放行、新门禁准确拒绝。该对照是受信 Mac 合成执行，私有目录保留，不声称沙箱/销毁/续问。真实 gVisor 另验证 Skill 三轮与缺 pin（4 guest），普通 full6 另通过 24 检查/12 新 Pod 追问；最终 2 集群/9 标签/31 构建容器回收。只改摘要分帧与 adapter patch0.4.1，CLI/Session 格式/SDK/协议不变。[源码、实际允许/拒绝与原件/派生说明](evidence/gemini-skill-integrity-2026-11-29.json)。
+
+
+## 2026-11-29：Copilot 1.0.117 与完整七 CLI 矩阵
+
+实现源码 `bbcaa1c8c3e331b2036b3f6440d9aee829aa5cc3` 的 Copilot adapter 0.1.0 已通过 make check/demo、固定 Mac 原生往返与 Go 文件/Skill/文本九正轮。相同路径恢复的重复 system/usage snapshot 省略，以及首个打印 turn_start parent 差异均有实际固定 CLI 证据；严格原始持久图和旧字节前缀保持，初次/改变上下文、未知调用、工具错误和原包变化仍拒绝。
+
+普通单 Copilot 文本矩阵通过 4 检查、2 次新 Pod 追问，取消 3.1 秒。真实 Copilot ALL 首次通过14 guest，文件/原生 Skill/文本各三轮，取消0.627秒、UID丢失恢复、原 UUID 重投及缺 pin 真实工具失败通过；相应 CRI/Sentry、Skill proof 与 owned 清理单独记录。相同实现的 OpenCode ALL 重试通过14 guest，取消1.269秒。首次 OpenCode 在公开依赖镜像构建900秒超时，未进入应用 guest；保留失败记录，不能称应用通过或 Copilot 失败。旧 ac89099 的普通原生 oracle 误拒恢复也单独保留。
+
+完整七 CLI 普通受信文本矩阵在独立实际源码 `b5c7f3178d6683b493363b7338d637dc541aa6c3` 通过28组检查、14次新Pod追问。按 Codex/Gemini/OpenCode/Claude/Pi/Kimi/Copilot 顺序，原生取消约2.3/3.1/3.1/3.1/2.3/3.8/3.1秒；矩阵专属节点、七tag及五个精确legacy构建容器已核对不存在。此源码仅在run.sh默认列表末尾加入Copilot，其余739个tracked输入的Git blob/mode保持；本机、两个ALL和full7保留各自实际source，不重标为同一次运行。Copilot普通Worker直接执行仍只支持文本，文件/Skill须走隔离启动器。
+
+来源、每场与跨场owned清理、原始/派生范围见 [Copilot 执行证据](evidence/copilot-gvisor-execution-2026-11-29.json)。原生 HTTP/SSE/session/system prose、完整 provider JSON 与 private路径材料保留原 SHA，公开仅有限安全派生字段；派生件不充当原始恢复字节。实际 Linux ARM64、合成模型；Linux x64仅固定官方npm来源，不宣称真实模型质量。[适配器与复验](copilot-adapter.md)。

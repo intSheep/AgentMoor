@@ -160,3 +160,12 @@ QUOTA_OUTPUT=/absolute/new/quota.json make test-k8s-sandbox-quota
 ## 2026-11-29：Gemini 0.4.1 Skill 完整性复验
 
 源码 `3c339c7` 修复 Skill 摘要资源边界，真实 Linux ARM64/gVisor Skill 三轮同 ID 与缺 pin 拒绝通过（4 个 guest）；完整六 CLI 普通文本回归另通过 24 组检查、12 次新 Pod 追问。原 0.4.0 的 14-guest ALL 结果保留历史来源，本次不冒充另一次 ALL。固定 adapter_version 的部署更新为 0.4.1；CLI0.70.0、原生 Session 格式、限权模型与隔离配置保持。[源码、实际允许/拒绝与原件/派生说明](evidence/gemini-skill-integrity-2026-11-29.json)。
+
+
+## 2026-11-29：Copilot 全场景与七 CLI 普通文本矩阵
+
+`bbcaa1c` 的 Copilot0.1.0 / 官方npm固定CLI1.0.117首次完成14guest ALL：文件、原生单pin Skill和typed文本各三轮新Pod原UUID接续，取消0.627秒，精确guest丢失恢复、原UUID幂等和缺pin真实工具失败均通过。原生仅得到本run模型cap，MCP子环境验证Copilot/GH模型与账号变量不存在，原包执行前后长度分帧摘要保持。CLI0/done不能覆盖工具错误；实际CRI/Sentry、Skill允许/拒绝proof和每场物理清理独立核对。普通Worker直接执行仅文本，文件/Skill需要此隔离路径。
+
+同一实现的OpenCode重试ALL14guest通过，取消1.269秒；其首次公开依赖构建900秒超时在应用guest启动前失败，原记录保留。r2流水线只重跑OpenCode，前两项普通Copilot/CopilotALL是明确复用已完成通过。
+
+完整七CLI普通受信文本在独立 `b5c7f31` 通过28检查/14次新Pod追问及全部取消；source仅run.sh默认末尾加Copilot，其余739tracked输入相同。矩阵专属节点、七tag、五个legacy构建ID另核清理。它不宣称七种CLI在同一新source重跑ALL，也不是生产HA/任意逃逸/真实模型质量或Linux x64执行保证。[配置与准确范围](copilot-adapter.md) · [源码、清理及原始/派生索引](evidence/copilot-gvisor-execution-2026-11-29.json)。

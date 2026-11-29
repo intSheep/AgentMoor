@@ -4,7 +4,7 @@ AgentMoor lets a SaaS application run tasks with native agent CLIs on Kubernetes
 
 For example, your app can ask an agent to total a CSV, download the report, and delete the Pod. If a user later asks how the agent calculated a number, the app sends the question with the same session ID. With follow-up scheduling enabled, AgentMoor starts a new Pod, restores the workspace and native session, and makes the answer available for download.
 
-Codex CLI, Gemini CLI, OpenCode, Claude Code, Pi, and Kimi Code share one HTTPS API for submitting tasks, checking progress, cancelling work, and downloading a specific version of a result. Each adapter handles its agent's native formats. AgentMoor manages ownership, versions, checksums, and access. [SaaS API and Kubernetes setup](docs/task-contract.md) · [Pi setup and scope](docs/pi-adapter.md) · [Kimi Code setup and scope](docs/kimi-adapter.md)
+Codex CLI, Gemini CLI, OpenCode, Claude Code, Pi, Kimi Code, and GitHub Copilot CLI share one HTTPS API for submitting tasks, checking progress, cancelling work, and downloading a specific version of a result. Each adapter handles its agent's native formats. AgentMoor manages ownership, versions, checksums, and access. [SaaS API and Kubernetes setup](docs/task-contract.md) · [Pi setup and scope](docs/pi-adapter.md) · [Kimi Code setup and scope](docs/kimi-adapter.md) · [Copilot setup and scope](docs/copilot-adapter.md)
 
 **v0.1 technical preview** · [MIT license](LICENSE). The acceptance tests run real agent CLIs against a simulated model endpoint in a local kind cluster. They cover task delivery, cancellation during execution, and two consecutive follow-ups in fresh Pods. If you try your own SaaS workflow with a live model, include the CLI and model versions when sharing results. [Test results](docs/mvp.md) · [Contributing](CONTRIBUTING.md)
 
@@ -29,8 +29,11 @@ Start with the [standalone adapter example](examples/sdk-adapter/README.md) and 
 | [Gemini CLI](docs/gemini-adapter.md) | 0.70.0 | Yes | Yes | Yes |
 | [OpenCode](docs/opencode-adapter.md) | 1.19.6 | Yes | Yes | Yes |
 | [Kimi Code](docs/kimi-adapter.md) | 2.8.1 | Yes | Yes | Yes |
+| [GitHub Copilot CLI](docs/copilot-adapter.md) | 1.0.117 | Yes | Yes | Yes |
 
-All six adapters preserve Session, Skill, Workspace and Artifact assets. Executing a Skill requires the file-tool path in this table. Customer code and third-party Skills require the operator-configured [Linux/gVisor provider](docs/sandbox-provider.md); the ordinary text test Jobs use trusted synthetic tasks. The verified isolation configuration and scripted-model scope are recorded in the [acceptance results](docs/mvp.md). Kimi file and Skill execution uses the isolated launcher; its ordinary direct Worker path currently supports text tasks only.
+All seven adapters preserve Session, Skill, Workspace and Artifact assets. Executing a Skill requires the file-tool path in this table. Customer code and third-party Skills require the operator-configured [Linux/gVisor provider](docs/sandbox-provider.md); the ordinary text test Jobs use trusted synthetic tasks. The verified isolation configuration and scripted-model scope are recorded in the [acceptance results](docs/mvp.md). Kimi and Copilot file and Skill execution use the isolated launcher; their ordinary direct Worker paths support text tasks only.
+
+Copilot standalone and gVisor acceptance passed at `bbcaa1c`; the seven-CLI trusted text matrix at the separate `b5c7f31` source passed 28 checks and 14 fresh-Pod follow-ups. [Source and scope](docs/copilot-adapter.md).
 
 ## Quick start
 
