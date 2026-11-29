@@ -2,7 +2,7 @@
 # Disposable cluster and kubeconfig. Never change the user's current context.
 set -eu
 cd "$(dirname "$0")/../.."
-agents=${AGENT:-"codex gemini-cli opencode claude-code pi kimi copilot"}
+agents=${AGENT:-"codex gemini-cli opencode claude-code pi kimi copilot qwen-code"}
 images=""
 persistent=0
 persistent_faults=0
