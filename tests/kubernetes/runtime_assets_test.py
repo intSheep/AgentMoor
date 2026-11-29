@@ -541,6 +541,62 @@ class NativeAssets(unittest.TestCase):
         with self.assertRaises(AssertionError):
             native_file_check("copilot")(copilot_archive(session, rows), session, {"operation": "audit", "policy": "policy-unit"})
 
+    def test_copilot_same_cwd_resume_inherits_only_valid_system_and_usage_snapshot(self):
+        # Fixed1.0.117 same-path restore actually omits repeated system.message
+        # and zero-cost usage_checkpoint; fresh controller paths emit both.
+        session, original, _, _ = copilot_fixture(rounds=2)
+
+        def remove(rows, target):
+            rows.remove(target)
+            for row in rows:
+                if row['parentId'] == target['id']:
+                    row['parentId'] = target['parentId']
+            for index, row in enumerate(rows):
+                if row['type'] == 'session.resume': row['data']['eventCount'] = index
+
+        resumed = next(row for row in original if row['type'] == 'session.resume')
+        resumed['data']['context']['cwd'] = original[0]['data']['context']['cwd']
+        for kind in ('system.message', 'session.usage_checkpoint'):
+            remove(original, next(row for row in reversed(original) if row['type'] == kind))
+        proof = native_file_check('copilot')(copilot_archive(session, original), session, {'operation': 'revise'})
+        from copilot_journal import check_stdout
+        printed = [copy.deepcopy(row) for row in proof['turn']['rows'] if row['type'] in {'user.message', 'assistant.turn_start', 'assistant.turn_end', 'assistant.message', 'tool.execution_start', 'tool.execution_complete'}]
+        printed.append({'type': 'result', 'sessionId': session, 'exitCode': 0})
+        printed_start = next(row for row in printed if row['type'] == 'assistant.turn_start')
+        printed_start['parentId'] = str(uuid.UUID(int=999))
+        output = lambda rows: b''.join((json.dumps(row) + '\n').encode() for row in rows)
+        check_stdout(output(printed), proof, session)
+        for failure in ('first start data', 'later start parent', 'user parent', 'end parent'):
+            changed = copy.deepcopy(printed)
+            if failure == 'first start data': next(row for row in changed if row['type'] == 'assistant.turn_start')['data']['interactionId'] = str(uuid.UUID(int=998))
+            elif failure == 'later start parent': next(row for row in reversed(changed) if row['type'] == 'assistant.turn_start')['parentId'] = str(uuid.UUID(int=998))
+            elif failure == 'user parent': next(row for row in changed if row['type'] == 'user.message')['parentId'] = str(uuid.UUID(int=998))
+            else: next(row for row in changed if row['type'] == 'assistant.turn_end')['parentId'] = str(uuid.UUID(int=998))
+            with self.subTest(stdout_failure=failure), self.assertRaises(AssertionError):
+                check_stdout(output(changed), proof, session)
+        for failure in ('missing initial system', 'changed cwd', 'context changed', 'instruction update',
+                        'missing retained snapshot', 'invalid retained snapshot', 'missing current usage',
+                        'old watermark', 'foreign interaction', 'current tool error'):
+            rows = copy.deepcopy(original)
+            resume = next(row for row in rows if row['type'] == 'session.resume')
+            if failure == 'missing initial system': remove(rows, next(row for row in rows if row['type'] == 'system.message'))
+            elif failure == 'changed cwd': resume['data']['context']['cwd'] = '/synthetic/changed-controller'
+            elif failure in ('context changed', 'instruction update'):
+                update = {'type': 'session.context_changed', 'data': {'cwd': resume['data']['context']['cwd']}}
+                if failure == 'instruction update':
+                    update = copy.deepcopy(next(row for row in rows if row['type'] == 'instruction.update'))
+                update.update(id=str(uuid.UUID(int=999)), timestamp='2026-11-29T00:00:00.000Z', parentId=resume['id'])
+                rows[rows.index(resume) + 1]['parentId'] = update['id']
+                rows.insert(rows.index(resume) + 1, update)
+            elif failure == 'missing retained snapshot': remove(rows, next(row for row in rows if row['type'] == 'session.usage_checkpoint'))
+            elif failure == 'invalid retained snapshot': next(row for row in rows if row['type'] == 'session.usage_checkpoint')['data']['modelCacheState'] = ['foreign']
+            elif failure == 'missing current usage': remove(rows, next(row for row in reversed(rows) if row['type'] == 'session.usage_record'))
+            elif failure == 'old watermark': rows[-1]['data']['usageAccountingWatermarks'][session] -= 1
+            elif failure == 'foreign interaction': next(row for row in reversed(rows) if row['type'] == 'assistant.turn_start')['data']['interactionId'] = str(uuid.UUID(int=999))
+            else: next(row for row in reversed(rows) if row['type'] == 'tool.execution_complete')['data']['success'] = False
+            with self.subTest(failure=failure), self.assertRaises(AssertionError):
+                native_file_check('copilot')(copilot_archive(session, rows), session, {'operation': 'revise'})
+
     def test_copilot_binds_branch_parent_message_interaction_and_call_identity(self):
         session, original, _, _ = copilot_fixture(rounds=2)
         native_file_check("copilot")(copilot_archive(session, original), session, {"operation": "revise"})

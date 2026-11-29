@@ -112,6 +112,26 @@
       "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/text-2-home-stdout.jsonl",
       "original_sha256": "aab6793c354d78dc4916b285e408a115ff0a22de10ec957ca9f44aff22e45a35",
       "derived_sha256": "c2b5528ead6d149ce010da1595d80f27ed2bb1c1981cc34996e9ebfc7ad597eb"
+    },
+    "text-stable-0-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-stable-context-diagnosis-20261129/native-1-session/2628ac5c-3cc1-4131-b0d1-97849c6d976f/events.jsonl",
+      "original_sha256": "6b0c2a52843407a89ef2d7b7de699d6ca9ed91ca3034a0d6c63a1e0f59b453f4",
+      "derived_sha256": "f2dbca7a36d6f6238b8a9019ab9ac2208466b24202e9f91c6a1112b6ef882864"
+    },
+    "text-stable-0-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-stable-context-diagnosis-20261129/native-1.stdout.jsonl",
+      "original_sha256": "7aa2ad27ea598e81bb16dba73097357d5a0204657bc6534e42fb0b5515d4ee70",
+      "derived_sha256": "445160a59fd361dc663906d7e91693aa731c905174a3d70dd5146d271cf8ef0e"
+    },
+    "text-stable-1-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-stable-context-diagnosis-20261129/native-2-session/2628ac5c-3cc1-4131-b0d1-97849c6d976f/events.jsonl",
+      "original_sha256": "191372ed347d33672584cba0326fe3087c6520f39cbcb86e30b169444da29b53",
+      "derived_sha256": "9d33c78089a9e41c2e5c8a829340ee00fe2c83fd64abe9a52b007955669893e0"
+    },
+    "text-stable-1-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-stable-context-diagnosis-20261129/native-2.stdout.jsonl",
+      "original_sha256": "dfc3f2522748445e58cd24965f1a59222b314c4426dd92cea6d89858c235b1a5",
+      "derived_sha256": "14301d3e7d7c344a4afbeebb087fcea2b182cfd166a2d4fc4952c626617b04f3"
     }
   },
   "cases": {
@@ -204,6 +224,17 @@
       "controller": "/synthetic/copilot/text-2-controller",
       "prompt": null,
       "skill": null
+    },
+    "text-stable-0": {
+      "ID": "2628ac5c-3cc1-4131-b0d1-97849c6d976f",
+      "Model": "gpt-4.1",
+      "Controller": "/synthetic/copilot-stable/retained-root/runtime/controller"
+    },
+    "text-stable-1": {
+      "ID": "2628ac5c-3cc1-4131-b0d1-97849c6d976f",
+      "Model": "gpt-4.1",
+      "Controller": "/synthetic/copilot-stable/retained-root/runtime/controller"
     }
-  }
+  },
+  "additional_origin": "text-stable-0/1 are derived from independent actual fixed native same-path diagnosis, not r8; original bytes remain private and were not rewritten in actual restore."
 }

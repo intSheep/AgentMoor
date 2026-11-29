@@ -23,6 +23,7 @@ type nativeCall struct {
 }
 type eventRecord struct {
 	kind, id, parent string
+	timestamp        string
 	data             map[string]json.RawMessage
 	raw              json.RawMessage
 }
@@ -33,6 +34,7 @@ type journalProof struct {
 	users                                  int
 	calls                                  []nativeCall
 	skillPath                              string
+	inheritedSystem                        bool
 }
 
 func sameJSON(a, b []byte) bool {
@@ -69,6 +71,7 @@ func decodeEvent(raw []byte) (eventRecord, error) {
 	if _, err := time.Parse(time.RFC3339Nano, timestamp); err != nil {
 		return e, fmt.Errorf("invalid Copilot event timestamp")
 	}
+	e.timestamp = timestamp
 	if !bytes.Equal(bytes.TrimSpace(o["parentId"]), []byte("null")) {
 		e.parent, err = stringField(o, "parentId")
 		if err != nil || !sessionfile.UUID(e.parent) {
@@ -152,6 +155,8 @@ func inspectJournal(ctx context.Context, raw []byte, id, model string, file *fil
 	skillCalled, skillInvoked, skillDelivered := false, false, false
 	skillInvocationID := ""
 	systemSeen, baselineSeen := false, file == nil
+	systemAvailable, systemCWD := false, ""
+	resumed := false
 	rendered := 0
 	instructions := false
 	initial := false
@@ -211,8 +216,12 @@ func inspectJournal(ctx context.Context, raw []byte, id, model string, file *fil
 			}
 			c, _ := object(d["context"])
 			p.cwd, _ = stringField(c, "cwd")
+			if p.cwd != systemCWD {
+				systemAvailable = false
+			}
 			shutdown = false
 			turn = -1
+			resumed = true
 		case "user.message":
 			if !instructions || shutdown || p.users > 0 && !userComplete || onlyKeys(d, "content", "hasSubmittedTask", "transformedContent", "messageId", "supportedNativeDocumentMimeTypes", "delivery", "interactionId", "turnId", "parentAgentTaskId") != nil || !boolField(d, "hasSubmittedTask", true) || stringsEqual(d["supportedNativeDocumentMimeTypes"]) != nil || equalField(d, "delivery", "idle") != nil {
 				return fail("unsupported Copilot user turn")
@@ -228,6 +237,8 @@ func inspectJournal(ctx context.Context, raw []byte, id, model string, file *fil
 				return p, err
 			}
 			p.message, p.interaction, p.input = message, interaction, input
+			p.inheritedSystem = resumed && systemAvailable
+			resumed = false
 			p.text = ""
 			p.calls = nil
 			p.users++
@@ -247,8 +258,10 @@ func inspectJournal(ctx context.Context, raw []byte, id, model string, file *fil
 				return fail("Copilot system prompt restore metadata changed its fixed profile")
 			}
 			systemSeen = true
+			systemAvailable, systemCWD = true, p.cwd
+			p.inheritedSystem = false
 		case "assistant.turn_start":
-			if p.users == 0 || !systemSeen || userComplete || pending >= 0 || stepStart != "" && !stepClosed || onlyKeys(d, "turnId", "interactionId", "agentMode") != nil || equalField(d, "interactionId", p.interaction) != nil || equalField(d, "agentMode", "interactive") != nil {
+			if p.users == 0 || !systemAvailable || userComplete || pending >= 0 || stepStart != "" && !stepClosed || onlyKeys(d, "turnId", "interactionId", "agentMode") != nil || equalField(d, "interactionId", p.interaction) != nil || equalField(d, "agentMode", "interactive") != nil {
 				return fail("Copilot assistant turn has invalid ordering")
 			}
 			turn++
@@ -459,11 +472,31 @@ func verifyJournal(after, before journalProof, trace resultTrace, prompt, cwd st
 	}
 	for i, e := range current {
 		other := trace.core[i]
-		if e.kind != other.kind || e.id != other.id || e.parent != other.parent || !sameEventData(e, other) {
+		if e.kind != other.kind || e.id != other.id || !currentParentMatches(e, other, after, trace, current[0].id) || !sameEventData(e, other) {
 			return fmt.Errorf("Copilot stdout/durable current event identity or content differs")
 		}
 	}
 	return nil
+}
+
+func currentParentMatches(durable, printed eventRecord, after journalProof, trace resultTrace, userEvent string) bool {
+	if durable.parent == printed.parent {
+		return true
+	}
+	// Fixed 1.0.117 can omit a repeated system record on a same-cwd resume.
+	// Its first printed turn_start then has an unpersisted parent while the
+	// original durable writer links that same event directly to the new user.
+	// Only that printed parent is nonauthoritative: the durable graph, event
+	// identity, current user, full data and all other parents remain exact.
+	if !after.inheritedSystem || durable.kind != "assistant.turn_start" || equalField(durable.data, "turnId", "0") != nil || durable.parent != userEvent || durable.timestamp != printed.timestamp || printed.parent == "" || trace.eventIDs[printed.parent] {
+		return false
+	}
+	for _, event := range after.events {
+		if event.id == printed.parent {
+			return false
+		}
+	}
+	return true
 }
 
 func isCoreEvent(kind string) bool {

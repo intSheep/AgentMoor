@@ -12,6 +12,7 @@ type resultTrace struct {
 	text, message, interaction string
 	calls                      []nativeCall
 	core                       []eventRecord
+	eventIDs                   map[string]bool
 }
 
 func parseResult(raw []byte, id, model, prompt string, file *fileTurn) (resultTrace, error) {
@@ -21,6 +22,7 @@ func parseResult(raw []byte, id, model, prompt string, file *fileTurn) (resultTr
 	started, finished, idle := false, false, false
 	pending := -1
 	ids := map[string]bool{}
+	trace.eventIDs = ids
 	var catalogue map[string]json.RawMessage
 	for scanner.Scan() {
 		if err := uniqueJSON(scanner.Bytes()); err != nil {

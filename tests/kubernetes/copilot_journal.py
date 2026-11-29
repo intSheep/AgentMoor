@@ -114,6 +114,7 @@ def journal(events, session, mode, expected_skill_manifest=None, expected_skill_
     head, current, step, last_skill, loaded = None, None, None, None, None
     ids, users, interactions, messages, calls = set(), set(), set(), set(), set()
     turns, usage_sequence, model, latest_cwd, ready = [], 0, None, None, False
+    system_cwd, retained_checkpoint = None, None
     for index, row in enumerate(events):
         assert isinstance(row, dict) and set(row) == {"type", "data", "id", "timestamp", "parentId"}
         kind, data, event_id = row["type"], row["data"], identity(row["id"])
@@ -135,15 +136,24 @@ def journal(events, session, mode, expected_skill_manifest=None, expected_skill_
             assert data["selectedModel"] == model
             assert data["managedModelControls"] == {"model": "none", "modelMatchesSelection": False, "autoTier": "none", "autoTierMatchesSelection": False, "effort": "none", "contextTier": "none", "fusionSelected": False}
             assert set(data["context"]) == {"cwd"}
-            latest_cwd = absolute(data["context"]["cwd"])
+            cwd = absolute(data["context"]["cwd"])
+            if cwd != latest_cwd:
+                system_cwd, retained_checkpoint = None, None
+            latest_cwd = cwd
             ready = True
             if kind == "session.resume":
                 assert data["eventCount"] == index and data.get("sessionLimits") is None and data.get("sessionWasActive") is False and data.get("responsesReasoningKept") is False
         elif kind == "session.context_changed":
             assert step is None
             latest_cwd = absolute(data["cwd"])
+            system_cwd, retained_checkpoint = None, None
+            if current and not current["closed"]:
+                current["system"] = current["inherited_context"] = False
         elif kind == "instruction.update":
             assert step is None and data == {"content": GUIDANCE, "authority": "runtime", "lifetime": "persistent", "boundary": "nextModelRequest", "fallback": "rebuildSystemPrompt", "name": "sandbox-guidance"}
+            system_cwd, retained_checkpoint = None, None
+            if current and not current["closed"]:
+                current["system"] = current["inherited_context"] = False
         elif kind == "user.message":
             assert ready and step is None and (current is None or current["closed"])
             ready = False
@@ -152,11 +162,14 @@ def journal(events, session, mode, expected_skill_manifest=None, expected_skill_
             users.add(message_id); interactions.add(interaction)
             assert isinstance(data["content"], str) and data["content"].strip() and data["hasSubmittedTask"] is True and data["supportedNativeDocumentMimeTypes"] == [] and data["delivery"] == "idle"
             assert data["transformedContent"].endswith("\n\n" + data["content"])
-            current = {"id": message_id, "interaction": interaction, "question": data["content"], "steps": 0, "closed": False, "system": False, "final": None, "calls": [], "rows": [], "checkpoint": False}
+            inherited = system_cwd == latest_cwd and bool(turns)
+            current = {"id": message_id, "interaction": interaction, "question": data["content"], "steps": 0, "closed": False, "system": inherited, "system_seen": False, "inherited_context": inherited, "final": None, "calls": [], "rows": [], "checkpoint": False}
             turns.append(current)
         elif kind == "system.message":
-            assert current and not current["system"] and current["steps"] == 0 and data["role"] == "system" and data["interactionId"] == current["interaction"] and isinstance(data["content"], str)
-            current["system"] = True
+            assert current and not current["system_seen"] and current["steps"] == 0 and data["role"] == "system" and data["interactionId"] == current["interaction"] and isinstance(data["content"], str) and data["content"].strip()
+            current["system"] = current["system_seen"] = True
+            current["inherited_context"] = False
+            system_cwd = latest_cwd
         elif kind == "assistant.turn_start":
             assert current and current["system"] and not current["closed"] and current["final"] is None and step is None
             assert data == {"turnId": str(current["steps"]), "interactionId": current["interaction"], "agentMode": "interactive"}
@@ -250,8 +263,9 @@ def journal(events, session, mode, expected_skill_manifest=None, expected_skill_
         elif kind == "session.usage_checkpoint":
             assert current and current["final"] and step is None and not current["closed"] and not current["checkpoint"] and data["totalPremiumRequests"] == data["totalNanoAiu"] == 0 and data["modelCacheState"] == []
             current["checkpoint"] = True
+            retained_checkpoint = data
         elif kind == "session.shutdown":
-            assert current and current["final"] and current["checkpoint"] and step is None and not current["closed"] and data["shutdownType"] == "routine" and data["currentModel"] == model and data["agentInvocationCounts"] == {}
+            assert current and current["final"] and (current["checkpoint"] or current["inherited_context"] and retained_checkpoint is not None) and step is None and not current["closed"] and data["shutdownType"] == "routine" and data["currentModel"] == model and data["agentInvocationCounts"] == {}
             assert data["usageAccountingWatermarks"] == {session: usage_sequence}
             assert data["codeChanges"] == {"linesAdded": 0, "linesRemoved": 0, "filesModified": []}
             renders = [call for call in current["calls"] if call["name"] == "report-render"]
@@ -272,6 +286,8 @@ def check_stdout(output, proof, session):
     terminal = [row for row in rows if row.get("type") == "result"]
     assert len(terminal) == 1 and rows[-1] is terminal[0] and terminal[0]["sessionId"] == session and type(terminal[0]["exitCode"]) is int and terminal[0]["exitCode"] == 0
     persisted = {row["id"]: row for row in proof["turn"]["rows"]}
+    first_start = next(row for row in proof["turn"]["rows"] if row["type"] == "assistant.turn_start")
+    current_user = next(row for row in proof["turn"]["rows"] if row["type"] == "user.message")
     critical = {"user.message", "assistant.message", "assistant.turn_start", "assistant.turn_end", "tool.execution_start", "tool.execution_complete"}
     allowed = set(KEYS) | {"result", "session.skills_loaded", "session.info", "session.tools_updated", "session.mcp_servers_loaded", "session.mcp_server_status_changed", "session.mcp_server_tools_loaded", "session.custom_agents_updated", "prompt_cache_prefix_change", "model.call_start", "model.call_finished", "model.call_final_result", "assistant.message_start", "assistant.message_delta", "assistant.tool_call_delta", "assistant.idle"}
     observed = set()
@@ -294,7 +310,15 @@ def check_stdout(output, proof, session):
                     assert set(part) == {"type", "text"} and part["type"] == "text"
                     if part["text"] != result["content"]:
                         assert decode(part["text"]) == decode(result["content"])
-            assert view == persisted[row["id"]]
+            durable = persisted[row["id"]]
+            if proof["turn"]["inherited_context"] and row["type"] == "assistant.turn_start" and row["id"] == first_start["id"]:
+                # Fixed1.0.117 same-context resume prints an orphan parent for
+                # this first start. The durable graph remains authoritative.
+                identity(view["parentId"])
+                assert durable["parentId"] == current_user["id"]
+                assert {key: value for key, value in view.items() if key != "parentId"} == {key: value for key, value in durable.items() if key != "parentId"}
+            else:
+                assert view == durable
     assert {row["id"] for row in proof["turn"]["rows"] if row["type"] in critical} <= observed
     assistant = [row for row in rows if row.get("type") == "assistant.message"]
     assert assistant and assistant[-1]["data"]["content"] == proof["turn"]["final"]

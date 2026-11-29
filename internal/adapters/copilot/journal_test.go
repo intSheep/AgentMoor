@@ -353,3 +353,119 @@ func TestPrintedToolCopiesAndCurrentEventIdentityStayBound(t *testing.T) {
 		})
 	}
 }
+
+func TestCapturedStableContextReusesOriginalSystemAndCheckpoint(t *testing.T) {
+	var before journalProof
+	for round := range 2 {
+		raw, stdout, c, file := capturedFixture(t, fmt.Sprintf("text-stable-%d", round))
+		proof, err := inspectJournal(t.Context(), raw, c.ID, c.Model, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		trace, err := parseResult(stdout, c.ID, c.Model, proof.input, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := verifyJournal(proof, before, trace, proof.input, c.Controller, round != 0, file); err != nil {
+			t.Fatal(err)
+		}
+		if round == 1 {
+			counts := map[string]int{}
+			for _, event := range proof.events {
+				counts[event.kind]++
+			}
+			if proof.users != 2 || counts["system.message"] != 1 || counts["session.usage_checkpoint"] != 1 {
+				t.Fatal("fixture no longer demonstrates original effective context/checkpoint reuse")
+			}
+		}
+		before = proof
+	}
+}
+
+func TestInheritedSystemRequiresSameCWDAndValidatedOriginalContext(t *testing.T) {
+	for _, mutation := range []string{"missing-original", "different-cwd", "duplicate-current", "late-current"} {
+		t.Run(mutation, func(t *testing.T) {
+			raw, _, c, file := capturedFixture(t, "text-stable-1")
+			rows := nativeRows(t, raw)
+			system := findRow(t, rows, "system.message")
+			switch mutation {
+			case "missing-original":
+				rows = removeNativeRow(rows, system)
+			case "different-cwd":
+				dataOf(rows[findRow(t, rows, "session.resume")])["context"].(map[string]any)["cwd"] = "/different-controller"
+			case "duplicate-current", "late-current":
+				// Add a second system with an otherwise valid, unique main-chain
+				// identity so rejection is about context placement, not duplicate IDs.
+				copy := nativeRows(t, encodeRows([]map[string]any{rows[system]}))[0]
+				copy["id"] = "11111111-1111-4111-8111-111111111111"
+				insert := system + 1
+				if mutation == "late-current" {
+					insert = findRow(t, rows, "assistant.turn_start") + 1
+				}
+				copy["parentId"] = rows[insert-1]["id"]
+				for _, row := range rows[insert:] {
+					if row["parentId"] == copy["parentId"] {
+						row["parentId"] = copy["id"]
+					}
+				}
+				rows = append(rows[:insert], append([]map[string]any{copy}, rows[insert:]...)...)
+			}
+			if _, err := inspectJournal(t.Context(), encodeRows(rows), c.ID, c.Model, file); err == nil {
+				t.Fatal("invalid inherited native system context accepted")
+			}
+		})
+	}
+}
+
+func TestInheritedSystemPrintParentExceptionCannotEscapeItsFirstCurrentStart(t *testing.T) {
+	for _, mutation := range []string{"known-parent", "noncore-parent", "null-parent", "event-id", "timestamp", "assistant-parent", "user-parent", "fresh-context"} {
+		t.Run(mutation, func(t *testing.T) {
+			name := "text-stable-1"
+			if mutation == "fresh-context" {
+				name = "text-0"
+			}
+			raw, stdout, c, file := capturedFixture(t, name)
+			proof, err := inspectJournal(t.Context(), raw, c.ID, c.Model, file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var before journalProof
+			continuation := mutation != "fresh-context"
+			if continuation {
+				beforeRaw, _, _, _ := capturedFixture(t, "text-stable-0")
+				before, err = inspectJournal(t.Context(), beforeRaw, c.ID, c.Model, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			baseline, err := parseResult(stdout, c.ID, c.Model, proof.input, file)
+			if err != nil || verifyJournal(proof, before, baseline, proof.input, c.Controller, continuation, file) != nil {
+				t.Fatal("negative control has no valid original baseline", err)
+			}
+			rows := nativeRows(t, stdout)
+			start := rows[findRow(t, rows, "assistant.turn_start")]
+			switch mutation {
+			case "known-parent":
+				start["parentId"] = rows[0]["id"]
+			case "noncore-parent":
+				start["parentId"] = rows[findRow(t, rows, "session.skills_loaded")]["id"]
+			case "null-parent":
+				start["parentId"] = nil
+			case "event-id":
+				start["id"] = "11111111-1111-4111-8111-111111111111"
+			case "timestamp":
+				start["timestamp"] = "2026-11-28T00:00:00.000Z"
+			case "assistant-parent":
+				rows[findRow(t, rows, "assistant.message")]["parentId"] = "11111111-1111-4111-8111-111111111111"
+			case "user-parent":
+				rows[findRow(t, rows, "user.message")]["parentId"] = "11111111-1111-4111-8111-111111111111"
+			case "fresh-context":
+				start["parentId"] = "11111111-1111-4111-8111-111111111111"
+			}
+			trace, err := parseResult(encodeRows(rows), c.ID, c.Model, proof.input, file)
+			if err == nil && verifyJournal(proof, before, trace, proof.input, c.Controller, continuation, file) == nil {
+				t.Fatal("native inherited parent exception escaped its observed scope")
+			}
+		})
+	}
+}
