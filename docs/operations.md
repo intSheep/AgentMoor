@@ -208,7 +208,7 @@ make build
 python3 tests/native_roundtrip.py codex /absolute/path/to/codex
 ```
 
-第一个参数也可以是 `claude-code`、`gemini-cli`、`opencode`、`pi`、`kimi` 或 `copilot`。本次使用的精确版本见[验收矩阵](mvp.md)。测试给 CLI 创建独立临时主目录和合成凭据，并让它向本机模拟模型发出两轮请求。发行版本、模型端点和会话约束见 [Pi](pi-adapter.md) 与 [Kimi Code](kimi-adapter.md) 适配说明。
+第一个参数也可以是 `claude-code`、`gemini-cli`、`opencode`、`pi`、`kimi`、`copilot` 或 `qwen-code`。本次使用的精确版本见[验收矩阵](mvp.md)。测试给 CLI 创建独立临时主目录和合成凭据，并让它向本机模拟模型发出两轮请求。发行版本、模型端点和会话约束见 [Pi](pi-adapter.md) 与 [Kimi Code](kimi-adapter.md) 适配说明。
 
 ## 可选：开启工作区增量上传
 
@@ -228,9 +228,21 @@ python3 tests/native_roundtrip.py codex /absolute/path/to/codex
 
 生产隔离提供方与 PostgreSQL/S3 的组合复验使用 `PERSISTENT_OUTPUT=/absolute/new/evidence.json make test-k8s-sandbox-persistent`。它创建专属节点，运行真实 Codex 三轮，在前两轮后重建 API 并核对持久数据与运维审计；服务镜像缓存、所需固定运行时缓存及实际边界见[组合验收说明](sandbox-persistent-acceptance.md)。
 
-
 ### Copilot 固定版本复验范围
 
 [Copilot CLI 1.0.117 / adapter0.1.0](copilot-adapter.md) 的 `bbcaa1c` 已通过标准本机原生恢复、单CLI普通集群和真实gVisor ALL。来源仅用固定官方npm平台包及其归档/二进制摘要，不混用同版本号的其它发行渠道。平台共享模型key仍只在可信网关，MCP子进程按presence拒绝Copilot/GH账号与模型变量。
 
-`make test-k8s AGENT=copilot` 只验证受信合成文本契约；`make test-k8s-sandbox-provider PROVIDER_AGENT=copilot PROVIDER_SCENARIO=all` 才验证报告、Skill、typed文本、取消、丢失恢复及缺pin强隔离路径。默认七CLI `make test-k8s` 的独立 `b5c7f31` 运行已通过28检查/14次新Pod追问和七个原生取消；普通矩阵属于受信合成文本，不替代gVisor ALL。Copilot普通Worker直接路径只支持文本，文件/Skill使用隔离启动器。源码、每场/跨场清理及历史失败见[公开证据](evidence/copilot-gvisor-execution-2026-11-29.json)。
+`make test-k8s AGENT=copilot` 只验证受信合成文本契约；`make test-k8s-sandbox-provider PROVIDER_AGENT=copilot PROVIDER_SCENARIO=all` 才验证报告、Skill、typed文本、取消、丢失恢复及缺pin强隔离路径。当时默认七 CLI `make test-k8s` 的独立 `b5c7f31` 运行已通过 28 检查/14 次新 Pod 追问和七个原生取消；普通矩阵属于受信合成文本，不替代gVisor ALL。Copilot普通Worker直接路径只支持文本，文件/Skill使用隔离启动器。源码、每场/跨场清理及历史失败见[公开证据](evidence/copilot-gvisor-execution-2026-11-29.json)。
+
+### Qwen 固定版本复验范围
+
+[Qwen Code 0.29.0 / Node 24.22.3 / adapter 0.1.0](qwen-adapter.md) 已完成验收。普通受信 Worker 要明确配置独立的 `control_dir` 与 `execution_policy: "trusted-local.v1"`；后续实例保持相同逻辑绝对控制路径，每轮创建新的物理目录、HOME 和 Workspace。该字段不能用于不可信任务；gVisor 内由受信启动器分配路径，SaaS 请求不能选择。
+
+```sh
+make test-k8s AGENT=qwen-code
+make test-k8s-sandbox-provider PROVIDER_AGENT=qwen-code PROVIDER_SCENARIO=all
+```
+
+前者验证受信合成文本；已完成的 4 检查/2 次新 Pod 追问来自 `563ee0e`，保留该来源。后者在 `da3bb9b` 完成 14 个 gVisor guest，覆盖报告、原生 Skill、文本各三轮、取消约 0.629 秒、丢失恢复和缺 pin 失败。当前默认八 CLI `make test-k8s` 使用单独的 `f351c01`，32 检查/16 次新 Pod 追问与全部取消通过；其余 774 份受验输入保持。
+
+Qwen 安装使用独立 Dockerfile/installer，保留其余七 CLI 的原安装层。最终独立核对 4 专属集群、15 临时标签、日志识别的 76 个自有 legacy 构建容器均不存在，原 3 节点及 12 个公共缓存镜像 ID 未变；两份固定 Qwen 公共依赖缓存保留，不含本轮 CA/密钥。Linux 实跑仅 ARM64，x64 来源核验和真实模型密钥另列范围。失败阶段、原件 SHA 与有限公开投影见 [Qwen 验收记录](qwen-adapter.md#验收来源)。

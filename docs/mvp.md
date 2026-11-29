@@ -186,7 +186,6 @@ PG/S3 集群复验的前两次 HTTP 500 保留为失败记录。补充诊断及 
 
 本次只交付数据发布组件，`serve`/`run-task` 尚未接线，不可信执行门禁继续关闭。合成发布测试和受信四 CLI 回归不代表真实隔离 SaaS、native Skill、私有 CA 模型全链路、CNI、资源耗尽或真实模型已通过。
 
-
 ## 2026-11-27：gVisor 网络、资源与运行时回收
 
 干净来源 `38a7a39` 的 R20/R21 在官方 containerd `2.4.2`、固定 gVisor systrap/512 MiB overlay、Calico `3.33.0` 和禁 swap 的 ARM64 参考节点中，通过真实网络正反例及 CPU、内存、ENOSPC、进程数、原始截止和整 Pod 取消。生产网络 helper 在策略移除和默认 CNI 的 Kubernetes API canary 可达时拒绝；合成启动/原生执行计数有独立记录。
@@ -197,8 +196,6 @@ PG/S3 集群复验的前两次 HTTP 500 保留为失败记录。补充诊断及 
 
 合并 main `d307e7e` 后的整合源码 `2b2538d` 已通过 fmt/check/demo、15 项离线证明负例和完整四 CLI 默认文本契约，16 组检查与 8 次追问通过；取消耗时为 3.8/3.0/3.7/2.3 秒，专属节点与四个镜像标签已清理。此回归仍是受信开发路径，R20/R21 的来源仍分别保留为 `38a7a39`。
 
-
-
 ## 2026-11-27：生产隔离提供方的 Codex 文件与 Skill 验收
 
 `19d0d5b40a48226402768f49d49228f9845901a3` 将生产 `serve --sandbox-config`、八条交接 API、固定 controller、私有 CA TLS 模型/能力网关、data-only Worker 与真实 Linux Codex 接成完整路径。文件、固定 Skill 各三轮新 gVisor Pod，在来源 head 升为 v2 后仍执行 v1；同一原生 Session、旧版本字节和独立业务验算保持。另通过活跃工具取消（1.247 秒）、精确 UID guest 删除、失败原 UUID 重投两次不新建 guest，以及新 UUID 从旧 checkpoint 恢复。共十个 Pod 原生计数各 1，guest RLIMIT 64；实际 containerd 2.4.2、Calico 3.33、runsc/systrap、宿主 PodPidsLimit 256。三次原生 Skill 各证明九个私有路径不可读、凭据环境缺失、两个禁止端口超时与只读根 EROFS；每次删除后独立观察无同归属 Sentry/gofer/shim 和 Ready CRI，最终专属节点及标签已清理。[完整实际结果与限制](sandbox-provider.md#2026-11-27-实际验收) · [原始证据](evidence/sandbox-provider-2026-11-27.json)
@@ -207,11 +204,9 @@ PG/S3 集群复验的前两次 HTTP 500 保留为失败记录。补充诊断及 
 
 本节更新此前组件阶段“Worker/serve 未接线、全局门禁关闭”的状态：明确配置且检查合格的 Codex 文件分配已有可用提供方；缺配置继续拒绝，不退回可信本地执行。`4ce08cf` 的隔离文本补充结果如下；其他 CLI 隔离路径、真实模型、生产 HA、PG/S3 与整条隔离路径组合均未由此验证。上述实际模型是脚本 Responses 服务，业务与不可信 Skill 全为合成数据。
 
-
 `4ce08cf815581dfc5d31820aed3756e8ee5975ed` 的 `--scenario text` 独立通过生产隔离路径：没有 FileTool/pins，三个不同 gVisor Pod 沿同一原生 Session 返回随机 CSV 合计、前次确认码和新校验码。三次原生计数各 1、RLIMIT 64，11 份固定资产旧字节复读不变，每轮无同归属 Sentry/gofer/shim 和 Ready CRI，专属节点及本轮镜像标签已清理。实际三次上游请求均未携带 `text.format`，合法 named Responses SSE 通过原生产校验；没有开放任意 `json_schema`。[文本原始证据](evidence/sandbox-provider-text-2026-11-27.json) · [有界请求摘要](evidence/sandbox-provider-text-wire-2026-11-27.json)
 
 前次 `24cf983` 因测试误选旧报告而失败，生产首轮和第一次追问已成功；原始失败保留，修复选择后才在新节点重跑。依赖缓存保留的是加入本轮 CA 前的 base，当前 Go 仍按 Dockerfile/COPY 编译，证据按各自源码记录；没有将此前 `19d0d5b` 的 fmt/check/demo/四 CLI 结果改写为后续源码重跑。[来源、摘要与限制](evidence/sandbox-provider-index-2026-11-27.json)
-
 
 ## 2026-11-27：P2.5 物理对象回收审计
 
@@ -259,7 +254,6 @@ INT-90 保留旧实现 R2/R3 的真实失败：只停止自有节点 kubelet，A
 
 `3c339c7` 的真实资源拆分控制在旧摘要下输入相同、新摘要下不同；固定原生 CLI 的实际两次成功报告分别被旧门禁误放行、新门禁准确拒绝。该对照是受信 Mac 合成执行，私有目录保留，不声称沙箱/销毁/续问。真实 gVisor 另验证 Skill 三轮与缺 pin（4 guest），普通 full6 另通过 24 检查/12 新 Pod 追问；最终 2 集群/9 标签/31 构建容器回收。只改摘要分帧与 adapter patch0.4.1，CLI/Session 格式/SDK/协议不变。[源码、实际允许/拒绝与原件/派生说明](evidence/gemini-skill-integrity-2026-11-29.json)。
 
-
 ## 2026-11-29：Copilot 1.0.117 与完整七 CLI 矩阵
 
 实现源码 `bbcaa1c8c3e331b2036b3f6440d9aee829aa5cc3` 的 Copilot adapter 0.1.0 已通过 make check/demo、固定 Mac 原生往返与 Go 文件/Skill/文本九正轮。相同路径恢复的重复 system/usage snapshot 省略，以及首个打印 turn_start parent 差异均有实际固定 CLI 证据；严格原始持久图和旧字节前缀保持，初次/改变上下文、未知调用、工具错误和原包变化仍拒绝。
@@ -269,3 +263,15 @@ INT-90 保留旧实现 R2/R3 的真实失败：只停止自有节点 kubelet，A
 完整七 CLI 普通受信文本矩阵在独立实际源码 `b5c7f3178d6683b493363b7338d637dc541aa6c3` 通过28组检查、14次新Pod追问。按 Codex/Gemini/OpenCode/Claude/Pi/Kimi/Copilot 顺序，原生取消约2.3/3.1/3.1/3.1/2.3/3.8/3.1秒；矩阵专属节点、七tag及五个精确legacy构建容器已核对不存在。此源码仅在run.sh默认列表末尾加入Copilot，其余739个tracked输入的Git blob/mode保持；本机、两个ALL和full7保留各自实际source，不重标为同一次运行。Copilot普通Worker直接执行仍只支持文本，文件/Skill须走隔离启动器。
 
 来源、每场与跨场owned清理、原始/派生范围见 [Copilot 执行证据](evidence/copilot-gvisor-execution-2026-11-29.json)。原生 HTTP/SSE/session/system prose、完整 provider JSON 与 private路径材料保留原 SHA，公开仅有限安全派生字段；派生件不充当原始恢复字节。实际 Linux ARM64、合成模型；Linux x64仅固定官方npm来源，不宣称真实模型质量。[适配器与复验](copilot-adapter.md)。
+
+## 2026-11-29 UTC：Qwen Code 0.29.0 与完整八 CLI 矩阵
+
+Qwen adapter 0.1.0 固定 CLI 0.29.0、Node 24.22.3。最终实现 `da3bb9b5a923d9781c7eef0df53ad6adaf8595f9` 的 check/demo、标准真实原生恢复和文件/Skill/typed 文本九轮通过。原生会话保留 UUID、JSONL 路径与原字节；仅支持相同逻辑绝对 ControlDir 的新实例续聊，HOME、Workspace 和物理控制目录每轮重建。改变逻辑控制目录时拒绝恢复，不改写旧会话。
+
+同源码 Qwen gVisor ALL 通过 14 个不同 guest：文件、原生 Skill、文本各三轮，取消约 0.629 秒、精确 UID 丢失恢复、原 UUID 重投及缺 pin 真实失败均完成。单 Qwen 普通受信文本的 4 检查/2 次新 Pod 追问来自 `563ee0e`，本轮明确复用，未追认为 da3 的重新执行。
+
+默认列表追加 Qwen 后，实际源码 `f351c01594da7f8b261b66c3fc9744c069f990a0` 的完整八 CLI 文本矩阵通过 32 检查/16 次新 Pod 追问。按 Codex/Gemini/OpenCode/Claude/Pi/Kimi/Copilot/Qwen 顺序，原生取消约 3.8/3.8/3.8/3.1/3.8/3.8/3.1/3.1 秒；其余 774 份受验输入保持。最终 4 集群、15 标签及日志识别的 76 个自有 legacy 构建容器 ID 全部不存在，原 3 节点和 12 公共缓存镜像 ID 未变；两份固定 Qwen 公共依赖缓存保留。
+
+失败分别保留：f23 标准原生 harness 的字符串 `.strip()` 丢失原 LF 后被 oracle 误拒；563 首次真实 gVisor 已运行 1 guest，fixture 遗漏网关固定 `store:false`，16 次 HTTP 400 后遇预算 429，0 场景完成。修后重新验收，不改写原结果。受信 Mac MCP 入口检查 17 个敏感变量不存在；Linux Skill 检查 7 类模型变量，不能合并宣称同一范围。Linux ARM64 已实跑、x64 仅静态来源核验，真实模型密钥后补。
+
+[Qwen 配置与限制](qwen-adapter.md) · [实际来源与公开投影](evidence/qwen-gvisor-execution-2026-11-29.json)。原生 HTTP/SSE/session/stdout 和完整 provider JSON 只保留原 SHA；11 份已提交派生 parser 夹具仍由仓库与 Git manifest 保留，不重复装入公开 tar。

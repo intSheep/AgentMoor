@@ -46,6 +46,8 @@ Gemini adapter 0.4.1 / 源码 `3c339c7` 进一步修复 Skill 资源树摘要的
 
 Copilot adapter0.1.0 / CLI1.0.117 在 `bbcaa1c` 完成14个真实Linux ARM64/gVisor guest全场景；原生report/Skill工具、三轮原ID接续、取消、精确guest丢失恢复和缺pin真实失败通过，MCP子环境按变量presence验证无Copilot/GitHub模型与账号凭据。共享Chat的OpenCode另有14guest回归。独立 `b5c7f31` 的七CLI普通文本28/14不替代这些强隔离证据；Copilot普通Worker路径仍只支持文本，未匹配隔离能力时拒绝运行。[Copilot范围与来源](copilot-adapter.md)
 
+Qwen adapter 0.1.0 / CLI 0.29.0、Node 24.22.3 在 `da3bb9b` 完成 14 个真实 Linux ARM64/gVisor guest：文件、固定 Skill、文本各三轮，取消、精确 guest 丢失恢复、原 UUID 重投和缺 pin 失败通过。原会话绑定相同逻辑 ControlDir，物理目录、HOME 和 Workspace 每轮重新分配，不能靠改写旧 cwd 绕过。Mac 原生 MCP 入口的 17 个敏感变量缺失与 Linux Skill 的 7 类模型变量检查分别记录；平台共享模型密钥只在可信网关。当前八 CLI 普通文本矩阵为 `f351c01` 的 32/16，它不替代强隔离证明；x64 仅静态来源核验，真实模型仍后补。[Qwen 范围与历史失败](qwen-adapter.md) · [公开证据](evidence/qwen-gvisor-execution-2026-11-29.json)
+
 ## Roadmap 进度
 
 组件行保留各自交付时的验收范围；完整接线后的当前能力以 INT-81 的提供方验收为准。

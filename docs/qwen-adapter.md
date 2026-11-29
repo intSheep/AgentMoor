@@ -1,6 +1,6 @@
-# Qwen Code 适配器
+# Qwen Code 适配器（已验收）
 
-适配器 ID 为 `qwen-code`，版本 **0.1.0**，固定原生 Qwen Code **0.29.0** 和 Node **24.22.3**。当前分支正在实现与验收；以下说明实现边界，最终支持结论以本页附录和验收矩阵为准。
+适配器 ID 为 `qwen-code`，版本 **0.1.0**，固定原生 Qwen Code **0.29.0** 和 Node **24.22.3**。固定版本已完成原生恢复、单 Qwen 普通集群、真实 gVisor ALL 和八 CLI 文本矩阵验收。各次源码与边界见下方记录；SDK 仍按独立 0.x 预览流程发布。
 
 ## 目录与原会话恢复
 
@@ -26,7 +26,7 @@ typed 执行和文件任务由受信启动器明确分配 `Environment.ControlDi
 
 当前回合的 Skill 基目录必须精确匹配本次分配的 manifest；历史记录可以保留旧 HOME 路径，正文和资源声明仍与当前固定包绑定。不能把历史路径兼容规则用于本轮目录授权。
 
-共享模型密钥留在执行区外的限权网关。原生 CLI 仅取得本轮 capability；启动批准的 MCP 工具前，适配器使用固定 `/usr/bin/env -i` 清空继承环境，只传报告需要的固定变量，然后直接执行部署方的绝对工具路径，不经过 shell。凭据 absence 的验收位置是清理后的 MCP 工具入口；它不表示可信环境清理程序刚启动时没有继承变量，也不只检查更下游的 Skill 脚本。
+共享模型密钥留在执行区外的限权网关。原生 CLI 仅取得本轮 capability；启动批准的 MCP 工具前，适配器使用固定 `/usr/bin/env -i` 清空继承环境，只传报告需要的固定变量，然后直接执行部署方的绝对工具路径，不经过 shell。受信 Mac 原生验收在清理后的 MCP 工具入口确认 17 个敏感变量按名称均不存在，包含空字符串也视为存在。Linux/gVisor Skill 脚本另检查 7 类模型凭据变量缺失，并保留既有平台/账号变量拒绝检查；这两处证据不合并成“Linux 入口已测 17 项”。
 
 模型协议使用已有 `chat-completions.v1`。端点、模型、CA、预算、原生命令和工具路径都由受信部署固定，不增加供 SaaS 选择运行时参数的字段。
 
@@ -44,8 +44,20 @@ make test-k8s AGENT=qwen-code
 make test-k8s-sandbox-provider PROVIDER_AGENT=qwen-code PROVIDER_SCENARIO=all
 ```
 
-普通集群测试验证受信合成文本任务，不能代替真实 gVisor ALL。单 Agent 两条集群路径通过后才加入默认完整矩阵。测试模型使用合成响应，真实供应商模型质量与独立用户 SDK 接入仍分别验收。
+普通集群测试验证受信合成文本任务，不能代替真实 gVisor ALL。两条单 Agent 路径通过后，Qwen 已加入默认八 CLI `make test-k8s`。测试模型使用合成响应，真实供应商密钥及模型质量按既定安排后补，独立用户 SDK 接入另验。
 
 ## 验收来源
 
-正式适配器与集群结果待本分支验收完成后填写。已有固定 CLI 研究已观察到更换控制目录拒绝恢复，以及私有 API key 设置被 bare 模式忽略；这些失败原件保留，不追认为通过。
+2026-11-29 UTC 的最终实现源码为 `da3bb9b5a923d9781c7eef0df53ad6adaf8595f9`。`make check/demo`、标准真实原生保存/删除/恢复/续聊，以及 Go 文件、Skill、typed 文本各三轮均通过。Linux 实际执行为 ARM64；x64 只核验固定官方来源与摘要，没有执行结论。
+
+| 实际路径 | 源码 | 结果 |
+| --- | --- | --- |
+| 单 Qwen 普通受信文本 | `563ee0e` | 4 检查、2 次新 Pod 追问；复用这次真实结果，不重标为 da3 的新运行。 |
+| Qwen gVisor ALL | `da3bb9b` | 14 个不同 guest；文件、Skill、文本各三轮，取消约 0.629 秒，精确 guest 丢失恢复、原 UUID 重投与缺 pin 失败均通过。 |
+| 默认八 CLI 受信文本矩阵 | `f351c01594da7f8b261b66c3fc9744c069f990a0` | 32 检查、16 次新 Pod 追问及全部原生取消通过；仅追加默认列表，其余 774 份受验输入保持。 |
+
+最终独立清理核对 4 个专属集群、15 枚临时镜像标签，以及构建日志识别的 76 个自有 legacy 构建容器 ID 均已不存在；原有 3 个节点和 12 个公共缓存镜像 ID 未变。两份固定 Qwen 公共依赖缓存按约定保留，未含本轮 CA 或运行密钥。
+
+两次实际失败保留原来源：`f23cf7b` 的标准原生 harness 将 stdout 转成字符串并移除末尾 LF，导致严格原字节 oracle 误拒；修复后保留真实 pipe bytes 再校验。`563ee0e` 的首次 gVisor 已启动 1 个真实 guest，模型 fixture 漏接网关固定的 `store:false`，出现 16 次鉴权后 HTTP 400，随后预算返回 429，完成场景为 0。这次是执行阶段失败，不能写成仅构建失败或通过。更早研究中的变更逻辑 cwd 拒绝恢复、bare 忽略私有 key 设置等记录也保留。
+
+[公开证据索引](evidence/qwen-gvisor-execution-2026-11-29.json)保留原件 SHA 与有限安全投影。原生 HTTP/SSE、会话、stdout、上游内置正文和完整 provider JSON 均只公开原 SHA，不公开原始内容；公开投影不充当原始 CLI 输入或恢复字节。11 份已提交的[派生 stdout 夹具与来源摘要](../internal/adapters/qwencode/testdata/native-stdout/provenance.json)仍在仓库原样保留，不在 tar 中重复复制。

@@ -118,7 +118,7 @@ Worker 每秒检查一次取消请求。运行中失联且未确认结束时，1
 
 ## 一条命令复验
 
-从项目根目录运行 `make test-k8s`。需要 Go、C 编译器、Docker、kind、kubectl、Python 3 和 OpenSSL。脚本构建本地测试镜像，创建专属 kind 集群及 kubeconfig，并在退出时回收。每个镜像只装一种固定版本的 CLI，构建时核对记录的固定来源与相应 SHA-256/SHA-512 摘要。默认依次运行 Codex、Gemini CLI、OpenCode、Claude Code、Pi、Kimi 和 Copilot；`b5c7f31` 的七CLI矩阵已通过28检查/14次新Pod追问。单独复验可用 `make test-k8s AGENT=gemini-cli`，其他适配器 ID 见下表。2026-11-26 复验使用 kind v0.33.0 和 Kubernetes v1.35.0，模型由集群内的确定性服务模拟。
+从项目根目录运行 `make test-k8s`。需要 Go、C 编译器、Docker、kind、kubectl、Python 3 和 OpenSSL。脚本构建本地测试镜像，创建专属 kind 集群及 kubeconfig，并在退出时回收。每个镜像只装一种固定版本的 CLI，构建时核对记录的固定来源与相应 SHA-256/SHA-512 摘要。默认依次运行 Codex、Gemini CLI、OpenCode、Claude Code、Pi、Kimi、Copilot 和 Qwen；`f351c01` 的八 CLI 矩阵已通过 32 检查/16 次新 Pod 追问。此前 `b5c7f31` 的七 CLI 28/14 记录保留原来源。单独复验可用 `make test-k8s AGENT=qwen-code`，适配器与固定版本见 [README 支持表](../README.md#choose-an-agent)。2026-11-26 复验使用 kind v0.33.0 和 Kubernetes v1.35.0，模型由集群内的确定性服务模拟。
 
 1. 独立的 [SaaS 测试客户端](../tests/saas_contract.py) 只发 HTTP 请求，提交含随机金额、重复地区和负数的 CSV，检查重复提交和冲突。
 2. Pod A 领取任务，选定版本的真实 CLI 发起模型请求。SaaS 轮询任务、下载报告、校验摘要，并用独立的预期金额验算。
@@ -145,6 +145,7 @@ make test-k8s-file-report
 | `gemini-cli` · `0.70.0` | `GEMINI_API_KEY`，可选 `GEMINI_MODEL` 和 `GOOGLE_GEMINI_BASE_URL` | Worker 从 Gemini 自己的项目登记表定位 chats。在新 Pod 沿用工作区路径，把会话恢复到该项目的 chats，再用 `--resume <id>`。 |
 | `opencode` · `1.19.6` | 本轮验证 OpenAI 提供方，使用 `OPENAI_API_KEY`，可选 `OPENAI_BASE_URL` 和 `OPENCODE_MODEL`（默认 `openai/gpt-4.1`） | 交付时从任务专用数据库导出单个会话。新 Pod 用 `restore-native --id … --version … --to …` 导入新数据目录，将 `XDG_DATA_HOME` 指向该目录，用 `opencode run --session <id>` 继续。 |
 | `claude-code` · `2.1.330` | `ANTHROPIC_API_KEY`，可选 `ANTHROPIC_MODEL` 和 `ANTHROPIC_BASE_URL` | 恢复对应项目的 transcript，把已恢复的 transcript 路径传给 `claude --resume`，并校验返回的原生会话 ID。 |
+| `qwen-code` · `0.29.0` / Node `24.22.3` | `OPENAI_API_KEY`、`QWEN_MODEL`（兼容 `OPENAI_MODEL`）、Chat Completions 的 `OPENAI_BASE_URL`；另由受信配置明确 `control_dir` 和 `trusted-local.v1` | 新 HOME 和工作区恢复原 JSONL，在相同逻辑绝对控制路径下用原 UUID 继续；物理控制目录每轮重新创建，改变逻辑路径则拒绝。 |
 
 SaaS 发起每次追问，替换 Pod 使用执行凭据交回结果。运行中丢失 Pod 可以回到最近一次成功交付的回合。
 
@@ -152,7 +153,10 @@ SaaS 发起每次追问，替换 Pod 使用执行凭据交回结果。运行中�
 
 选定具体 CLI 版本，实现 [task.Executor](../internal/task/task.go)，在适配器描述中声明 `text-turn.v1`。复用该运行时现有的会话导出与工作区发布逻辑。实现 `task.Continuation` 并声明 `continue-turn.v1`。在适配器里恢复提供的固定版本并执行原生续聊，为集群验收提供该 CLI 的镜像和模型设置。用同一个 SaaS 测试客户端验证交付、重提、取消与换 Pod 恢复。
 
-
 ### Copilot 原生配置仍由部署方决定
 
 Copilot 使用同一套公开任务/追问/下载接口，不新增供SaaS选择原生工具、cwd、HOME或命令参数的字段。typed模型使用现有 `chat-completions.v1`；模型、预算、私有CA和封闭工具池由受信部署配置固定。文件仅开放 `report-render`，分配原pin后才开放原生 `skill`；工具错误即使最终done/native0也失败。原Session保持UUID及完整原生子树，恢复前验证历史并冻结旧bytes，后续按原 `--resume` 接续。Copilot普通Worker直接执行只支持文本；文件/Skill必须使用隔离启动器。具体目录、受信开发环境变量和实际范围见[Copilot说明](copilot-adapter.md)。
+
+### Qwen 的稳定控制路径
+
+Qwen 使用同一套公开 HTTP 提交、追问、取消和固定版本下载接口。`control_dir`、HOME、原生命令、模型和工具路径都由受信部署决定，不能放进 SaaS 请求。Qwen 0.29.0 只支持相同逻辑控制路径的新实例恢复；原 JSONL 和 UUID 不改写。普通单 Qwen 文本 4/2 来自 `563ee0e`；实际 gVisor 文件/Skill/文本三轮、取消、guest 丢失恢复与缺 pin 失败共 14 guest 来自 `da3bb9b`。文件和 Skill 使用部署固定的报告 MCP/原生 extension，工具失败不会被最终 `done` 掩盖。[部署要求与实际范围](qwen-adapter.md)
