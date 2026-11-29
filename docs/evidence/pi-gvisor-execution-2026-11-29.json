@@ -1,0 +1,717 @@
+{
+  "schema": "agentmoor.pi-gvisor-execution-evidence.v1",
+  "date": "2026-11-29",
+  "status": "passed",
+  "source_commit": "d20468ae9cd72f5ea4ea7e1747be10de91068200",
+  "runs": {
+    "codex": {
+      "source_commit": "d20468ae9cd72f5ea4ea7e1747be10de91068200",
+      "status": "passed",
+      "scenarios": [
+        "file",
+        "skill",
+        "text"
+      ],
+      "real_guest_count": 14,
+      "unique_pod_uids_and_nonces": 14,
+      "actual_cri_sentry_image_bound_to_uid": 14,
+      "all_guest_deletion_receipts_verified": 14,
+      "native_exec_count_per_guest": 1,
+      "native_rlimit_nproc": [
+        64,
+        64
+      ],
+      "file_and_skill_each_three_new_pods": true,
+      "text_three_new_pods_no_file_tool_or_pins": true,
+      "same_native_session_per_scenario": true,
+      "text_immutable_downloads_rechecked": 11,
+      "fresh_matching_skill_script_proofs": 3,
+      "skill_script_model_environment": {
+        "present": false,
+        "capability_length": 0,
+        "platform_upstream_key_absent": true
+      },
+      "old_v1_skill_pinned_after_new_v2_head": true,
+      "missing_pin": {
+        "state": "failed",
+        "successful_assets": 0,
+        "checkpoint_created": false,
+        "native_tool_failure_observed": true
+      },
+      "cancel_seconds": 1.264,
+      "cancel_and_guest_loss_keep_old_checkpoint": true,
+      "guest_loss": "Exact-UID deletion; two original-UUID replays create no replacement; new-UUID recovery uses old checkpoint. Not a 900-second deadline-expiry test.",
+      "fixture_hashes_match_recorded_source": 14,
+      "tls_chain": {
+        "ca_private_key_mounted": false,
+        "root_ca_sha256": "ded4da2ad53ae3a737629534eaaeaddc9b609faeeb43a8f09bc2efa3e9fb273a",
+        "server_leaf_ca": false,
+        "server_leaf_sha256": "d69ef8e2f484ec60e360ed8c3eca2fb2b1d6c42ee1edee00037a8e0c72dec291",
+        "sslserver_chain_verified": true
+      },
+      "guest_image": "docker.io/library/agentmoor-provider@sha256:5e6ce3b612764fc6b1d4b11bd16f656ef8004c5406de9af43446bb7414dbcada",
+      "observer_errors": 0,
+      "owned_cleanup_all_true": true,
+      "real_model_key_used": false,
+      "model_protocol": "responses.v1",
+      "tested_native_cli": "0.171.0-alpha.13",
+      "adapter_version": "0.5.0",
+      "raw_member": "raw/provider-codex-all-d20468a.json",
+      "log_member": "raw/provider-codex-all-d20468a.log"
+    },
+    "pi": {
+      "source_commit": "d20468ae9cd72f5ea4ea7e1747be10de91068200",
+      "status": "passed",
+      "scenarios": [
+        "file",
+        "skill",
+        "text"
+      ],
+      "real_guest_count": 14,
+      "unique_pod_uids_and_nonces": 14,
+      "actual_cri_sentry_image_bound_to_uid": 14,
+      "all_guest_deletion_receipts_verified": 14,
+      "native_exec_count_per_guest": 1,
+      "native_rlimit_nproc": [
+        64,
+        64
+      ],
+      "file_and_skill_each_three_new_pods": true,
+      "text_three_new_pods_no_file_tool_or_pins": true,
+      "same_native_session_per_scenario": true,
+      "text_immutable_downloads_rechecked": 11,
+      "fresh_matching_skill_script_proofs": 3,
+      "skill_script_model_environment": {
+        "present": true,
+        "capability_length": 48,
+        "platform_upstream_key_absent": true
+      },
+      "old_v1_skill_pinned_after_new_v2_head": true,
+      "missing_pin": {
+        "state": "failed",
+        "successful_assets": 0,
+        "checkpoint_created": false,
+        "native_tool_failure_observed": true
+      },
+      "cancel_seconds": 0.946,
+      "cancel_and_guest_loss_keep_old_checkpoint": true,
+      "guest_loss": "Exact-UID deletion; two original-UUID replays create no replacement; new-UUID recovery uses old checkpoint. Not a 900-second deadline-expiry test.",
+      "fixture_hashes_match_recorded_source": 14,
+      "tls_chain": {
+        "ca_private_key_mounted": false,
+        "root_ca_sha256": "ac3f5596ad580ed37c8a7b13ac2d4ea787a4f77ea8eabc46f76991ef7b39050b",
+        "server_leaf_ca": false,
+        "server_leaf_sha256": "9a94fe9c1d19b1c51920b2783e4a8306a5c606ecbba8f05f0a24df919e0458b5",
+        "sslserver_chain_verified": true
+      },
+      "guest_image": "docker.io/library/agentmoor-provider@sha256:bf8f2f5cf5102bfdd30d895cae5ca41249b46b87c3325e5a79f599353d87cc4c",
+      "observer_errors": 0,
+      "owned_cleanup_all_true": true,
+      "real_model_key_used": false,
+      "model_protocol": "chat-completions.v1",
+      "tested_native_cli": "1.7.0",
+      "adapter_version": "0.2.0",
+      "raw_member": "raw/provider-pi-all-d20468a.json",
+      "log_member": "raw/provider-pi-all-d20468a.log"
+    }
+  },
+  "final_real_guest_count": 28,
+  "historical_runs": {
+    "pi_e550705_passed": {
+      "source_commit": "e5507054f665e5d42150112bbfbbe116dd12f6d4",
+      "pi_file_skill": {
+        "raw_member": "raw/provider-file-skill.json",
+        "log_member": "raw/provider-file-skill.log",
+        "status": "passed",
+        "real_guest_count": 11,
+        "rounds_per_scenario": 3,
+        "skill_code_executed_and_permissions_proved": 3,
+        "cancel_seconds": 0.946,
+        "missing_pin": "real native failure; no success assets/checkpoint"
+      },
+      "pi_text": {
+        "raw_member": "raw/provider-text.json",
+        "log_member": "raw/provider-text.log",
+        "status": "passed",
+        "real_guest_count": 3,
+        "original_session_across_new_pods": true,
+        "random_csv_confirmation_and_check": true,
+        "immutable_downloads_rechecked": 11,
+        "file_tool": false,
+        "pins": false
+      }
+    },
+    "initial_build_failure": {
+      "raw_member": "raw/initial-build-failure.json",
+      "log_member": "raw/initial-build-failure.log",
+      "stage": "build",
+      "causes": [
+        "legacy Docker cache restore error",
+        "official pinned Pi package HTTPS TLS EOF"
+      ],
+      "application_guest_tasks": 0,
+      "same_source_dependency_rebuild_log": "raw/official-dependency-build.log"
+    },
+    "codex_e550705_failed": {
+      "source_commit": "e5507054f665e5d42150112bbfbbe116dd12f6d4",
+      "status": "failed",
+      "stage": "file_three_real_isolated_rounds",
+      "failure": {
+        "message": "task never published a result",
+        "type": "TimeoutError"
+      },
+      "completed_scenarios": 0,
+      "actual_running_gvisor_guest_observations": 1,
+      "guest_pod_uid": "b32b41eb-d09a-48d1-af57-fcafff434040",
+      "guest_image": "docker.io/library/agentmoor-provider@sha256:36689d230961e121a2656ac263d240130171b4c66f27a26a0a1e4955f36b48c7",
+      "model_log": "Ready banner only; no captured provider request",
+      "observer_errors": 0,
+      "owned_cleanup_all_true": true,
+      "provider_image_tags_removed": true,
+      "per_guest_natural_deletion_receipt": false,
+      "causality": "This timeout and lack of captured model requests do not uniquely establish the reason the native Codex process hung.",
+      "full_six": "Not started in that failed shell because set -e stopped it. The later d20468a full-six run passed separately.",
+      "raw_member": "raw/codex-regression-e550705-failure.json",
+      "log_member": "raw/codex-regression-e550705-failure.log"
+    },
+    "codex_c3c9c96_tls_failed": {
+      "source_commit": "c3c9c96a306e72caa5d4ca53fcd14c14685771f1",
+      "status": "failed",
+      "stage": "file_three_real_isolated_rounds",
+      "failure": {
+        "message": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Missing Authority Key Identifier (_ssl.c:1035)>",
+        "type": "URLError"
+      },
+      "completed_scenarios": 0,
+      "actual_running_guest_observations": 0,
+      "seen_guest_pods": 0,
+      "observer_errors": 0,
+      "diagnostic_errors": 1,
+      "model_log": "Ready banner only; no captured provider request",
+      "owned_cleanup_all_true": true,
+      "provider_image_tags_removed": true,
+      "tls_chain_report": {
+        "ca_private_key_mounted": false,
+        "root_ca_sha256": "427d86fddd5654a972bcad9bbc95bad10d09d84ad10b0ec9583967ca120a5338",
+        "server_leaf_ca": false,
+        "server_leaf_sha256": "09bf90f4432871d5efd38369d0bec40a34ae6dd0f9f4518fd585ded0bf88aa3a",
+        "sslserver_chain_verified": true
+      },
+      "scope": "Python strict TLS rejected the missing AKI before any recorded application guest; ordinary openssl verify had passed and was insufficient for this strict client.",
+      "raw_member": "raw/codex-regression-c3c9c96-tls-failure.json",
+      "log_member": "raw/codex-regression-c3c9c96-tls-failure.log"
+    }
+  },
+  "regressions": {
+    "codex_all": "passed",
+    "pi_all": "passed",
+    "full_six_cli": {
+      "status": "passed",
+      "source_commit": "d20468ae9cd72f5ea4ea7e1747be10de91068200",
+      "root_session": 9231,
+      "root_reported_exit_code": 0,
+      "raw_member": "raw/full-six-d20468a.log",
+      "cluster": "agentmoor-3d72fbded33c",
+      "cluster_deleted_in_log": true,
+      "independent_node_and_run_tag_absence_verified": true,
+      "agents": [
+        {
+          "adapter": "codex",
+          "fixed_native_version": "0.171.0-alpha.13",
+          "report_delivery": true,
+          "two_automatic_new_job_followups": true,
+          "followup_cancel_keeps_checkpoint": true,
+          "native_cancel": true,
+          "native_cancel_seconds": 2.3
+        },
+        {
+          "adapter": "gemini-cli",
+          "fixed_native_version": "0.70.0",
+          "report_delivery": true,
+          "two_automatic_new_job_followups": true,
+          "followup_cancel_keeps_checkpoint": true,
+          "native_cancel": true,
+          "native_cancel_seconds": 3.1
+        },
+        {
+          "adapter": "opencode",
+          "fixed_native_version": "1.19.6",
+          "report_delivery": true,
+          "two_automatic_new_job_followups": true,
+          "followup_cancel_keeps_checkpoint": true,
+          "native_cancel": true,
+          "native_cancel_seconds": 3.9
+        },
+        {
+          "adapter": "claude-code",
+          "fixed_native_version": "2.1.330",
+          "report_delivery": true,
+          "two_automatic_new_job_followups": true,
+          "followup_cancel_keeps_checkpoint": true,
+          "native_cancel": true,
+          "native_cancel_seconds": 2.3
+        },
+        {
+          "adapter": "pi",
+          "fixed_native_version": "1.7.0",
+          "report_delivery": true,
+          "two_automatic_new_job_followups": true,
+          "followup_cancel_keeps_checkpoint": true,
+          "native_cancel": true,
+          "native_cancel_seconds": 2.3
+        },
+        {
+          "adapter": "kimi",
+          "fixed_native_version": "2.8.1",
+          "report_delivery": true,
+          "two_automatic_new_job_followups": true,
+          "followup_cancel_keeps_checkpoint": true,
+          "native_cancel": true,
+          "native_cancel_seconds": 2.3
+        }
+      ],
+      "scope": "Ordinary Kubernetes trusted native task contract regression with synthetic model. This does not establish gVisor support for all six Agents."
+    }
+  },
+  "validation": {
+    "strict_fmt": "raw/strict-fmt.log",
+    "strict_check": "raw/strict-check.log",
+    "strict_demo": "raw/strict-demo.log",
+    "codex_mac_exact_alpha13": "raw/codex-native-exact-alpha13-tls-fix.log",
+    "pi_native_e550705": "raw/native-e550705.log",
+    "pi_native_code_comparison": {
+      "native_log_source": "e5507054f665e5d42150112bbfbbe116dd12f6d4",
+      "final_source": "d20468ae9cd72f5ea4ea7e1747be10de91068200",
+      "unchanged_paths": [
+        "internal/adapters/pi",
+        "tests/native_roundtrip.py"
+      ],
+      "claim": "Earlier trusted native roundtrip result is retained; no claim that it was independently rerun on d20468a.",
+      "command": "make build then python3 tests/native_roundtrip.py pi /private/tmp/agentmoor-pi-1.7.0-bxjtwbwq/unpacked/pi/pi",
+      "root_session": 69034,
+      "root_reported_exit_code": 0
+    },
+    "codex_mac_native_provenance": {
+      "command": "python3 tests/native_roundtrip.py codex /private/tmp/agentmoor-codex-0.171-alpha13-mac-20261129/codex",
+      "root_session": 37292,
+      "root_reported_exit_code": 0,
+      "source_provenance": "Precommit execution while HEAD was e550705; changed Go bytes subsequently committed as c3c9c96. cmd/internal have no diff between c3c9c96 and d20468a.",
+      "public_package_provenance": "raw/codex-native-exact-alpha13-public-provenance.json",
+      "binary_or_archive_packed": false
+    }
+  },
+  "source_layout": {
+    "source/": "e5507054f665e5d42150112bbfbbe116dd12f6d4",
+    "revisions/c3c9c96/source/": "c3c9c96a306e72caa5d4ca53fcd14c14685771f1",
+    "revisions/d20468a/source/": "d20468ae9cd72f5ea4ea7e1747be10de91068200"
+  },
+  "provenance_and_limits": [
+    "Audit reads saved observations and source; it does not independently re-run the cluster.",
+    "Each natural deletion receipt comes from the original observer; stopped CRI history is distinct from running programs.",
+    "Guest-loss scenario intentionally DELETEs one active Pod by exact UID, then verifies immediate failure/no replay/recovery; it does not wait 900 seconds for natural deadline expiry.",
+    "Old immutable versions, native Session identity and Skill package bytes were checked by original HTTP assertions in the frozen source; full downloaded archives are not embedded in this result JSON.",
+    "Current result contains guest observations, not a separate retained trusted control/model mount snapshot; trusted private mounts are specified and required by the frozen harness.",
+    "Precommit fmt/check/race logs are retained under that provenance and are not represented as independent new source-stamped runs.",
+    "One unrelated transport unit-test source is hash-only because it contains a complete static synthetic capability literal; every packed member passes a full capability/private-key/upstream-key scan.",
+    "Codex timeout and absent captured model requests do not uniquely establish its hang cause. Root subsequently verified the adapter CA environment and proper-certificate changes on d20468a; Pi 14-guest acceptance remains evidence for e550705 and is not relabeled as a rerun of that new source.",
+    "The final d20468a all-scenarios runs supersede the old CA-as-leaf TLS fixture for both agents. Saved TLS fields contain public certificate hashes; frozen source performs openssl verify -x509_strict before cluster setup, but certificate PEM bytes are not in the saved result JSON for an independent re-verification.",
+    "Root reports strict fmt/check/demo passed and exact alpha.13 Mac native roundtrip passed. Raw validation logs lack an embedded git commit/command exit receipt; retain that provenance, not an independently source-stamped rerun. Pi e550 native adapter and native_roundtrip.py bytes are unchanged through d20468a.",
+    "Final gVisor scope is Linux aarch64/ARM64, fixed Codex alpha.13 and Pi1.7.0, scripted model endpoints and synthetic report tools, SQLite/local objects. It is not live-model quality, production HA, arbitrary escape proof, or six-Agent untrusted execution acceptance.",
+    "The ordinary-Kubernetes six-Agent native contract matrix passed separately; its report/restore/cancel assertions do not establish that the other four Agents ran in gVisor.",
+    "Docker cleanup was independently checked read-only for all eight recorded owned cluster node names and 22 candidate/run tags; public dependency caches intentionally remain. Untagged Docker build layers are outside this cleanup claim.",
+    "The public SDK remains 0.x preview. Current-source Environment.Model/ModelConfig/ModelProtocol/IsolatedRuntime aliases are not in the fixed v0.1.0-alpha.2 tag; no new release/tag is asserted. Existing keyed Environment literals remain valid; positional literals must migrate to keyed fields."
+  ],
+  "archive": {
+    "path": "pi-gvisor-execution-raw-2026-11-29.tar.gz",
+    "sha256": "9538b6a59d29dc990a66c17bc3e30240a50ff3a1d325e6efb5a0c7fe042d51d5",
+    "bytes": 2381975,
+    "members": 882,
+    "format": "sorted deterministic tar.gz, mtime=0, file members only",
+    "manifest_member": "manifest.json",
+    "manifest_sha256": "f77fffb2714a60ea4c83928e5c2b1c554f2fe2ecb3b3c89c5190816a3f3c975b"
+  },
+  "raw_archive_members": [
+    {
+      "path": "raw/provider-file-skill.json",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-e550705-retry-20261129.json",
+      "bytes": 882352,
+      "sha256": "cc552965fe5676e6f012e59087e2790a85f0168074c6358bb952b54af43d9722",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/provider-file-skill.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-e550705-retry-20261129.log",
+      "bytes": 89773,
+      "sha256": "d3fb603828e4fc0ed385cebe02b7344887d08d3a10accb3229bd0b1a5a38d5a7",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/initial-build-failure.json",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-e550705-20261129.json",
+      "bytes": 209727,
+      "sha256": "6efacfa97bb229550b6af2ea099c58a9a61cb6c71cfffd0a706c9c1e1e13dfa8",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/initial-build-failure.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-e550705-20261129.log",
+      "bytes": 12808,
+      "sha256": "c868fb2a7fe5aabf1a50f1b0fbc2787ada4863e73ef2084f322ec52f6e9cc515",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/official-dependency-build.log",
+      "original_path": "/private/tmp/agentmoor-pi-e550705-official-dependency-build-20261129.log",
+      "bytes": 2564,
+      "sha256": "b36c6dd7773a243591c3d7822e42c450bdd1ab9579aaecff79ba2f00ab788ec6",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/native-e550705.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-native-e550705-20261129.log",
+      "bytes": 6881,
+      "sha256": "db1ba39e58dd374eb71684a0ed0508ff7a00b89a304693a55b45b506e40d1cf1",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/demo-e550705.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-demo-e550705-20261129.log",
+      "bytes": 10159,
+      "sha256": "99cfb28e4d74f9c9633754b64eec1f4f0ede6c566a71e29b3b793cae9cfe2f73",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/precommit-fmt.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-fmt-20261129.log",
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a",
+      "provenance": "precommit log; not an independent source-stamped rerun"
+    },
+    {
+      "path": "raw/precommit-check-finalcode.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-check-finalcode-20261129.log",
+      "bytes": 12621,
+      "sha256": "1bbc951746892c4a548e7e85f14f8c1a4f8a68f799e1c1312b542dc46bfb7ad0",
+      "provenance": "precommit log; not an independent source-stamped rerun"
+    },
+    {
+      "path": "raw/precommit-check-initial.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-check-initial-20261129.log",
+      "bytes": 12584,
+      "sha256": "29e5064adb7e2013f25bf26ad7caa7d9340f332e95ba2bd44b298e8528e4d8e9",
+      "provenance": "precommit log; not an independent source-stamped rerun"
+    },
+    {
+      "path": "raw/precommit-pi-race.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-pi-race-20261129.log",
+      "bytes": 63,
+      "sha256": "6d6bfdf4841005609732b011041447eb1ca7a1b002f8caa9d72ec70b79da070d",
+      "provenance": "precommit log; not an independent source-stamped rerun"
+    },
+    {
+      "path": "raw/provider-text.json",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-text-e550705-20261129.json",
+      "bytes": 394834,
+      "sha256": "c2371cd0e20390fa5bc9f82b93162470fa92d8caa61a0ad46315bc3d026e2f51",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/provider-text.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-text-e550705-20261129.log",
+      "bytes": 34474,
+      "sha256": "ab97d4dc424c1cc571171adeb4d35ab3cca4970f986ba1be65621e4c0f7ac2ad",
+      "provenance": "original completed run bytes"
+    },
+    {
+      "path": "raw/codex-regression-e550705-failure.json",
+      "original_path": "/private/tmp/agentmoor-codex-gvisor-regression-e550705-20261129.json",
+      "bytes": 332024,
+      "sha256": "d553d9192b17c8aa618743d9be48e835c69b786cd83beb67bd0c121a5539e315",
+      "provenance": "original completed failed regression bytes; not a passing acceptance"
+    },
+    {
+      "path": "raw/codex-regression-e550705-failure.log",
+      "original_path": "/private/tmp/agentmoor-codex-gvisor-regression-e550705-20261129.log",
+      "bytes": 76589,
+      "sha256": "ccba560c01f0cdd6c99752394d8d9b227a92c93a06bbc6dcf5311621f8e3c1c6",
+      "provenance": "original completed failed regression bytes; not a passing acceptance"
+    },
+    {
+      "path": "raw/codex-regression-c3c9c96-tls-failure.json",
+      "original_path": "/private/tmp/agentmoor-codex-gvisor-c3c9c96-20261129.json",
+      "bytes": 214596,
+      "sha256": "9fe45381c498981cd9f3588f787f72a223957676194a3add678efc0285870a96",
+      "provenance": "original completed failed strict-TLS regression bytes; no business acceptance"
+    },
+    {
+      "path": "raw/codex-regression-c3c9c96-tls-failure.log",
+      "original_path": "/private/tmp/agentmoor-codex-gvisor-c3c9c96-20261129.log",
+      "bytes": 15380,
+      "sha256": "0315ce963133b77a3243662198399bc1738eba7b2a93278aaceb5a10578f87f8",
+      "provenance": "original completed failed strict-TLS regression bytes; no business acceptance"
+    },
+    {
+      "path": "raw/provider-codex-all-d20468a.json",
+      "original_path": "/private/tmp/agentmoor-codex-gvisor-d20468a-20261129.json",
+      "bytes": 1069347,
+      "sha256": "f76f6b734e14099afc797029fbec7434e8abcd148f3a1eb11b9bc806efb43cd6",
+      "provenance": "completed source-stamped all-scenarios run"
+    },
+    {
+      "path": "raw/provider-codex-all-d20468a.log",
+      "original_path": "/private/tmp/agentmoor-codex-gvisor-d20468a-20261129.log",
+      "bytes": 114469,
+      "sha256": "5d8bdba95455a44c8a989bae98b80296136ccff94ac39edefc8d214b39950403",
+      "provenance": "completed source-stamped all-scenarios run"
+    },
+    {
+      "path": "raw/provider-pi-all-d20468a.json",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-d20468a-20261129.json",
+      "bytes": 1070699,
+      "sha256": "62c0693d25f9c98437f2fcdde410bfecbe7e0ee0b1d33b4f85b3df702687390d",
+      "provenance": "completed source-stamped all-scenarios run"
+    },
+    {
+      "path": "raw/provider-pi-all-d20468a.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-d20468a-20261129.log",
+      "bytes": 114858,
+      "sha256": "dd28477c232d0f035cc70400e143b7188a7f34b3c81df3c5fcfb7f08cb2eae34",
+      "provenance": "completed source-stamped all-scenarios run"
+    },
+    {
+      "path": "raw/strict-fmt.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-strict-fmt-20261129.log",
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a",
+      "provenance": "root-reported completed validation log; raw log has no embedded command exit status/source stamp"
+    },
+    {
+      "path": "raw/strict-check.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-strict-check-20261129.log",
+      "bytes": 13127,
+      "sha256": "4c92262c88f835aa34e14717c3f7bd6101fafd1409a9010c0ad537eeb39dfe7e",
+      "provenance": "root-reported completed validation log; raw log has no embedded command exit status/source stamp"
+    },
+    {
+      "path": "raw/strict-demo.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-strict-demo-20261129.log",
+      "bytes": 10160,
+      "sha256": "a7c31c4a19b588c8ff827a8a3cc459787e8199c043c99ce2472d8b09c687c9ca",
+      "provenance": "root-reported completed validation log; raw log has no embedded command exit status/source stamp"
+    },
+    {
+      "path": "raw/codex-native-exact-alpha13-tls-fix.log",
+      "original_path": "/private/tmp/agentmoor-codex-native-tls-fix-20261129.log",
+      "bytes": 6947,
+      "sha256": "88b2e97bf95006522990debfb22728f88cca3bfb6594148a35fc4886c0b8f572",
+      "provenance": "root-reported completed validation log; raw log has no embedded command exit status/source stamp"
+    },
+    {
+      "path": "raw/codex-native-exact-alpha13-public-provenance.json",
+      "original_path": "/private/tmp/agentmoor-codex-0.171-alpha13-mac-20261129/provenance.json",
+      "bytes": 507,
+      "sha256": "25263ade8ffd03778901425f6ec7a8c651d54279d89a2c462bb1d923a04773f0",
+      "provenance": "root-reported completed validation log; raw log has no embedded command exit status/source stamp"
+    },
+    {
+      "path": "raw/full-six-d20468a.log",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-full-six-d20468a-20261129.log",
+      "bytes": 20107,
+      "sha256": "a7faf46409457489d599c296691e8ceeac22cec0e4f180a1edf73c3dcb458a2b",
+      "provenance": "Root session 9231 completed exit 0; ordinary Kubernetes native contract matrix, not a six-Agent gVisor claim."
+    },
+    {
+      "path": "raw/codex-tls-ordinary-docker-report.json",
+      "original_path": "/private/tmp/agentmoor-codex-ca-probe-20261129/ca-regression-report.json",
+      "bytes": 11534,
+      "sha256": "452bced38763d0ec76e3b00819721548d490c8d313e795a504e0732a3f0d27c1",
+      "provenance": "Independent trusted ordinary Docker diagnostic report; not gVisor acceptance."
+    },
+    {
+      "path": "raw/codex-tls-ca-as-leaf-results.jsonl",
+      "original_path": "/private/tmp/agentmoor-codex-ca-probe-20261129/results.jsonl",
+      "bytes": 4613,
+      "sha256": "e809d3af45b71740f9f678a41204f93a1dbeacea600419589661f72d1ae8d536",
+      "provenance": "Original mixed diagnostic text/JSONL bytes for original certificate control."
+    },
+    {
+      "path": "raw/codex-tls-proper-leaf-results.jsonl",
+      "original_path": "/private/tmp/agentmoor-codex-ca-leaf-probe-20261129/results.jsonl",
+      "bytes": 2051,
+      "sha256": "d57a868d2809f74d45bd2ea1dd1e015a2496ad5d32b0c54f8b8d9c797b1120a7",
+      "provenance": "Original mixed diagnostic text/JSONL bytes for proper CA/leaf control."
+    },
+    {
+      "path": "raw/readonly-docker-cleanup-audit.json",
+      "original_path": "/private/tmp/agentmoor-pi-gvisor-evidence-stage-20261129-naj7sfi6/raw/readonly-docker-cleanup-audit.json",
+      "bytes": 14432,
+      "sha256": "0c51194ab60a7de86ba5e52299423b30e1ade9c77d47d21faa116ba65a254f39",
+      "provenance": "Independent read-only Docker metadata checks at recorded audit time; no resource deletion."
+    }
+  ],
+  "source_hash_only": [
+    {
+      "path": "source/internal/guesttransport/transport_test.go",
+      "bytes": 28801,
+      "sha256": "268e335b5757eb98ac871da1aff11a373e80994390f4c7edbd873ad819ad6a4a",
+      "git_commit": "e5507054f665e5d42150112bbfbbe116dd12f6d4",
+      "packed": false,
+      "reason": "Unrelated unit test contains a static synthetic full capability literal; hash retained, bytes excluded from archive."
+    },
+    {
+      "path": "revisions/c3c9c96/source/internal/guesttransport/transport_test.go",
+      "bytes": 28801,
+      "sha256": "268e335b5757eb98ac871da1aff11a373e80994390f4c7edbd873ad819ad6a4a",
+      "git_commit": "c3c9c96a306e72caa5d4ca53fcd14c14685771f1",
+      "packed": false,
+      "reason": "Unrelated static synthetic full capability unit test; hash only."
+    },
+    {
+      "path": "revisions/d20468a/source/internal/guesttransport/transport_test.go",
+      "bytes": 28801,
+      "sha256": "268e335b5757eb98ac871da1aff11a373e80994390f4c7edbd873ad819ad6a4a",
+      "git_commit": "d20468ae9cd72f5ea4ea7e1747be10de91068200",
+      "packed": false,
+      "reason": "Unrelated static synthetic full capability unit test; hash only."
+    }
+  ],
+  "tls_diagnostic_control": {
+    "raw_report": "raw/codex-tls-ordinary-docker-report.json",
+    "original_control_raw": "raw/codex-tls-ca-as-leaf-results.jsonl",
+    "proper_leaf_control_raw": "raw/codex-tls-proper-leaf-results.jsonl",
+    "native_version": "codex-cli 0.171.0-alpha.13",
+    "native_binary_sha256": "d962adf4d8815a6b2113408ebe65dc3a5646c95ce1c18b3cd2c3f7c85b86a1fc",
+    "scope": "Independent trusted ordinary Docker process with network=none, loopback TLS only; no kind/gVisor, no active cluster endpoints or capability files, no real model key, no repository changes.",
+    "original_ca_as_server": {
+      "old-system-roots": {
+        "exit_code": 0,
+        "timeout": false,
+        "model_posts": 1
+      },
+      "node-ca-only": {
+        "exit_code": 0,
+        "timeout": false,
+        "model_posts": 1
+      },
+      "ssl-ca-only": {
+        "exit_code": -9,
+        "timeout": true,
+        "model_posts": 0
+      },
+      "typed-both-ca": {
+        "exit_code": -9,
+        "timeout": true,
+        "model_posts": 0
+      },
+      "codex-ca-only": {
+        "exit_code": -9,
+        "timeout": true,
+        "model_posts": 0
+      }
+    },
+    "proper_root_to_non_ca_server_leaf": {
+      "old-system-roots": {
+        "exit_code": 0,
+        "model_posts": 1
+      },
+      "typed-both-ca": {
+        "exit_code": 0,
+        "model_posts": 1
+      }
+    },
+    "conclusion": "The independent ordinary-Docker control supports that a CA override changes the TLS backend and exposes the old fixture certificate role error. Proper Root CA / CA:FALSE server leaf succeeds with both tested environments.",
+    "precision": "Native CLI showed generic reconnects. The precise certificate rejection is a source-based inference; this does not uniquely determine every cause of the earlier gVisor timeout, and is not itself gVisor evidence."
+  },
+  "cleanup_audit": {
+    "raw_member": "raw/readonly-docker-cleanup-audit.json",
+    "clusters_checked": 8,
+    "run_image_tags_checked": 22,
+    "owned_nodes_and_run_tags_absent": true,
+    "public_dependency_caches_intentionally_retained": [
+      {
+        "reference": "agentmoor-validation-cache:provider-codex-0.171-alpha.13",
+        "image_id": "sha256:818c1c284566391db8c89d5447d4f58f13ade9f77466c88d9577a191000f4622",
+        "role": "public dependency cache intentionally retained; no run-specific image or CA per completed harness source/receipts"
+      },
+      {
+        "reference": "agentmoor-validation-cache:provider-pi-1.7.0",
+        "image_id": "sha256:4ab8eb3bb155522baafe72968d283401f11cd6cf11a0ca9650444ddc7423eab5",
+        "role": "public dependency cache intentionally retained; no run-specific image or CA per completed harness source/receipts"
+      }
+    ]
+  },
+  "sdk_preview_impact": {
+    "status": "current-source preview interface change; no new SDK release",
+    "fixed_released_tag": "v0.1.0-alpha.2",
+    "tag_unchanged": true,
+    "added_current_source_contracts": [
+      "Environment.Model *ModelConfig",
+      "ModelProtocol",
+      "IsolatedRuntime"
+    ],
+    "model_config_fields": [
+      "Protocol",
+      "BaseURL",
+      "APIKey",
+      "Model",
+      "CAFile",
+      "FileTool",
+      "MaxOutputTokens"
+    ],
+    "consumer_migration": "Keep keyed Environment literals; convert positional literals to keyed fields. Model configuration is assigned only by the trusted guest launcher, never SaaS text.",
+    "source_references": [
+      "revisions/d20468a/source/sdk/sdk.go",
+      "revisions/d20468a/source/internal/task/task.go",
+      "revisions/d20468a/source/docs/adapter-sdk.md"
+    ]
+  },
+  "platform_scope": {
+    "os": "Linux",
+    "architecture": "aarch64/ARM64",
+    "gvisor_release": "release-20261123.1",
+    "platform": "systrap",
+    "containerd": "2.4.2",
+    "models": "scripted private-CA HTTPS Responses for Codex, Chat Completions for Pi",
+    "real_model_key_used": false,
+    "storage": "SQLite/local objects",
+    "no_sandbox_fallback": true,
+    "remaining_agents_untrusted_acceptance": "not claimed by full-six regression"
+  },
+  "source_snapshots": [
+    {
+      "prefix": "source/",
+      "commit": "e5507054f665e5d42150112bbfbbe116dd12f6d4",
+      "packed_files": 264,
+      "role": "Original Pi early passes and Codex initial failed regression"
+    },
+    {
+      "prefix": "revisions/c3c9c96/source/",
+      "commit": "c3c9c96a306e72caa5d4ca53fcd14c14685771f1",
+      "packed_files": 264,
+      "role": "failed strict-TLS run immutable source",
+      "changed_paths_from_original_pi_source": [
+        "internal/adapters/codex/task.go",
+        "internal/adapters/codex/task_test.go",
+        "tests/kubernetes/sandbox_provider_smoke.py"
+      ]
+    },
+    {
+      "prefix": "revisions/d20468a/source/",
+      "commit": "d20468ae9cd72f5ea4ea7e1747be10de91068200",
+      "packed_files": 312,
+      "role": "Final passed Codex and Pi all-scenarios plus completed full-six regression immutable source",
+      "changed_paths_from_original_pi_source": [
+        "Makefile",
+        "internal/adapters/codex/task.go",
+        "internal/adapters/codex/task_test.go",
+        "tests/kubernetes/sandbox_provider_smoke.py",
+        "tests/kubernetes/sandbox_provider_tls_test.py"
+      ]
+    }
+  ],
+  "source_hashes": {
+    "member": "manifest.json",
+    "sha256": "f77fffb2714a60ea4c83928e5c2b1c554f2fe2ecb3b3c89c5190816a3f3c975b",
+    "scope": "Every packed source and raw member has exact path, byte count, and SHA-256 inside this archived manifest; the index records only summaries to avoid duplicate catalogs."
+  }
+}
