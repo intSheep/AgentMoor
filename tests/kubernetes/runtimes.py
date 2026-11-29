@@ -3,6 +3,8 @@ import io
 import json
 import tarfile
 
+from gemini_journal import current_turn as gemini_current_turn, file_turn as gemini_file_turn
+
 ENDPOINT = "http://model:8080"
 BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi", "kimi": "kimi"}
 
@@ -15,7 +17,16 @@ ISOLATED = {
                  "render": "report_render", "skill": "skill"},
     "claude-code": {"protocol": "messages.v1", "model_path": "/v1/messages?beta=true", "model": "claude-sonnet-4-6", "task_prefix": ["--bare"],
                     "cache": "provider-claude-2.1.330", "render": "mcp__report__render", "skill": "native-plugin-slash"},
+    "gemini-cli": {"protocol": "generate-content.v1", "model_path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+                   "model": "gemini-2.5-flash", "task_prefix": ["--skip-trust"], "task_exclude_args": ["--list-sessions"],
+                   "counter_workspace": "/run/guest/run/workspace", "cache": "provider-gemini-0.70.0",
+                   "render": "mcp_report_render", "skill": "activate_skill"},
 }
+
+
+def is_native_task(runtime, arguments):
+    prefix = runtime["task_prefix"]
+    return arguments[:len(prefix)] == prefix and not any(arg in arguments for arg in runtime.get("task_exclude_args", []))
 
 
 def native_file_check(agent):
@@ -28,6 +39,8 @@ def native_file_check(agent):
         return opencode_file_session
     if agent == "claude-code":
         return claude_file_session
+    if agent == "gemini-cli":
+        return gemini_file_session
     raise ValueError("unverified file runtime: " + agent)
 
 
@@ -38,22 +51,32 @@ def native_text_check(agent, raw, session):
         assert last["role"] == "assistant" and last["finish"] == "stop" and last["time"]["completed"] >= last["time"]["created"]
         assert not last.get("error")
         return
-    native = jsonl_session(raw)
+    native = jsonl_session(raw, require_final_newline=agent == "gemini-cli")
     if agent == "codex":
         assert native[0]["type"] == "session_meta" and native[0]["payload"]["id"] == session
     elif agent == "pi":
         assert native[0]["type"] == "session" and native[0]["version"] == 3 and native[0]["id"] == session
     elif agent == "claude-code":
         claude_current_turn(native, session)
+    elif agent == "gemini-cli":
+        turn = gemini_current_turn(native, session)
+        assert not any(message.get("toolCalls") for message in turn)
     else:
         raise ValueError("unverified text runtime: " + agent)
 
 
-def jsonl_session(raw):
+def jsonl_session(raw, require_final_newline=False):
     with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
         entries = [entry for entry in archive if entry.isfile() and entry.name.endswith(".jsonl")]
         assert len(entries) == 1, "expected exactly one native JSONL session"
-        return [json.loads(line) for line in archive.extractfile(entries[0]).read().splitlines()]
+        native = archive.extractfile(entries[0]).read()
+        if require_final_newline:
+            assert native.endswith(b"\n"), "native journal must have a complete final line"
+        return [json.loads(line) for line in native.splitlines()]
+
+
+def gemini_file_session(raw, session, expected_arguments):
+    gemini_file_turn(jsonl_session(raw, require_final_newline=True), session, expected_arguments)
 
 
 def codex_file_session(raw, session, expected_arguments):

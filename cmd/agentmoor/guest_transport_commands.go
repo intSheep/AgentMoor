@@ -79,7 +79,7 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 }
 
 func guestModelBaseURL(protocol task.ModelProtocol, origin string) string {
-	if protocol == task.ModelMessages {
+	if protocol == task.ModelMessages || protocol == task.ModelGenerateContent {
 		return origin
 	}
 	return origin + "/v1"

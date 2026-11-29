@@ -13,7 +13,7 @@ func New() Adapter {
 		ReadSessions:              sessions,
 		TestedRuntime:             "0.70.0",
 		ID:                        "gemini-cli",
-		Version:                   "0.3.0",
+		Version:                   "0.4.0",
 		Markers:                   []string{".gemini/", "GEMINI.md"},
 		SkillParents:              []string{".agents", ".gemini"},
 		MaxDepth:                  1,
@@ -24,6 +24,6 @@ func New() Adapter {
 
 func (a Adapter) Descriptor() adapter.Descriptor {
 	d := a.Layout.Descriptor()
-	d.TaskModes = []string{task.TextTurn, task.ContinueTurn}
+	d.TaskModes = []string{task.TextTurn, task.ContinueTurn, task.FileTurn}
 	return d
 }

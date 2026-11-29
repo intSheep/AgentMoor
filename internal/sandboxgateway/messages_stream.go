@@ -17,7 +17,7 @@ type messagesBlock struct {
 type messagesStream struct {
 	started, delta, stopped bool
 	blocks, calls, text     int
-	outputTokens            int64
+	tokens                  map[string]int64
 	active                  *messagesBlock
 	tools, ids              map[string]bool
 	secrets                 []string
@@ -110,6 +110,9 @@ func (s *messagesStream) event(event string, m map[string]any, p Profile) bool {
 	if s.stopped {
 		return false
 	}
+	if event == "ping" {
+		return keys(m, "type") && m["type"] == "ping"
+	}
 	if event == "message_start" {
 		message, ok := object(m["message"])
 		if s.started || !keys(m, "type message") || !ok || !keys(message, "id type role model content stop_reason stop_sequence usage") ||
@@ -117,11 +120,9 @@ func (s *messagesStream) event(event string, m map[string]any, p Profile) bool {
 			return false
 		}
 		content, ok := message["content"].([]any)
-		usage, valid := object(message["usage"])
-		if !ok || len(content) != 0 || !valid || !keys(usage, "input_tokens output_tokens") || !messagesToken(usage["input_tokens"], 1<<53) || !messagesToken(usage["output_tokens"], int64(p.MaxOutputTokens)) {
+		if !ok || len(content) != 0 || !s.usage(message["usage"], p.MaxOutputTokens, true) {
 			return false
 		}
-		s.outputTokens, _ = integer(usage["output_tokens"])
 		s.started = true
 		return true
 	}
@@ -198,12 +199,7 @@ func (s *messagesStream) event(event string, m map[string]any, p Profile) bool {
 			return false
 		}
 		delta, ok := object(m["delta"])
-		usage, valid := object(m["usage"])
-		if !ok || !keys(delta, "stop_reason stop_sequence") || delta["stop_sequence"] != nil || !valid || !keys(usage, "output_tokens") || !messagesToken(usage["output_tokens"], int64(p.MaxOutputTokens)) {
-			return false
-		}
-		n, _ := integer(usage["output_tokens"])
-		if n < s.outputTokens {
+		if !ok || !keys(delta, "stop_reason stop_sequence") || delta["stop_sequence"] != nil || !s.usage(m["usage"], p.MaxOutputTokens, false) {
 			return false
 		}
 		if delta["stop_reason"] != "tool_use" && delta["stop_reason"] != "end_turn" || delta["stop_reason"] == "tool_use" && s.calls == 0 || delta["stop_reason"] == "end_turn" && (s.calls != 0 || s.text == 0) {
@@ -220,6 +216,48 @@ func (s *messagesStream) event(event string, m map[string]any, p Profile) bool {
 	default:
 		return false
 	}
+}
+
+// Input/cache counts describe the provider's accounting, not permission to use
+// a cache or server-side tool. Anthropic reports cached tokens separately from
+// input_tokens, so no cache<=input relationship is imposed here.
+func (s *messagesStream) usage(value any, maxOutput int, start bool) bool {
+	m, ok := object(value)
+	if !ok || !keys(m, "input_tokens output_tokens cache_creation_input_tokens cache_read_input_tokens server_tool_use") ||
+		!messagesToken(m["output_tokens"], int64(maxOutput)) || start && !messagesToken(m["input_tokens"], 1<<53) {
+		return false
+	}
+	if value, exists := m["server_tool_use"]; exists {
+		server, ok := object(value)
+		if !ok || !keys(server, "web_search_requests") {
+			return false
+		}
+		for _, count := range server {
+			if !messagesToken(count, 0) {
+				return false
+			}
+		}
+	}
+	next := map[string]int64{}
+	for _, field := range []string{"input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"} {
+		if value, exists := m[field]; exists {
+			if !messagesToken(value, 1<<53) {
+				return false
+			}
+			count, _ := integer(value)
+			if count < s.tokens[field] {
+				return false
+			}
+			next[field] = count
+		}
+	}
+	if s.tokens == nil {
+		s.tokens = map[string]int64{}
+	}
+	for field, count := range next {
+		s.tokens[field] = count
+	}
+	return true
 }
 
 func messagesIndex(value any, expected int) bool {

@@ -55,6 +55,7 @@ const (
 	ModelResponses       = task.ModelResponses
 	ModelChatCompletions = task.ModelChatCompletions
 	ModelMessages        = task.ModelMessages
+	ModelGenerateContent = task.ModelGenerateContent
 )
 
 // NewRegistry uses the existing startup registry and its identifier checks.

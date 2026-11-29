@@ -1,0 +1,6 @@
+{"type":"init","timestamp":"2026-11-29T07:32:58.936Z","session_id":"5652ce9f-4655-41f5-ad42-1dfd90ec71ad","model":"gemini-2.5-flash"}
+{"type":"message","timestamp":"2026-11-29T07:32:58.936Z","role":"user","content":"operation=produce. ORIGINAL_SYNTHETIC_9997b5a7769c4897affd21971092e6c2. Use the approved report tool."}
+{"type":"tool_use","timestamp":"2026-11-29T07:32:58.972Z","tool_name":"mcp_report_render","tool_id":"mcp_report_render__call_6ec0802311ac451a8292dc9ba246e811","parameters":{"operation":"produce"}}
+{"type":"tool_result","timestamp":"2026-11-29T07:32:58.978Z","tool_id":"mcp_report_render__call_6ec0802311ac451a8292dc9ba246e811","status":"success","output":"written"}
+{"type":"message","timestamp":"2026-11-29T07:32:58.981Z","role":"assistant","content":"done","delta":true}
+{"type":"result","timestamp":"2026-11-29T07:32:58.982Z","status":"success","stats":{"total_tokens":220,"input_tokens":200,"output_tokens":20,"cached":0,"input":200,"duration_ms":46,"tool_calls":1,"models":{"gemini-2.5-flash":{"total_tokens":220,"input_tokens":200,"output_tokens":20,"cached":0,"input":200}}}}

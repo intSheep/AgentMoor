@@ -20,12 +20,12 @@ import (
 )
 
 func TestGuestModelProtocolBaseURLPreservesNativePaths(t *testing.T) {
-	for _, protocol := range []task.ModelProtocol{task.ModelResponses, task.ModelChatCompletions, task.ModelMessages} {
+	for _, protocol := range []task.ModelProtocol{task.ModelResponses, task.ModelChatCompletions, task.ModelMessages, task.ModelGenerateContent} {
 		if !protocol.Valid() {
 			t.Fatal("verified model protocol is invalid", protocol)
 		}
 		want := "https://gateway.invalid/v1"
-		if protocol == task.ModelMessages {
+		if protocol == task.ModelMessages || protocol == task.ModelGenerateContent {
 			want = "https://gateway.invalid"
 		}
 		if got := guestModelBaseURL(protocol, "https://gateway.invalid"); got != want {

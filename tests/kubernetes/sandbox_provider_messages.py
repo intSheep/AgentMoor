@@ -65,12 +65,16 @@ def reply(handler, body):
 def emit(handler, model, text=None, call_id=None, arguments=None):
     tool = call_id is not None
     message = {"id": "msg_" + uuid.uuid4().hex, "type": "message", "role": "assistant", "model": model,
-               "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 100, "output_tokens": 10}}
+               "content": [], "stop_reason": None, "stop_sequence": None,
+               "usage": {"input_tokens": 100, "output_tokens": 10, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}}
     block = {"type": "tool_use", "id": call_id, "name": RENDER, "input": {}} if tool else {"type": "text", "text": ""}
     delta = {"type": "input_json_delta", "partial_json": json.dumps(arguments)} if tool else {"type": "text_delta", "text": text}
     frames = [
         ("message_start", {"type": "message_start", "message": message}),
         ("content_block_start", {"type": "content_block_start", "index": 0, "content_block": block}),
+        # Standard provider heartbeat, constructed from the documented shape:
+        # https://platform.claude.com/docs/en/build-with-claude/streaming
+        ("ping", {"type": "ping"}),
         ("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": delta}),
         ("content_block_stop", {"type": "content_block_stop", "index": 0}),
         ("message_delta", {"type": "message_delta", "delta": {"stop_reason": "tool_use" if tool else "end_turn", "stop_sequence": None},

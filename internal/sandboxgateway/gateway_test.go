@@ -86,13 +86,20 @@ func setupProtocol(t *testing.T, upstream http.HandlerFunc, deadline time.Durati
 	if !ok {
 		t.Fatal("unsupported fixture model protocol")
 	}
+	modelPath, ok := wire.pathFor("gpt-5")
+	if !ok {
+		t.Fatal("unsupported fixture model path")
+	}
 	f.upstream = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.requests.Add(1)
 		authenticated := r.Header.Get("Authorization") == "Bearer "+syntheticProviderKey
 		if protocol == ProtocolMessages {
 			authenticated = r.Header.Get("Authorization") == "" && r.Header.Get("X-Api-Key") == syntheticProviderKey && r.Header.Get("Anthropic-Version") == messagesVersion && r.Header.Get("Anthropic-Beta") == messagesBeta
 		}
-		if r.Method != "POST" || r.URL.Path != wire.path || !wire.validQuery(r.URL.RawQuery, r.URL.ForceQuery) || !authenticated {
+		if protocol == ProtocolGenerateContent {
+			authenticated = r.Header.Get("Authorization") == "" && r.Header.Get("X-Goog-Api-Key") == syntheticProviderKey && r.Header.Get("X-Api-Key") == ""
+		}
+		if r.Method != "POST" || r.URL.Path != modelPath || !wire.validQuery(r.URL.RawQuery, r.URL.ForceQuery) || !authenticated {
 			t.Error("upstream route or trusted credential changed")
 		}
 		if strings.Contains(r.Header.Get("Authorization"), "sbx1.") || r.Header.Get("OpenAI-Organization") != "" || r.Header.Get("X-Leak-Capability") != "" {
@@ -118,6 +125,9 @@ func setupProtocol(t *testing.T, upstream http.HandlerFunc, deadline time.Durati
 		} else if protocol == ProtocolMessages {
 			w.Header().Set("Content-Type", "text/event-stream")
 			_, _ = io.WriteString(w, messagesTextStream("synthetic answer"))
+		} else if protocol == ProtocolGenerateContent {
+			w.Header().Set("Content-Type", "text/event-stream")
+			_, _ = io.WriteString(w, generateTextStream("synthetic answer"))
 		} else {
 			completed(w)
 		}
@@ -172,7 +182,11 @@ func setupProtocol(t *testing.T, upstream http.HandlerFunc, deadline time.Durati
 	if err = os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: f.upstream.Certificate().Raw}), 0600); err != nil {
 		t.Fatal(err)
 	}
-	f.profile = Profile{Scope: f.scope, ExecutionProfileSHA256: fixtureExecutionSHA, Protocol: protocol, Model: "gpt-5", UpstreamURL: f.upstream.URL + wire.path, APIKeyFile: key, CAFile: ca, MaxRequests: 8, MaxInputBytes: 1 << 20, MaxOutputBytes: 1 << 20, PerRequestOutputBytes: 64 << 10, ModelConcurrency: 2, MaxOutputTokens: 1024}
+	upstreamURL := f.upstream.URL + modelPath
+	if wire.requiredQuery != "" {
+		upstreamURL += "?" + wire.requiredQuery
+	}
+	f.profile = Profile{Scope: f.scope, ExecutionProfileSHA256: fixtureExecutionSHA, Protocol: protocol, Model: "gpt-5", UpstreamURL: upstreamURL, APIKeyFile: key, CAFile: ca, MaxRequests: 8, MaxInputBytes: 1 << 20, MaxOutputBytes: 1 << 20, PerRequestOutputBytes: 64 << 10, ModelConcurrency: 2, MaxOutputTokens: 1024}
 	f.startGateway(nil)
 	t.Cleanup(func() { f.server.Close(); f.gateway.Close(); f.api.Close(); _ = f.catalog.Close(); f.upstream.Close() })
 	return f
@@ -219,6 +233,10 @@ func (f *fixture) request(method, path, token string, raw []byte) (*http.Respons
 	r.Header.Set("Authorization", "Bearer "+token)
 	if method == "POST" {
 		r.Header.Set("Content-Type", "application/json")
+		if f.profile.Protocol == ProtocolGenerateContent {
+			r.Header.Del("Authorization")
+			r.Header.Set("X-Goog-Api-Key", token)
+		}
 		if f.profile.Protocol == ProtocolMessages {
 			r.Header.Set("Anthropic-Version", messagesVersion)
 			r.Header.Set("Anthropic-Beta", messagesBeta)

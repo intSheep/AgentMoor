@@ -24,6 +24,7 @@ from model import ReportModel
 from skill_model import SkillModel
 from sandbox_provider_chat import reply as chat_reply
 from sandbox_provider_messages import reply as messages_reply, VERSION as MESSAGES_VERSION, BETAS as MESSAGES_BETAS
+from sandbox_provider_generate import reply as generate_reply
 from runtimes import ISOLATED
 
 MAX_REQUEST_BYTES = 2 << 20
@@ -135,11 +136,15 @@ class SandboxProviderModel(Handler):
         expected_path = ISOLATED[self.server.adapter]["model_path"]
         if self.path != expected_path:
             return self.send_error(404)
-        messages = ISOLATED[self.server.adapter]["protocol"] == "messages.v1"
-        authorization = self.headers.get_all("X-Api-Key" if messages else "Authorization", [])
-        expected = self.server.upstream_key if messages else "Bearer " + self.server.upstream_key
+        protocol = ISOLATED[self.server.adapter]["protocol"]
+        messages, generate = protocol == "messages.v1", protocol == "generate-content.v1"
+        credential_header = "X-Api-Key" if messages else "X-Goog-Api-Key" if generate else "Authorization"
+        authorization = self.headers.get_all(credential_header, [])
+        expected = self.server.upstream_key if messages or generate else "Bearer " + self.server.upstream_key
         if len(authorization) != 1 or not hmac.compare_digest(authorization[0].encode("utf-8"), expected.encode("ascii")):
             return self.send_error(401, "model fixture authentication rejected")
+        if generate and (self.headers.get_all("Authorization") or self.headers.get_all("X-Api-Key")):
+            return self.send_error(401, "unexpected upstream credential")
         if messages:
             if self.headers.get_all("Authorization"):
                 return self.send_error(401, "unexpected upstream bearer credential")
@@ -161,6 +166,11 @@ class SandboxProviderModel(Handler):
         raw = self.rfile.read(size)
         try:
             body = json.loads(raw)
+            if generate:
+                if len(raw) != size or not isinstance(body, dict) or not isinstance(body.get("contents"), list):
+                    raise ValueError("invalid fixture envelope")
+                print("SANDBOX_MODEL_AUTH verified adapter=" + self.server.adapter, flush=True)
+                return generate_reply(self, body)
             if messages:
                 if len(raw) != size or not isinstance(body, dict) or not isinstance(body.get("messages"), list) or not isinstance(body.get("model"), str):
                     raise ValueError("invalid fixture envelope")
@@ -174,7 +184,7 @@ class SandboxProviderModel(Handler):
             if len(raw) != size or not isinstance(body, dict) or not isinstance(body.get("input"), list) or not isinstance(body.get("tools"), list) or not isinstance(body.get("model"), str):
                 raise ValueError("invalid fixture envelope")
             selected = TextModel if text_request(body) else SkillModel if skill_request(body) else FileModel
-        except (ValueError, TypeError, AttributeError):
+        except (ValueError, TypeError, AttributeError, KeyError):
             return self.send_error(400, "invalid model fixture request")
         kind = "text" if selected is TextModel else "skill" if selected is SkillModel else "file"
         print("SANDBOX_MODEL_AUTH verified kind=" + kind, flush=True)
@@ -360,8 +370,12 @@ def check():
                 value = json.loads(data[6:])
                 assert event[7:] == value["type"]
                 frames.append(value)
-            assert [frame["type"] for frame in frames] == ["message_start", "content_block_start", "content_block_delta",
+            assert [frame["type"] for frame in frames] == ["message_start", "content_block_start", "ping", "content_block_delta",
                                                           "content_block_stop", "message_delta", "message_stop"]
+            assert frames[2] == {"type": "ping"}
+            assert frames[0]["message"]["usage"]["cache_creation_input_tokens"] == 0
+            assert frames[0]["message"]["usage"]["cache_read_input_tokens"] == 0
+            frames = [frame for frame in frames if frame["type"] != "ping"]
             assert frames[0]["message"]["model"] == body["model"]
             return frames
 
@@ -389,6 +403,68 @@ def check():
         assert messages_request(native, {**native_headers, "Anthropic-Version": "unknown"})[0] == 400
         assert messages_request(native, {**native_headers, "Anthropic-Beta": "unknown"})[0] == 400
         assert messages_request(native, path="/v1/messages?beta=false")[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        assert not thread.is_alive()
+    server = make_server(("127.0.0.1", 0), key, "gemini-cli")
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    origin = "http://127.0.0.1:" + str(server.server_port)
+    native_headers = {"X-Goog-Api-Key": key}
+    native_path = ISOLATED["gemini-cli"]["model_path"]
+    try:
+        def generate_request(body, headers=native_headers, path=native_path):
+            return request(body, path=path, headers=headers)
+
+        def generate_parts(body):
+            status, raw = generate_request(body)
+            assert status == 200 and raw.endswith(b"\n\n")
+            lines = raw.decode().splitlines()
+            assert len(lines) == 2 and lines[0].startswith("data: ") and lines[1] == ""
+            value = json.loads(lines[0][6:])
+            candidate, = value["candidates"]
+            assert candidate["index"] == 0 and candidate["finishReason"] == "STOP" and candidate["content"]["role"] == "model"
+            assert value["modelVersion"] == ISOLATED["gemini-cli"]["model"]
+            assert value["responseId"] and all(rating["blocked"] is False for rating in candidate["safetyRatings"])
+            assert value["usageMetadata"]["thoughtsTokenCount"] == 0
+            return candidate["content"]["parts"]
+
+        def returned(call, response):
+            return {"role": "user", "parts": [{"functionResponse": {"id": call["id"], "name": call["name"], "response": response}}]}
+
+        tool = {"name": "mcp_report_render", "parametersJsonSchema": {"type": "object", "properties": {
+            "operation": {"type": "string"}, "policy": {"type": "string"}}}}
+        activation = {"name": "activate_skill", "parametersJsonSchema": {"type": "object", "properties": {"name": {"type": "string"}}}}
+        native = {"contents": [{"role": "user", "parts": [{"text": "Produce the file report from input.txt."}]}],
+                  "tools": [{"functionDeclarations": [tool, activation]}], "generationConfig": {"maxOutputTokens": 1024}}
+        part, = generate_parts(native)
+        call = part["functionCall"]
+        assert call["name"] == "activate_skill" and call["args"] == {"name": "pinned-report"}
+        native["contents"].extend([{"role": "model", "parts": [part]}, returned(call, {"output": "SKILL_POLICY=policy-current"})])
+        part, = generate_parts(native)
+        call = part["functionCall"]
+        assert call["name"] == "mcp_report_render" and call["args"] == {"operation": "produce", "policy": "policy-current"}
+        native["contents"].extend([{"role": "model", "parts": [part]}, returned(call, {"output": "<untrusted_context>\nwritten\n</untrusted_context>"})])
+        assert generate_parts(native) == [{"text": "done"}]
+        native["contents"].append({"role": "user", "parts": [{"text": "Revise the saved report from input.txt."}]})
+        part, = generate_parts(native)
+        assert part["functionCall"]["name"] == "activate_skill", "historical activation cannot satisfy the current turn"
+        native["tools"] = [{"functionDeclarations": [tool]}]
+        part, = generate_parts(native)
+        assert part["functionCall"]["args"] == {"operation": "revise", "policy": "missing-native-skill"}
+        # Native may say done even after an actual tool error. Preserve the
+        # case so the adapter/checkpoint oracle must prove real tool success.
+        native["contents"].extend([{"role": "model", "parts": [part]}, returned(part["functionCall"], {"error": "synthetic tool error"})])
+        assert generate_parts(native) == [{"text": "done"}]
+        text_body = {"contents": [{"role": "user", "parts": [{"text": json.dumps(text_spec)}]}]}
+        assert json.loads(generate_parts(text_body)[0]["text"]) == {"totals_cents": {"east-synthetic": 98, "west": 31}}
+        assert generate_request(native, {"X-Goog-Api-Key": "wrong-upstream-key"})[0] == 401
+        assert generate_request(native, {**native_headers, "Authorization": "Bearer " + key})[0] == 401
+        assert generate_request(native, {**native_headers, "X-Api-Key": key})[0] == 401
+        assert generate_request(native, path=native_path.replace("gemini-2.5-flash", "other-model"))[0] == 404
+        assert generate_request(native, path=native_path + "&key=foreign")[0] == 404
     finally:
         server.shutdown()
         server.server_close()

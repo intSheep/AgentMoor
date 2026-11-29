@@ -20,7 +20,7 @@ Session 保留原生 JSONL 和关联文件，继续使用 `claude-project-jsonl.
 
 guest 的 `Environment.Model.BaseURL` 是网关 origin，原生程序自行请求 `/v1/messages?beta=true`。运行级 capability 只通过 `ANTHROPIC_AUTH_TOKEN` 传入，使用单一 Bearer；typed 分配优先，不继承宿主模型凭据。网关消费 capability 后，用可信侧共享 key 设置上游 `X-Api-Key`，固定版本 `2023-06-01` 和已捕获的 beta 集合；不转发原生设备、账户或会话 telemetry。共享模型 key、平台签名、资产凭据和 Worker 状态不进入 guest。
 
-`model.max_output_tokens` 和可选的 `execution.model_max_tokens` 共同限制输出，后者不得更大。原生请求关闭 prompt cache 和 thinking；模型、版本、路由、文本/本地工具字段及 SSE 顺序按固定版原生 wire 校验。尚未捕获的远程资源、服务端工具、额外 beta 和响应事件明确拒绝；更换 CLI 或模型服务需要复验兼容性。
+`model.max_output_tokens` 和可选的 `execution.model_max_tokens` 共同限制输出，后者不得更大。原生请求关闭 prompt cache 和 thinking；模型、版本、路由、文本/本地工具字段及 SSE 顺序按固定版原生 wire 校验。标准心跳和缓存统计另按[厂商公开协议](https://platform.claude.com/docs/en/build-with-claude/streaming)进行离线 HTTPS 重放；这不是实际模型账户调用。未支持的远程资源、服务端工具、额外 beta 和响应事件明确拒绝，更换 CLI 或模型服务需要复验兼容性。
 
 仅在明确受信的本机开发入口中，无 typed 分配时可使用 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_BASE_URL`、`ANTHROPIC_MODEL`、`NODE_EXTRA_CA_CERTS` 和 `CLAUDE_FILE_TOOL`。这不授权客户代码在可信 Worker 直接执行。[部署边界](sandbox-provider.md)
 

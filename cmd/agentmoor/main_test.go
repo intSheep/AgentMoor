@@ -31,7 +31,7 @@ func TestBuiltinAdapters(t *testing.T) {
 	var ids []string
 	for _, d := range command[[]adapter.Descriptor](t, "adapters") {
 		modes := []string{task.TextTurn, task.ContinueTurn}
-		if d.ID == "codex" || d.ID == "pi" || d.ID == "opencode" || d.ID == "claude-code" {
+		if d.ID == "codex" || d.ID == "pi" || d.ID == "opencode" || d.ID == "claude-code" || d.ID == "gemini-cli" {
 			modes = append(modes, task.FileTurn)
 		}
 		if !slices.Equal(d.TaskModes, modes) {

@@ -102,3 +102,27 @@ func TestTraceDoesNotLogRequestOrAcceptClientRequestID(t *testing.T) {
 		t.Fatal("telemetry sink changed successful response")
 	}
 }
+
+func TestTraceAllowsFixedNativeActionTemplateButRejectsURLsAndQueryData(t *testing.T) {
+	const fixed = "POST /v1beta/models/{model}:streamGenerateContent"
+	for _, template := range []string{fixed, fixed + "?key=synthetic-secret", "POST https://example.invalid/v1beta/models/secret:streamGenerateContent", fixed + "\nsynthetic-secret", "POST /v1beta/models/%73ecret:streamGenerateContent"} {
+		t.Run(template, func(t *testing.T) {
+			var event Event
+			handler := Handler("sandbox-gateway", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				Route(r.Context(), template)
+				w.WriteHeader(http.StatusNoContent)
+			}), func(value Event) { event = value })
+			r := httptest.NewRequest(http.MethodPost, "/v1beta/models/synthetic-secret-model:streamGenerateContent?key=synthetic-secret-query", strings.NewReader("synthetic-secret-body"))
+			r.Header.Set("X-Goog-Api-Key", "synthetic-secret-capability")
+			handler.ServeHTTP(httptest.NewRecorder(), r)
+			want := "unmatched"
+			if template == fixed {
+				want = fixed
+			}
+			raw, _ := json.Marshal(event)
+			if event.Route != want || bytes.Contains(raw, []byte("synthetic-secret")) {
+				t.Fatalf("native action route accepted visitor data: %s", raw)
+			}
+		})
+	}
+}
