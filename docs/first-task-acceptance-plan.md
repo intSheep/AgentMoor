@@ -75,6 +75,8 @@ make test-first-task-model
    ```
 
    Service 为 `first-task-model.agentmoor.svc:8443`，模型 Pod 使用 `app: first-task-model`，不能使用网关的 `app: agentmoor`。guest 的 gateway-only NetworkPolicy 因此不会放行模型 Pod。夹具立即发送响应头和原生 `response.created`，再按 `--response-delay 8` 等待后续正文，给外部观察者时间抓取实际 CRI/Sentry；不改变业务答案或原生命令，也不超过网关等待响应头的上限。
+
+   可信模型夹具显式处理 SIGTERM 并关闭 listener，Pod 宽限期为 5 秒；正常删除仍等待 API 确认对象消失，不使用强制删除。这个夹具的退出设置不改变 guest 的终止或物理清理要求。
 5. 设置 `FIRST_TASK_MODEL=synthetic-first-task`，`FIRST_TASK_UPSTREAM=https://first-task-model.agentmoor.svc:8443/v1/responses`，模型 key 文件使用本轮随机 synthetic key。平台镜像的系统 CA 已含本轮公开 CA，因此原 `model.ca_file` 路径可验证该模型 leaf。按指南创建 Service，实际调用 `configure.py`，创建原有 Secret/ConfigMap，并应用渲染的 `platform.json`；不得重写 Deployment、PVC、RBAC 或 Worker Pod spec 绕过问题。
 6. 等平台 rollout，检查 PVC Bound 且非 root 进程可写、同一个 SA 实际具有 guest Pod 与追问 Job 权限、API/网关端口及 NetworkPolicy 选择器正确。然后实际 `kubectl create -f "$FIRST_TASK_DIR/config/initial-job.json"`。这个首轮 Job 必须来自生成器，不能假定已有 `produce` Job。
 7. 在执行客户端之前启动只读 guest 观察线程。观察应用命名空间的新 guest UID，在仍运行时通过 `SecurityProbe.runtime(namespace, name)` 获取实际 CRI sandbox 和 systrap Sentry，保留真实 `--overlay2=all:memory,size=512m`、进程与网络探针证据，并记录资源和只读根目录配置。不能仅保存 RuntimeClass 字段。观察者不得修改 Pod、再次调用 Agent CLI 或提供业务数据。

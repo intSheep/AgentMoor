@@ -3,6 +3,10 @@ import ast
 import http.client
 import json
 from pathlib import Path
+import selectors
+import socket
+import subprocess
+import sys
 import threading
 import unittest
 
@@ -112,6 +116,32 @@ class FirstTaskModelTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=2)
+
+    def test_fixture_process_exits_cleanly_on_kubernetes_sigterm(self):
+        program = """from first_task_model import make_server,serve_until_stopped
+with make_server(('127.0.0.1',0),'synthetic-signal-test-key') as server:
+ server.service_actions=lambda: print(server.server_port,flush=True)
+ serve_until_stopped(server)
+"""
+        child = subprocess.Popen([sys.executable, "-c", program], cwd=Path(__file__).parent,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            with selectors.DefaultSelector() as selector:
+                selector.register(child.stdout, selectors.EVENT_READ)
+                self.assertTrue(selector.select(timeout=5), "fixture did not start")
+                port = int(child.stdout.readline())
+            with socket.create_connection(("127.0.0.1", port), timeout=1):
+                pass
+            child.terminate()
+            _, error = child.communicate(timeout=3)
+            self.assertEqual(child.returncode, 0, error)
+            self.assertNotIn("Traceback", error)
+            with self.assertRaises(ConnectionRefusedError):
+                socket.create_connection(("127.0.0.1", port), timeout=1)
+        finally:
+            if child.poll() is None:
+                child.kill()
+            child.communicate(timeout=3)
 
     def test_rejects_missing_history_unknown_question_and_repeated_totals(self):
         original = body()["input"]

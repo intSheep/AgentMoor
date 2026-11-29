@@ -601,7 +601,14 @@ class FirstTaskSmoke:
         self.kube("delete", "rolebinding", "agentmoor-turn-jobs")
         self.kube("delete", "role", "agentmoor-turn-jobs")
         self.kube("delete", "pvc", "agentmoor-data", "--wait=true", "--timeout=90s")
+        fixture = json.loads(self.kube("get", "pod", "first-task-model", "-o", "json"))
+        lifecycle = json.loads(self.kube("exec", "first-task-model", "--", "python3", "-c",
+            "import json; s=dict(line.split(':',1) for line in open('/proc/1/status') if ':' in line); print(json.dumps({'pid':int(s['Pid']), 'name':s['Name'].strip(), 'sigterm_handler':bool(int(s['SigCgt'].strip(),16)&(1<<14))}))"))
+        require(lifecycle["pid"] == 1 and lifecycle["name"].startswith("python") and lifecycle["sigterm_handler"], "trusted model PID 1 lacks an actual SIGTERM handler")
+        self.result["model_fixture_lifecycle"] = {"pod_uid": fixture["metadata"]["uid"], "termination_grace_seconds": fixture["spec"]["terminationGracePeriodSeconds"], "process": lifecycle}
         self.kube("delete", "pod", "first-task-model", "--wait=true", "--timeout=30s")
+        require(not self.kube("get", "pod", "first-task-model", "--ignore-not-found", "-o", "json").strip(), "trusted model Pod remains after normal deletion")
+        self.result["model_fixture_lifecycle"]["pod_deleted_without_force"] = True
         self.kube("delete", "service", "first-task-model")
         self.kube("delete", "configmap", "first-task-model-code")
         self.kube("delete", "secret", "first-task-model-tls")
@@ -687,7 +694,7 @@ def model_manifest(image):
         {"apiVersion": "v1", "kind": "Service", "metadata": {"name": "first-task-model", "namespace": CONTROL},
          "spec": {"selector": {"app": "first-task-model"}, "ports": [{"port": 8443, "targetPort": 8443}]}},
         {"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "first-task-model", "namespace": CONTROL, "labels": {"app": "first-task-model"}},
-         "spec": {"automountServiceAccountToken": False, "restartPolicy": "Never",
+         "spec": {"automountServiceAccountToken": False, "restartPolicy": "Never", "terminationGracePeriodSeconds": 5,
                   "securityContext": {"runAsNonRoot": True, "runAsUser": 65532, "runAsGroup": 65532, "fsGroup": 65532,
                                       "seccompProfile": {"type": "RuntimeDefault"}},
                   "containers": [{"name": "model", "image": image, "imagePullPolicy": "IfNotPresent",

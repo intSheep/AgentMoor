@@ -13,6 +13,7 @@ import io
 import json
 import os
 import re
+import signal
 import ssl
 import stat
 import time
@@ -214,6 +215,16 @@ def make_server(address, key, model="synthetic-first-task", response_delay=0):
     return server
 
 
+def serve_until_stopped(server):
+    # The trusted fixture runs as container PID 1. Give Kubernetes SIGTERM an
+    # explicit handler so deletion closes the listener without waiting for the
+    # container's grace period and subsequent SIGKILL.
+    def stop(*_):
+        raise SystemExit(0)
+    signal.signal(signal.SIGTERM, stop)
+    server.serve_forever()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
@@ -230,7 +241,7 @@ def main():
     context.load_cert_chain(options.tls_cert, options.tls_key)
     with make_server((options.host, options.port), shared_key(options.key_file), options.model, options.response_delay) as server:
         server.socket = context.wrap_socket(server.socket, server_side=True)
-        server.serve_forever()
+        serve_until_stopped(server)
 
 
 if __name__ == "__main__":
