@@ -178,9 +178,6 @@ class FirstTaskModel(BaseHTTPRequestHandler):
         print("FIRST_TASK_MODEL " + json.dumps({"round": answer.round, "csv_sha256": answer.csv_sha256,
               "answer_sha256": hashlib.sha256(answer.text.encode()).hexdigest(),
               "prior_answers_verified": answer.prior_answers}), flush=True)
-        # Optional trusted deployment delay lets an external observer capture
-        # the real guest CRI/Sentry while the unchanged native CLI awaits SSE.
-        time.sleep(self.server.response_delay)
         ident = uuid.uuid4().hex
         item = {"id": "msg_" + ident, "type": "message", "role": "assistant", "status": "completed",
                 "content": [{"type": "output_text", "text": answer.text, "annotations": []}]}
@@ -192,13 +189,20 @@ class FirstTaskModel(BaseHTTPRequestHandler):
                   ("response.output_text.delta", {"output_index": 0, "content_index": 0, "item_id": item["id"], "delta": answer.text}),
                   ("response.output_item.done", {"output_index": 0, "item": item}),
                   ("response.completed", {"response": response})]
-        data = "".join("event: " + name + "\ndata: " + json.dumps({"type": name, "sequence_number": index, **value}) + "\n\n"
-                       for index, (name, value) in enumerate(events)).encode()
+        chunks = [("event: " + name + "\ndata: " + json.dumps({"type": name, "sequence_number": index, **value}) + "\n\n").encode()
+                  for index, (name, value) in enumerate(events)]
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Length", str(sum(map(len, chunks))))
         self.end_headers()
-        self.wfile.write(data)
+        self.wfile.write(chunks[0])
+        self.wfile.flush()
+        # Keep the real native process alive for trusted CRI/Sentry observers
+        # after promptly sending headers and a valid native SSE created event.
+        # Delaying headers would exceed the unchanged gateway's five-second
+        # header deadline instead of modelling an active response stream.
+        time.sleep(self.server.response_delay)
+        self.wfile.write(b"".join(chunks[1:]))
 
 
 def make_server(address, key, model="synthetic-first-task", response_delay=0):

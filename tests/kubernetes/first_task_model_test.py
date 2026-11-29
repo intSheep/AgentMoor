@@ -86,6 +86,33 @@ class FirstTaskModelTests(unittest.TestCase):
                 value["input"].append(message("user", CONTEXT))
                 value["input"].append(message("user", QUESTIONS[index]))
 
+    def test_delayed_native_stream_sends_headers_and_created_before_wait(self):
+        # Match the real fixture's 8s observation window and the production
+        # gateway's unchanged 5s response-header deadline.
+        server = make_server(("127.0.0.1", 0), KEY, response_delay=8)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+        try:
+            connection.request("POST", "/v1/responses", json.dumps(body()),
+                               {"Authorization": "Bearer " + KEY, "Content-Type": "application/json"})
+            transport = connection.sock
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.readline(), b"event: response.created\n")
+            first = response.readline()
+            self.assertEqual(json.loads(first[6:])["type"], "response.created")
+            transport.settimeout(10)
+            rest = response.read()
+            events = [json.loads(line[6:]) for line in rest.decode().splitlines() if line.startswith("data: ")]
+            self.assertEqual(events[-1]["type"], "response.completed")
+            self.assertEqual(events[-1]["response"]["output"][0]["content"][0]["text"], EXPECTED[0])
+        finally:
+            connection.close()
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
     def test_rejects_missing_history_unknown_question_and_repeated_totals(self):
         original = body()["input"]
         cases = [
