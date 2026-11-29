@@ -135,10 +135,13 @@ def _kimi_reply(handler, body):
     assert business and kimi_operation(business[0][1]) == "produce"
     start, question = business[-1]
     operation = kimi_operation(question)
-    # A report tool may advertise an optional policy even in file mode. The
-    # actual native loader in the closed tool set distinguishes Skill mode.
-    skill = "Skill" in functions
-    assert not skill or "policy" in functions["mcp__report__render"]["parameters"].get("properties", {})
+    # Optional policy alone is still file mode. A required policy without a
+    # native loader is the real missing-pin control: call MCP with an explicit
+    # missing value so its failure, rather than local schema rejection, occurs.
+    native_skill_activation = "Skill" in functions
+    parameters = functions["mcp__report__render"]["parameters"]
+    requires_policy = "policy" in parameters.get("required", [])
+    assert not (native_skill_activation or requires_policy) or "policy" in parameters.get("properties", {})
     calls, returned = {}, {}
     for position, message in enumerate(messages[start:], start):
         for call in message.get("tool_calls", []):
@@ -151,7 +154,9 @@ def _kimi_reply(handler, body):
     renders = [(identity, call) for identity, call in calls.items() if call["name"] == "mcp__report__render"]
     assert len(renders) <= 1
     args = {"operation": operation}
-    if skill:
+    if requires_policy:
+        args["policy"] = "missing-native-skill"
+    if native_skill_activation:
         loaders = [(identity, call) for identity, call in calls.items() if call["name"] == "Skill"]
         assert len(loaders) <= 1
         if not loaders:
@@ -178,7 +183,7 @@ def _kimi_reply(handler, body):
         assert call["args"] == args and identity in returned
         value = returned[identity]["text"].strip()
         written = value == "written" or re.fullmatch(r"Wall time: [0-9.]+ seconds\nwritten", value) is not None
-        print(("SKILL_MODEL " if skill else "FILE_MODEL ") + operation + (" written" if written else " failed"), flush=True)
+        print(("SKILL_MODEL " if native_skill_activation or requires_policy else "FILE_MODEL ") + operation + (" written" if written else " failed"), flush=True)
         # Keep the real negative: native may say done after a durable tool error.
         # The adapter plus independent Session oracle must still reject it.
         return emit(handler, body["model"], text="done")

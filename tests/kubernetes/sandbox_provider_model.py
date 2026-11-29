@@ -218,6 +218,7 @@ def make_server(address, key, adapter="codex"):
 
 def check():
     """Real loopback HTTP dispatch/auth smoke; TLS is checked by the E2E run."""
+    import contextlib
     import threading
     import copy
     import html
@@ -396,6 +397,29 @@ def check():
         assert kimi_chat(value)["content"] == "done"
         value["messages"][-1]["content"] = "Wall time: 0.001 seconds\nsynthetic report failed: FileNotFoundError"
         assert kimi_chat(value)["content"] == "done", "model must expose the native error/done false-success control"
+
+        # Actual file MCP can advertise optional policy. It must neither load a
+        # Skill nor invent a policy. The missing-pin MCP instead requires policy
+        # without advertising a loader; reach that tool and preserve error/done.
+        optional_policy = kimi_body(question)
+        parameters = optional_policy["tools"][0]["function"]["parameters"]
+        parameters["properties"]["policy"] = {"type": "string"}
+        parameters["required"] = ["operation"]
+        call, = kimi_chat(optional_policy)["tool_calls"]
+        assert call["function"]["name"] == render and json.loads(call["function"]["arguments"]) == {"operation": "produce"}
+        native_tool(optional_policy, call, "written")
+        assert kimi_chat(optional_policy)["content"] == "done"
+        missing_pin = kimi_body(question)
+        parameters = missing_pin["tools"][0]["function"]["parameters"]
+        parameters["properties"]["policy"] = {"type": "string"}
+        parameters["required"] = ["operation", "policy"]
+        call, = kimi_chat(missing_pin)["tool_calls"]
+        assert call["function"]["name"] == render and json.loads(call["function"]["arguments"]) == {"operation": "produce", "policy": "missing-native-skill"}
+        native_tool(missing_pin, call, "Wall time: 0.001 seconds\nsynthetic report failed: no assigned skill")
+        captured = io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            assert kimi_chat(missing_pin)["content"] == "done"
+        assert "SKILL_MODEL produce failed" in captured.getvalue(), "missing-pin must record the failed native tool, even when model says done"
 
         value = kimi_body(question, skill=True)
         call, = kimi_chat(value)["tool_calls"]

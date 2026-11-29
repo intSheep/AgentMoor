@@ -28,6 +28,8 @@
 
 隔离启动器传入受信 `Environment.Model`，协议固定为 Chat Completions。模型、端点、输出上限、CA 和报告工具均由部署配置决定，SaaS 任务不接收这些原生参数。原生命令行与 MCP 只继承明确允许的环境变量；模型密钥是本轮网关 capability，平台共享密钥留在执行区外。MCP 不以“同名变量设置为空字符串”冒充凭据不存在。
 
+普通受信 Worker 的直接执行路径目前只支持文本；文件和 Skill 任务通过已验证的隔离启动器运行。SDK 自建受信启动器调用文件接口时也必须明确分配 ControlDir，环境变量兼容配置不会自动补齐这个目录。
+
 受信本地开发的兼容路径使用 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`KIMI_MODEL`、`NODE_EXTRA_CA_CERTS` 和 `KIMI_FILE_TOOL`；默认模型为 `gpt-4.1`，输出上限 2048。这个路径不提供不可信任务的生产隔离能力。新增 `Environment.ControlDir` 的 SDK 迁移见[未发布预览说明](releases/unreleased-preview.md)。
 
 ```sh
