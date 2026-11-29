@@ -1,6 +1,6 @@
 # 仓库外 Adapter 起步示例
 
-这个独立 Go 模块固定使用已发布的 `github.com/intSheep/AgentMoor v0.1.0-alpha.2`，没有 `replace`。它展示一个合成 Notebook 格式如何仅通过公开 `sdk` 和 `sdk/contracttest` 接入资产流程，不需要导入 AgentMoor 的 `internal/`。
+这个独立 Go 模块固定使用已发布的 `github.com/intSheep/AgentMoor v0.1.0-alpha.3`，没有 `replace`。它展示一个合成 Notebook 格式如何仅通过公开 `sdk` 和 `sdk/contracttest` 接入资产流程，不需要导入 AgentMoor 的 `internal/`。
 
 这是维护者编写的起步包，不是真人第三方接入证据，也不表示支持一个新的厂商 CLI。它不执行模型或命令、不实现任务接口，没有 CLI/集群隔离支持声明。
 
@@ -18,7 +18,7 @@ GOENV=off GOWORK=off GOTOOLCHAIN=local go list -m -json github.com/intSheep/Agen
 GOENV=off GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=1 go test -mod=readonly -race -count=1 -v ./...
 ```
 
-第一条 Go 命令应报告 `Path` 为 `github.com/intSheep/AgentMoor`、`Version` 为 `v0.1.0-alpha.2`，且没有 `Replace`。测试应真正执行并通过：
+第一条 Go 命令应报告 `Path` 为 `github.com/intSheep/AgentMoor`、`Version` 为 `v0.1.0-alpha.3`，且没有 `Replace`。测试应真正执行并通过：
 
 - `TestNotebookRegistryAndDiscovery`：注册、专属工作区标记及 Skill 发现；只有共享 Skill 目录时不识别为 Notebook。
 - `TestNotebookAssetContract/notebook-files`：公共资产 suite，经 HTTP 验证 Session、Skill、Workspace、Artifact 原字节往返、固定旧版本、新路径恢复与公共拒绝反例。日志应含 `ADAPTER_CONTRACT mechanism=filesystem`、`four_assets=true old_versions=true`。
@@ -35,6 +35,6 @@ GOENV=off GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=1 go test -mod=readonly -race
 
 实现自己的格式时替换这些规则、ID、版本与 `Prepare` 夹具，声明实际支持的能力。`TaskModes` 和 `TestedRuntime` 在本例中为空；不要为了通过编译添加未实现的任务方法。资产保存和恢复由公共 runner 检查，不由 `Prepare` 返回通过标记。
 
-SDK 当前仍是 0.x 预览。固定版本并查看[SDK 指南](https://github.com/intSheep/AgentMoor/blob/main/docs/adapter-sdk.md)后再升级；此模块测试的是已发布版本，不是 checkout 中尚未发布的 SDK 改动。测试使用合成数据；不得把真实会话、客户文件或凭据提交到仓库。
+SDK 当前仍是 0.x 预览。alpha3 的发布模块与远程来源验证见[发布证据](https://github.com/intSheep/AgentMoor/blob/main/docs/evidence/sdk-alpha3-release-2026-11-29.json)；本起步包仍只声明资产能力，不运行新增 Code 或模型接口。固定版本并查看[SDK 指南](https://github.com/intSheep/AgentMoor/blob/main/docs/adapter-sdk.md)后再升级；此模块测试的是已发布版本，不是 checkout 中尚未发布的 SDK 改动。测试使用合成数据；不得把真实会话、客户文件或凭据提交到仓库。
 
 跑通后按[独立接入报告模板](https://github.com/intSheep/AgentMoor/blob/main/.github/ISSUE_TEMPLATE/adapter-integration.md)记录自己的版本、实际命令、结果和遇到的阻碍。示例的通过记录不能代替你自己的能力验收。新增真实 CLI 任务能力时，还需要按[任务契约](https://github.com/intSheep/AgentMoor/blob/main/docs/task-contract.md)与仓库规定完成固定版本原生往返及集群测试。

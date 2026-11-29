@@ -62,3 +62,9 @@ SDK 仍为 0.x；[下一次不可变预览发布](https://linear.app/intsheep/is
 [INT-113](https://linear.app/intsheep/issue/INT-113) 的 `0332a34` 已完成两公开客户端 `--resume`、准确请求/UUID/完整父版本持久化与冲突拒绝。已冻结终态只补下载，不因服务器随后 404 重新提交；合法长远端资产身份与严格本地文件路径分开验证。真实 HTTPS 故障、平台 HTTP 原子父版本竞争、PG/S3 及默认八 Agent 32/16 回归分别通过，范围见[恢复指南](client-resume.md)和[证据](evidence/client-resume-2026-11-29.json)。
 
 合并后继续 INT-115：以根模块的新 0.x 标签发布代码接口和迁移说明，保留全部旧标签；再补固定 CLI 下载进度和 Goose 接入。真实模型与 INT-99 独立用户反馈继续保持各自验收门槛。
+
+## 2026-11-29 UTC：SDK alpha3 已公开发布
+
+[v0.1.0-alpha.3](https://github.com/intSheep/AgentMoor/releases/tag/v0.1.0-alpha.3) 固定根模块提交 `f76762b`，包含新的模型、控制目录、代码任务和有界双流接口。公共 Go proxy/sumdb、空缓存、无本地替换的仓库外消费者通过；42 份选定 SDK/core 源的路径集合、字节及实际 Origin.Hash 与发行提交一致。四份发行材料匿名 HTTPS 下载校验一致，旧标签和资产身份保留。公开起步包跟进固定 alpha3，详细范围见[发布证据](evidence/sdk-alpha3-release-2026-11-29.json)。这些维护者合成验收不替代 INT-99 真人接入，SDK 继续保持 0.x。
+
+之后继续 INT-116 首次下载进度、INT-117 Goose、INT-118 模型错误及时反馈和 INT-119 长命令等待；再推进 [INT-120 OpenCode 代码工作流](https://linear.app/intsheep/issue/INT-120)。当前八 Agent 的隔离报告流程与仅 Codex 已验的完整代码模式分别记录；后续逐个补真实项目修改、固定测试、跨 Pod 续轮和独立 gVisor 校验，不提前标支持。

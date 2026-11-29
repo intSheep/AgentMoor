@@ -297,3 +297,9 @@ Qwen adapter 0.1.0 固定 CLI 0.29.0、Node 24.22.3。最终实现 `da3bb9b5a923
 `0332a34` 已通过 fmt/check/demo 和实际 PG/S3 集成。最终源码包含 23 个真实本机 HTTPS 故障测试方法、29 个代码工作流控制、真实平台 HTTP 三轮正向检查与完整父版本竞争反例：旧父版本新 UUID 返回 409，零插入/调度/审计分配；原 UUID 仍按固定 Parent 重读。完整八 Agent 普通文本回归为 32 检查、16 次新 Pod 追问及八个活跃取消。
 
 本地已保存终态而服务器返回 404 时，两客户端均不再 PUT/POST，原文件 SHA 与 mtime 不变，未完成收据按原 Ref 补齐。HTTP fixture 只处理合成字节；其接受次数不当作真实原生执行证明。已有 CLI/gVisor 结果按原 source 保留。真实模型和独立用户反馈未增加通过声明。[使用与证据](client-resume.md)。
+
+## 2026-11-29 UTC：固定 SDK alpha3 的公开获取
+
+根模块 `v0.1.0-alpha.3` 固定 `f76762b`，公共 Go proxy/sumdb 的真实空缓存获取、无 replace、42 份选定源的完整路径集合与字节、实际 Origin.Hash 均通过核验。仓库外消费者的八个具名 pass 事件包含旧资产 3/3/1、可选新 API 与三个受信合成命令子项；无 CGO 核心构建和内部包特定拒绝通过，本次私有缓存清理完成。
+
+四份公开发行资产已匿名下载并核 SHA；这些 SDK/来源测试没有执行厂商 Agent、真实模型或客户项目，也不新增原生 gVisor 或真人第三方接入声明。[发行与起步包证据](evidence/sdk-alpha3-release-2026-11-29.json)。
