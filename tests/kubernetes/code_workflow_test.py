@@ -264,7 +264,11 @@ class HTTPFixture(BaseHTTPRequestHandler):
         self.server.calls.append(('POST',self.path,self.headers.get('Authorization')))
         raw=self.rfile.read(int(self.headers.get('Content-Length','0')))
         if self.path=='/v1/changes':
-            assert self.headers['Authorization']=='Bearer write-token';self.server.metadata=json.loads(raw);return self.respond({'id':'op1','upload':True})
+            assert self.headers['Authorization']=='Bearer write-token';self.server.metadata=json.loads(raw)
+            if not all(self.server.metadata.get(key) for key in ('name','origin')):
+                error=getattr(self.server,'metadata_error_body',b'invalid request or checksum\n')
+                self.send_response(400);self.send_header('Content-Length',str(len(error)));self.end_headers();self.wfile.write(error);return
+            return self.respond({'id':'op1','upload':True})
         assert self.path=='/v1/changes/op1/commit' and self.headers['Authorization']=='Bearer write-token';return self.respond({'id':'op1','version':1})
     def do_PUT(self):
         self.server.calls.append(('PUT',self.path,self.headers.get('Authorization')))
@@ -321,6 +325,19 @@ class CodeHTTP(unittest.TestCase):
             self.assertEqual([m['session_id'] for m in self.server.turn_messages],[self.server.session]*2)
             self.assertTrue(all(set(m)=={'session_id','message'} for m in self.server.turn_messages))
             self.assertTrue(all(token=='Bearer write-token' for method,path,token in self.server.calls if '/changes' in path))
+
+    def test_workspace_metadata_and_fixed_error_body_remain_explicit(self):
+        client=CodeClient(self.origin,'read-token','code-job',upload_token='write-token',trusted_test_http=True)
+        client.publish_initial();metadata=self.server.metadata
+        self.assertEqual(metadata['name'],'initial-source');self.assertEqual(metadata['origin'],'saas-http-client')
+        for field in ('name','origin'):
+            invalid={key:value for key,value in metadata.items() if key!=field}
+            with self.subTest(field=field),self.assertRaises(urllib.error.HTTPError) as caught:client.request('POST','/v1/changes',invalid,token='write-token')
+            self.assertEqual(caught.exception.agentmoor_safe_http,{'status':400,'method':'POST','route':'/v1/changes','body':'invalid request or checksum'})
+        self.server.metadata_error_body=b'sbx1.'+b'Z'*43+b' /Users/synthetic/Code/private\n'
+        with self.assertRaises(urllib.error.HTTPError) as caught:client.request('POST','/v1/changes',{},token='write-token')
+        self.assertEqual(caught.exception.agentmoor_safe_http['body'],'[unrecognized error body omitted]')
+        self.assertNotIn('sbx1',json.dumps(caught.exception.agentmoor_safe_http))
 
     def test_large_patch_is_allowed_but_exact_slot_limits_remain(self):
         client=_public.CodeClient(self.origin,'read-token',trusted_test_http=True)

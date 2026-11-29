@@ -47,7 +47,8 @@ class CodeClient:
     def publish_workspace(self,raw,key='initial/project'):
         assert isinstance(raw,bytes) and 0<len(raw)<=64<<20 and self.upload_token
         metadata={'kind':'workspace','id':key,'base_version':0,'adapter_version':'code-http-client.v1','runtime_version':'uploaded',
-                  'format':'workspace-tar.v1','media_type':'application/x-tar','completeness':'persisted-files','sha256':sha(raw),'size':len(raw)}
+                  'format':'workspace-tar.v1','media_type':'application/x-tar','name':'initial-source','origin':'saas-http-client',
+                  'completeness':'persisted-files','sha256':sha(raw),'size':len(raw)}
         ticket=json.loads(self.request('POST','/v1/changes',metadata,token=self.upload_token));route='/v1/changes/'+ticket['id']
         if ticket.get('upload'):self.request('PUT',route+'/content',raw,raw=True,token=self.upload_token)
         version=json.loads(self.request('POST',route+'/commit',token=self.upload_token))['version']

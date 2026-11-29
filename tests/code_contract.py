@@ -32,6 +32,19 @@ ENV_NAMES = ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'GEM
              'GH_TOKEN', 'GITHUB_TOKEN', 'COPILOT_GITHUB_TOKEN', 'GOOGLE_APPLICATION_CREDENTIALS',
              'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN', 'AGENTMOOR_TOKEN_FILE')
 
+SAFE_HTTP_ERRORS={400:b'invalid request or checksum\n',401:b'unauthorized\n',403:b'forbidden\n',
+                  404:b'asset or operation not found\n',409:b'version conflict\n',425:b'object has not been uploaded\n',
+                  422:b'operation is not configured for this allocation\n',500:b'platform operation failed\n',503:b'authentication unavailable\n'}
+
+
+def fixed_http_error(error,method,path):
+    """Expose only exact platform literals; never echo arbitrary error bodies."""
+    raw=error.read(513)
+    result={'status':error.code,'method':method,'route':urllib.parse.urlsplit(path).path}
+    if raw==SAFE_HTTP_ERRORS.get(error.code):result['body']=raw.decode().rstrip('\n')
+    else:result['body']='[unrecognized error body omitted]'
+    return result
+
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
@@ -175,6 +188,13 @@ class CodeClient(_public.CodeClient):
         self.initial = synthetic_project()
         self.saved = []
         self.spec = {'mode': 'code-turn.v1', 'instruction': 'CODE_CASE=repair Fix the existing Python sum bug. Preserve all original tests and run them.', 'input': '', 'output': 'delivery.tar'}
+
+    def request(self,method,path,body=None,raw=False,token=None):
+        try:return super().request(method,path,body,raw=raw,token=token)
+        except urllib.error.HTTPError as error:
+            error.agentmoor_safe_http=fixed_http_error(error,method,path)
+            error.close()
+            raise
 
     def publish_initial(self):
         self.spec['initial_workspace'] = self.publish_workspace(pack(self.initial))

@@ -251,7 +251,11 @@ class CodeSmoke(ProviderSmoke):
 
     def code_scenario(self,endpoint):
         scope=self.scopes['code'];client=CodeClient(endpoint,self.token(scope,'--submit'),scope['runtime'],ssl.create_default_context(cafile=str(self.ca)),upload_token=self.token(scope,'--write'))
-        initial_ref=client.publish_initial();client.submit();self.launch('code')
+        self.stage('upload_initial_customer_code_workspace')
+        initial_ref=client.publish_initial()
+        self.stage('submit_initial_customer_code_task')
+        client.submit();self.launch('code')
+        self.stage('three_real_isolated_code_rounds')
         source=next(name for name in client.initial if name.startswith('src/'))
         function,=re.findall(r'def (total_[0-9a-f]+)\(values\):',client.initial[source].decode())
         case={'module':Path(source).stem,'function':function,'extra':[31+secrets.randbelow(5000),-13,7]}
@@ -357,7 +361,9 @@ def main():
         try:
             smoke.prepare_tls();probe.prepare();probe.setup();smoke.execute(('code',));exit_code=0
         except Exception as error:
-            smoke.result['status']='failed';smoke.result['failure']={'type':type(error).__name__,'message':str(error)};smoke.diagnostics()
+            smoke.result['status']='failed';smoke.result['failure']={'type':type(error).__name__,'message':str(error)}
+            if hasattr(error,'agentmoor_safe_http'):smoke.result['failure']['http']=error.agentmoor_safe_http
+            smoke.diagnostics()
         finally:
             for label,cleanup in [('security',probe.clean_security),('code-images',smoke.clean)]:
                 try:cleanup()
