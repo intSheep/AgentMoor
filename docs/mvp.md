@@ -45,6 +45,14 @@ Pi 固定原生版本仍为 1.7.0，adapter 升为 0.2.0，新增文件任务和
 
 早期 Docker 缓存/官方包 TLS 下载、CA-as-leaf 兼容和缺 AKI 失败均保留。最终证书使用独立根 CA 与 CA:FALSE 叶证书，严格 TLS 预检先于建集群；原生 Codex 保留系统信任后端。独立普通 Docker 控制说明旧证书问题不属于 gVisor 故障。当前实际执行为 Linux ARM64，Linux x64 仅固定官方包摘要；模型为脚本端点，不推导真实模型质量或任意逃逸证明。[完整原始证据、源码与范围](evidence/pi-gvisor-execution-2026-11-29.json) · [部署](sandbox-provider.md#2026-11-29pi-与-codex-全场景)
 
+### 2026-11-29：OpenCode 0.4.0 强隔离
+
+固定 CLI 1.19.6 新增文件工具、显式 Skill 和 typed Chat 模型接线。macOS ARM64 标准原生往返、固定 rg 15.1.0 的真实 Go 文件/Skill 各三轮、两次销毁 HOME 恢复、项目配置/外部 Skill 拒绝及严格 TLS 正反例通过。独立合成反例依据固定版原生导入的去重规则，重现历史丢失后旧校验仍接受的盲点；修复后先验证原始全局身份，再立即导出与原始消息逐值比较，重复记录、丢消息/part、改文本/参数均实际拒绝，六轮真实原生和标准往返重新通过。
+
+源码 `7d0cb519fb527b20634404eaf73d6877420cab48` 的 OpenCode `PROVIDER_SCENARIO=all` 首轮通过：文件、Skill、文本各三轮新 gVisor Pod 同 ID 追问，取消约 1.261 秒，精确 UID 丢失/恢复、原 UUID 不新建 guest、缺 pin 失败且无成功资产/checkpoint。14 个真实 guest 均关联实际 CRI/Sentry 和停止清理；三份 Skill proof 验证九个私有路径、凭据、EROFS 和控制面超时拒绝，固定 v1 包在来源 head v2 后继续执行。文本 11 份旧版本字节复读保持。自有节点/临时标签独立确认清理，原有集群不变。
+
+本轮仍为 Linux ARM64 参考配置、SQLite/本地对象和脚本模型；Linux x64 仅固定官方摘要。单条原生导入/接续 JSON 为 32 MiB 上限，资产保留原字节，超限不截断。真实模型、生产 HA、任意逃逸及实等十五分钟自然到期另验。[配置、原生格式与范围](opencode-adapter.md) · [隔离部署](sandbox-provider.md#2026-11-29opencode-全场景)
+
 ## PRD 验收对应表
 
 | 条目 | 已实现行为 | 复验入口 |

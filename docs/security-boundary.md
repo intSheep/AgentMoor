@@ -34,6 +34,8 @@ Kubernetes 的 RuntimeClass、Pod 限制、RBAC、网络策略与资源额度共
 
 2026-11-29，Pi 适配器 0.2.0 已在同一参考提供方完成文件、Skill 与文本强隔离；Codex 也在同一最终源码重新验收。两个 Agent 各 14 个实际 guest 的允许、拒绝、取消与清理来源见[多运行时验收](sandbox-provider.md#2026-11-29pi-与-codex-全场景)。其他 CLI 仍按固定版本逐个推进，未匹配隔离能力时继续拒绝。
 
+同日，OpenCode 适配器 0.4.0 / CLI 1.19.6 在源码 `7d0cb51` 完成同一全场景验收：14 个实际 gVisor guest，文件、固定 Skill、文本各三轮原 ID 接续，取消、精确 guest 丢失后恢复及缺 pin 拒绝。原生导入前后直接核对原始历史，避免去重丢消息后仍报告成功。[OpenCode 部署与实际范围](opencode-adapter.md)
+
 ## Roadmap 进度
 
 组件行保留各自交付时的验收范围；完整接线后的当前能力以 INT-81 的提供方验收为准。

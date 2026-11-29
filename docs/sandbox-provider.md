@@ -50,6 +50,12 @@ Pi 模型上游使用 `model.upstream_url: "https://<部署方模型服务>/v1/c
 
 Pi 文件模式只开放原生 `read` 与固定 `report.render`，通过显式 pins 读取原始 Skill 并让工具执行包内脚本。文本模式继续关闭工具并拒绝 pins。原生事件、实际工具结果、新普通文件和最终 settled 都必须成功；模型只回答 done 不算交付。[Pi 配置与专项复验](pi-adapter.md)
 
+### OpenCode 1.19.6
+
+OpenCode 适配器 0.4.0 的 `execution.scope.adapter` 为 `opencode`，`runtime_executable` 指向固定 image 内的原生程序。image 还须预装校验过的 rg 15.1.0 和公开网关 CA；需要文件任务时，`file_tool` 指向部署选定的 stdio MCP。原生程序使用内置 compatible provider 和私有配置，模型上游固定为 `https://<部署方模型服务>/v1/chat/completions`；token 上限按同一 Chat 协议规则收紧。不能直接套用受信文本入口的内置 OpenAI/Responses 配置。
+
+文件模式只启用固定 `report_render` 和显式 pin 的原生 `skill`；项目配置、外部 Skill 与外部插件关闭，npm 安装使用离线模式，受信网络策略禁止访问外网补依赖。原始 export JSON 不转换格式；导入前拒绝重复或异属记录，导入后立即导出并逐值核对原始消息，再执行新回合。单条原生导入/接续 JSON 最大 32 MiB，超限明确拒绝。文本模式不启用工具并拒绝 pins。[OpenCode 详细配置、升级与复验](opencode-adapter.md)
+
 ## 可信 Worker 配置
 
 参考 [sandbox-worker.example.json](../deploy/kubernetes/sandbox-worker.example.json)。配置必须同时指定 `execution_policy: "untrusted-isolated.v1"` 和 `isolated_provider: "kubernetes-gvisor.v1"`，使用 HTTPS，省略 `runtime_cli`、`sessions`、`native_sessions` 和 `artifact_session`。版本约束可选，但必须与内置适配器验证过的固定版本一致。凭据文件和 StateDir 留在可信 Worker 的挂载中。
@@ -116,3 +122,9 @@ QUOTA_OUTPUT=/absolute/new/quota.json make test-k8s-sandbox-quota
 本轮模型网关增加部署固定的 Chat Completions 协议；Worker、guest 与控制面只为明确声明隔离能力的适配器分配执行，其他现有 CLI 继续逐项验收。原生参数和 Skill 布局留在各自 adapter，可信 Worker 不运行 CLI。模型共享密钥留在网关外侧，guest 只接收本轮限权访问。
 
 原生 Codex 的额外 CA 环境变量会切换 TLS 后端；独立普通 Docker 正反例重现了旧 CA-as-leaf 证书的兼容问题。本轮保留 Codex 原有系统信任路径，夹具另修正为真正 Root CA 和 CA:FALSE 叶证书，补齐 SKI/AKI，并在创建节点前执行严格链校验。`make check` 的真实回环 TLS 用正确 CA 成功、错误 CA 拒绝，未关闭证书验证。初始构建与证书失败均保留，不当作新的隔离通过。[完整证据及原始归档](evidence/pi-gvisor-execution-2026-11-29.json)
+
+## 2026-11-29：OpenCode 全场景
+
+固定源码 `7d0cb519fb527b20634404eaf73d6877420cab48` 的 `PROVIDER_AGENT=opencode PROVIDER_SCENARIO=all` 首轮通过，使用 OpenCode 1.19.6、rg 15.1.0 和脚本 Chat 模型。文件、固定 Skill、文本各三轮新 gVisor Pod，原生 ID、旧消息与固定版本保持；另验证执行中取消（约 1.261 秒）、精确 UID guest 丢失及恢复、原 UUID 重投不新建 guest、缺 pin 真实工具失败且无成功资产/checkpoint。三份 Skill proof 覆盖私有文件、凭据环境、只读根及两个控制面端口超时拒绝；文本另复读 11 份旧资产。
+
+共 14 个真实 guest，各有实际 Pod/CRI/Sentry 及删除检查。最终专属节点、外部 fixture 和三个临时 image tag 经独立核实已清理，保留不含本轮 CA/密钥的 `agentmoor-validation-cache:provider-opencode-1.19.6` 公开依赖缓存；原有三个集群及节点身份保持。参考 Linux ARM64/containerd 2.4.2/runsc release-20261123.1/Calico 3.33 组合与有限 canary 的边界不变，未扩展为真实模型质量、任意逃逸、生产 HA 或自然到期验收。[适配器与本机反例](opencode-adapter.md)

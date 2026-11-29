@@ -1,6 +1,6 @@
 # OpenCode 适配器
 
-适配器 ID 为 `opencode`，版本 **0.4.0**，固定针对 **OpenCode 1.19.6**。支持文本、文件任务及按原生会话 ID 追问。当前已完成本机原生往返、Go 接线和 TLS 正反例；**OpenCode 的真实 gVisor 专项验收尚未执行**，不能据此运行生产不可信代码。
+适配器 ID 为 `opencode`，版本 **0.4.0**，固定针对 **OpenCode 1.19.6**。支持文本、文件任务及按原生会话 ID 追问，已在参考 Linux/gVisor 提供方完成真实文件、固定 Skill 和文本验收。模型仍使用无需密钥的脚本端点，实际范围见本页末尾。
 
 ## 会话与文件任务
 
@@ -63,4 +63,8 @@ make test-k8s
 
 专项 `all` 覆盖文件、固定 Skill、无工具文本，以及取消、guest 丢失后恢复和缺 pin 拒绝。必须记录不同 guest Pod UID 对应的真实 CRI/Sentry、原生执行、旧 ID/历史/pin 保留、控制面网络拒绝和自然停止清理。配置或 RuntimeClass 检查通过不能代替真实执行，也不把按 UID 删除 guest 的测试说成等待原期限自然到期。
 
-截至 2026-11-29，本轮已在 macOS ARM64 完成固定官方 1.19.6 二进制来源比对、标准原生往返、Go 文件/Skill 各三轮与两次销毁 HOME 后恢复、固定 rg 15.1.0 补验、项目 MCP 与外部 Skill 拒绝，以及正确 CA 通过、错误 CA 无模型 HTTP 请求的对照。原生事件和 raw export 使用合成业务保留为[包内解析夹具](../internal/adapters/opencode/testdata/native-1.19.6/provenance.json)。这些是本机接线证据；Linux gVisor 文件/Skill/文本执行、资源边界与清理，以及本次改动后的完整集群矩阵仍待实际运行并另记结果。
+截至 2026-11-29，本轮已在 macOS ARM64 完成固定官方 1.19.6 二进制来源比对、标准原生往返、Go 文件/Skill 各三轮与两次销毁 HOME 后恢复、固定 rg 15.1.0 补验、项目 MCP 与外部 Skill 拒绝，以及正确 CA 通过、错误 CA 无模型 HTTP 请求的对照。原生事件和 raw export 使用合成业务保留为[包内解析夹具](../internal/adapters/opencode/testdata/native-1.19.6/provenance.json)。独立合成反例依据固定版原生导入的去重规则，重现了历史丢失后仍被旧校验接受的盲点；修复后原始重复身份在导入前拒绝，导入丢失或改写消息、part、参数也会失败，真实六轮和标准恢复检查重新通过。
+
+源码 `7d0cb519fb527b20634404eaf73d6877420cab48` 的 `PROVIDER_SCENARIO=all` 在 Linux ARM64 首轮通过。文件、Skill、文本各三轮，使用三个不同 Pod 恢复原生 ID；共 14 个实际 gVisor guest。活跃工具取消约 **1.261 秒**，旧 checkpoint 和版本保持；按 UID 删除运行中 guest 后任务失败，原 UUID 重投不另建 guest，新 UUID 从旧成功结果恢复。缺 pin 真实工具失败，无成功资产或 checkpoint。
+
+三次 Skill 脚本 proof 核对九个私有路径不可读、共享凭据环境缺失、只读镜像写入 EROFS、主 API/Kubernetes API 两条连接超时；来源 head 升到 v2 后仍执行固定 v1 包。每轮核对实际 CRI、runsc/Sentry 和停止清理，最后独立确认自有节点、临时镜像标签已删除，原有集群不变。文本场景另复读 11 份旧资产字节。实际参考组合为 containerd 2.4.2、runsc release-20261123.1/systrap、Calico 3.33 和禁 swap 的专属节点；Linux x64 仅固定官方摘要，未执行本轮原生程序。真实模型质量、生产 HA、任意逃逸与实等十五分钟自然到期不属于本轮结论。

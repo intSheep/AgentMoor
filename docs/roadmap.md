@@ -1,12 +1,12 @@
 # AgentMoor 路线图
 
-文档版本：0.1 · 状态：提案。本文的 V1 / V2 是验收阶段，不是发行版本或 API 版本。
+文档版本：0.2 · 状态：持续交付，以 Linear 和实际验收记录为准。本文的 V1 / V2 是验收阶段，不是发行版本或 API 版本。
 
-**要解决的问题：** SaaS 能不能用同一套接口把任务交给原生 Agent，在计算实例销毁后，仍然可靠地取回交付物、继续同一段工作？当前优先把 **Codex 完整跑通**，再扩大支持范围。
+**要解决的问题：** SaaS 能不能用同一套接口把任务交给原生 Agent，在计算实例销毁后，仍然可靠地取回交付物、继续同一段工作？当前推进更多 Agent 的不可信执行、SDK 0.x 预览和真实集成者的首次使用体验。
 
 ## 从哪里开始
 
-- **现在可跑：** 检出 [`v0.1.0-alpha.1`](https://github.com/intSheep/AgentMoor/releases/tag/v0.1.0-alpha.1)，按 [README](../README.md#quick-start) 安装依赖，执行 `make demo`，看见四条 `v1` 记录和 `Workspace restored and verified.`。这只演示本机资产保存和恢复，不执行 Agent 任务。
+- **现在可跑：** 检出已发布的 [`v0.1.0-alpha.2`](https://github.com/intSheep/AgentMoor/releases/tag/v0.1.0-alpha.2)，按 [README](../README.md#quick-start) 安装依赖，执行 `make demo`，看见四条 `v1` 记录和 `Workspace restored and verified.`。这只演示本机资产保存和恢复，不执行 Agent 任务。最新 Agent 能力按 `main` 的验收矩阵选择，旧标签保留各自历史范围。
 - **现在可验证集群契约：** 按 [任务契约](task-contract.md#一条命令复验) 安装依赖，执行 `make test-k8s AGENT=codex`。它会启动一次性 kind 集群，走 SaaS HTTP 接口，用原生 CLI 和模拟模型验证交付、追问和取消。不是文件工具工作流，也不需要真实模型账户。主机需要 Go 1.27.4、C 编译器、Make、Docker、kind、kubectl、Python 3 和 OpenSSL；首次拉镜像或安装固定 CLI 版本仍需联网。
 - **下一版 Quick Start 的目标：** 在一台满足依赖的干净机器上，面向 SaaS 集成者给出两条独立路径：不需要密钥的集群验收，以及凭自己模型凭据运行的真实文件示例。每条路径有前置依赖、可复制命令、可验算输出、失败时的第一条排查命令和清理步骤；文档不要求读测试源码才能跑通。先检查依赖、Docker 是否可用、以及各阶段失败点；分别记录冷启动（含拉取）和暖启动耗时，不承诺未经实测的启动时间。输出可分享的脱敏证明：三个不同 Pod UID、原生会话 ID 的稳定替代标识及适配器类型、产物 SHA-256。预构建二进制和镜像是后续优化，不是当前依赖。
 
@@ -21,7 +21,7 @@
 | P2 | 多租户隔离、凭据治理与审计 | [Linear INT-59](https://linear.app/intsheep/issue/INT-59) 已在首版自主管 Linux/gVisor 边界内完成：授权/轮换、独立不可信执行、网络资源、停止证明与仅运维审计；PR29 完成实际 PG/S3 隔离提供方与两次 API 重建组合。真实模型按用户安排后补，HA/任意逃逸/全部 CLI 隔离仍不属本次结论。[边界与分项](security-boundary.md) · [持久组合](sandbox-persistent-acceptance.md) |
 | P3 | 适配器扩展契约 | [Linear INT-60](https://linear.app/intsheep/issue/INT-60) 进行中；INT94/95 已交付[共用契约工具](adapter-contract.md)与[Go SDK](adapter-sdk.md)，INT97 发布 `v0.1.0-alpha.2` 并通过真实远程验收，INT98 补起步包和反馈模板。按用户继续扩展 Agent 的要求，INT100/101 新增 [Pi 1.7.0](pi-adapter.md) 与 [Kimi Code 2.8.1](kimi-adapter.md)，逐项原生/集群验收后完成默认六 CLI 矩阵。INT99 继续收集真实独立接入反馈，之后评审 1.0；维护者或 agent 演练不替代该门槛。 |
 
-**给贡献者的第一批切入点：** 先实现无模型密钥的文件工具契约与外部验算脚本；其次补齐 Quick Start 和失败排查；随后为后端组合增加可切换的集群 fixture。每个 PR 说明变更影响的适配器/后端、可重放命令、以及还没验证的组合。真实模型运行留给可控环境，不让外部贡献者因缺少密钥无法完成基本验收。
+**给贡献者的切入点：** 从[独立 SDK 起步包](../examples/sdk-adapter/README.md)接入自己的适配器，或用真实业务场景验证公开 HTTP、原生会话恢复和失败排查。Qwen Code、Copilot CLI 的固定版本接入与代码编辑工作流见下方待办。每个 PR 说明影响的适配器/后端、可重放命令及未验证组合；无需模型密钥的合成验收保留，真实模型结果单独记录。
 
 **暂不做：** 跨 CLI 原生会话迁移、实时迁移执行中的进程、取消后回滚外部副作用、通用 Agent 平台或调度器、免配置生产级多租户部署。保留当前首轮 Worker 由部署方配置的边界，除非出现明确的集成需求。功能未通过矩阵前不提升为支持承诺。
 
@@ -30,3 +30,11 @@
 `89c3c155` 的 `make test-k8s-v2` 在同一 kind 集群与 Codex 镜像下依次完成 PG/S3 文件、固定 Skill 和发布故障/真实失联；queued API 重启、执行中原 UUID 重投、八个发布前后故障与三次耗尽恢复、SIGKILL 137 后的生产 900 秒期限、新 Pod 恢复，以及三场景合法外租户对全部旧固定版本拒读均通过。`make fmt/check/demo` 和同源码四 CLI 默认文本矩阵也通过。失败的 `54cb556` 整套测试及已修复的转发日志背压单独保留来源。[完整证据与边界](verification-matrix.md#2026-11-26-utc完整-v2-套件通过)。
 
 P1 的资产生命周期、冻结发布重试、历史引用保护和可选增量上传已有文档、故障与性能证据。下一阶段按 Linear 推进 P2 授权、凭据治理、资源/网络边界和审计；现有 HTTP 角色及四维作用域矩阵已完成。客户代码和第三方 Skill 按不可信代码做强隔离的产品边界已确定，真实模型继续按用户安排后补。
+
+## 2026-11-29：Agent 隔离覆盖与真实使用
+
+[INT-102](https://linear.app/intsheep/issue/INT-102) 按 Pi、OpenCode、Claude Code、Gemini CLI、Kimi Code 逐项扩展不可信执行，每项独立验收、PR、合并后继续。Pi 已通过并合并；[OpenCode](opencode-adapter.md) 的源码 `7d0cb51` 已完成 14 个真实 gVisor guest 全场景及完整六 CLI 回归，交付记录随 PR 更新。未完成的适配器继续拒绝隔离执行。真实模型按既定安排后补，普通文本矩阵不能代替 gVisor 证据。
+
+从实际集成者视角补三项需求：[INT-105](https://linear.app/intsheep/issue/INT-105) 已合并清晰的 checkpoint 未就绪原因；[INT-104](https://linear.app/intsheep/issue/INT-104) 正实际演练从部署到三轮公开任务的起步包，并修复首用发现的构建、日志与接线问题；[INT-112](https://linear.app/intsheep/issue/INT-112) 将验证修改项目、执行原生测试和跨 Pod 继续修复，不能用报告脚本替代代码开发验收。
+
+热门运行时候选为 [Qwen Code](https://linear.app/intsheep/issue/INT-106) 与 [Copilot CLI](https://linear.app/intsheep/issue/INT-107)，先做固定版本原生探针，再按相同集群门槛接入测试。SDK 仍为 0.x；[真实独立接入反馈](https://linear.app/intsheep/issue/INT-99)到位后才评审 1.0，维护者和 agent 演练不替代该门槛。
