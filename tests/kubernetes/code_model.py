@@ -12,6 +12,7 @@ import time
 import uuid
 
 from code_contract import ENV_NAMES, strict_json
+from code_capture import CaptureStore
 
 TEST_COMMAND = '/usr/local/bin/python3 -I -m unittest discover -s tests -v'
 READ_PROGRAM = ("import json,os,pathlib;print(json.dumps({'probe_files':{str(p):p.read_text() for d in ('src','tests') "
@@ -162,29 +163,64 @@ def frames(model,item):
 class CodeModel(BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def log_message(self,*args):pass
+    def capture(self,suffix,raw,json_value=False):
+        store=getattr(self.server,'capture',None)
+        if store is None or self.capture_id is None:return
+        try:
+            if json_value:store.put_json(self.capture_id+suffix,raw)
+            else:store.put(self.capture_id+suffix,raw)
+        except Exception as error:
+            try:store.fail('model-wire-capture',type(error).__name__)
+            except Exception:pass
+
+    def write_sse(self,raw,partial=False):
+        try:
+            count=self.wfile.write(raw);self.wfile.flush()
+        except Exception:
+            self.capture('.prepared.sse',raw)
+            self.capture('.response-meta.json',{'http_status':200,'server_write_completed':False,'stream_complete':False,'capture_kind':'prepared-not-confirmed'},True)
+            raise
+        self.capture('.partial.sse' if partial else '.response.sse',raw)
+        self.capture('.response-meta.json',{'http_status':200,'server_write_completed':True,'write_bytes':count,'stream_complete':not partial,'capture_kind':'server-write-completed'},True)
+
     def do_POST(self):
+        self.capture_id=None
         if self.path!='/v1/responses':return self.send_error(404)
         if self.headers.get_all('Authorization')!=['Bearer '+self.server.key] or any(self.headers.get_all(k) for k in ('X-Api-Key','X-Goog-Api-Key','Cookie','Proxy-Authorization')):return self.send_error(401)
         try:
             lengths=self.headers.get_all('Content-Length');assert len(lengths)==1 and not self.headers.get('Transfer-Encoding')
             size=int(lengths[0]);assert 0<size<=8<<20
-            body=strict_json(self.rfile.read(size));item=next_item(body,require_gateway_budget=True)
+            raw_body=self.rfile.read(size)
+            store=getattr(self.server,'capture',None)
+            if store is not None:
+                with store.lock:
+                    sequence=getattr(self.server,'capture_sequence',0);self.server.capture_sequence=sequence+1
+                self.capture_id='request-'+str(sequence).zfill(6)
+                self.capture('.body.json',raw_body)
+                self.capture('.request-meta.json',{'authorization_count':len(self.headers.get_all('Authorization',[])),
+                    'bearer_matches':self.headers.get_all('Authorization')==['Bearer '+self.server.key],
+                    'alternate_auth_present':any(self.headers.get_all(k) for k in ('X-Api-Key','X-Goog-Api-Key','Cookie','Proxy-Authorization'))},True)
+            body=strict_json(raw_body);item=next_item(body,require_gateway_budget=True)
             print('CODE_MODEL_BUDGET max_output_tokens=2048',flush=True)
-        except (AssertionError,KeyError,ValueError,TypeError,IndexError):return self.send_error(400)
+        except (AssertionError,KeyError,ValueError,TypeError,IndexError):
+            self.capture('.response-meta.json',{'http_status':400,'sse_bytes':0},True)
+            return self.send_error(400)
         if item is None:
             # Response headers precede the hold; retain the production header timeout.
             self.send_response(200);self.send_header('Content-Type','text/event-stream');self.end_headers()
-            self.wfile.write(frames(body['model'],{'type':'message','id':'msg_hold','role':'assistant','status':'completed','content':[]}).split(b'\n\n',1)[0]+b'\n\n');self.wfile.flush()
+            self.write_sse(frames(body['model'],{'type':'message','id':'msg_hold','role':'assistant','status':'completed','content':[]}).split(b'\n\n',1)[0]+b'\n\n',partial=True)
             print('CODE_MODEL_HOLD native command active',flush=True);time.sleep(120);return
         raw=frames(body['model'],item)
-        self.send_response(200);self.send_header('Content-Type','text/event-stream');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+        self.send_response(200);self.send_header('Content-Type','text/event-stream');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.write_sse(raw)
 
 
 def main():
     parser=argparse.ArgumentParser(__doc__);parser.add_argument('--listen',default='0.0.0.0');parser.add_argument('--port',type=int,default=8443)
     parser.add_argument('--tls-cert',required=True);parser.add_argument('--tls-key',required=True);parser.add_argument('--upstream-key-file',required=True)
+    parser.add_argument('--capture-dir',type=Path,help='trusted fixture-only private raw capture directory')
     args=parser.parse_args();key=Path(args.upstream_key_file).read_text().strip();assert len(key)>=32
     server=ThreadingHTTPServer((args.listen,args.port),CodeModel);server.daemon_threads=True;server.key=key
+    server.capture=CaptureStore(args.capture_dir) if args.capture_dir else None
     context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);context.minimum_version=ssl.TLSVersion.TLSv1_2;context.load_cert_chain(args.tls_cert,args.tls_key)
     server.socket=context.wrap_socket(server.socket,server_side=True);print('CODE_MODEL_READY',flush=True);server.serve_forever()
 

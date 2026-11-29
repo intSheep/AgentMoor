@@ -189,7 +189,10 @@ def validate(raw,session,receipt=None,previous=b''):
                 for name,limit in [('max_output_tokens',8192),('yield_time_ms',10000)]:
                     if name in args:assert type(args[name]) is int and 1<=args[name]<=limit
                 if 'workdir' in args:assert args['workdir']==turn['cwd']
-                assert item['type']=='CommandExecution' and item['command']==[shell,'-lc' if login else '-c',args['cmd']]
+                assert item['type']=='CommandExecution' and len(item['command'])==3
+                actual_shell=item['command'][0]
+                assert actual_shell==shell or (shell=='/bin/bash' and turn['default_shell']=='/bin/bash' and actual_shell=='/usr/bin/bash'), 'unverified shell alias'
+                assert item['command'][1:]==['-lc' if login else '-c',args['cmd']]
                 assert urllib.parse.urlparse(item['cwd']).path==turn['cwd']
                 assert item['exit_code']==code and item['aggregated_output']==body
                 assert item['status']==('completed' if code==0 else 'failed')

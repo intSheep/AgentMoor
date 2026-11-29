@@ -15,6 +15,13 @@ type codeMessageProjection struct {
 	ID, Phase, Text string
 }
 
+func codeShellMatches(actual, requested, world string) bool {
+	// The fixed Linux CLI records the canonical bash path even when its
+	// validated world or explicit tool arguments use /bin/bash. Keep the
+	// original argv for the separate durable/stdout equality check.
+	return actual == requested || actual == "/usr/bin/bash" && requested == "/bin/bash" && world == "/bin/bash"
+}
+
 func codeCompletedItem(t *codeTurn, raw []byte) error {
 	bad := func() error { return fmt.Errorf("incomplete, failed or mismatched code item") }
 	p, e := codeObject(raw)
@@ -126,7 +133,7 @@ func codeCompletedItem(t *codeTurn, raw []byte) error {
 		if login {
 			option = "-lc"
 		}
-		if (shell != "/bin/bash" && shell != "/bin/zsh") || argv[0] != shell || argv[1] != option {
+		if (shell != "/bin/bash" && shell != "/bin/zsh") || !codeShellMatches(argv[0], shell, t.DefaultShell) || argv[1] != option {
 			return bad()
 		}
 		for name, max := range map[string]int64{"max_output_tokens": 8192, "yield_time_ms": 10000} {

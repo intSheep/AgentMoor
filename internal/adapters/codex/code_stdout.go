@@ -111,7 +111,7 @@ func parseCodeStdout(raw []byte) (codeTrace, error) {
 				}
 				cmd, _ := codeString(p, "command")
 				a.Argv, e = codeWords(cmd)
-				if e != nil || len(a.Argv) != 3 || (a.Argv[0] != "/bin/bash" && a.Argv[0] != "/bin/zsh") || (a.Argv[1] != "-c" && a.Argv[1] != "-lc") {
+				if e != nil || len(a.Argv) != 3 || (a.Argv[0] != "/bin/bash" && a.Argv[0] != "/bin/zsh" && a.Argv[0] != "/usr/bin/bash") || (a.Argv[1] != "-c" && a.Argv[1] != "-lc") {
 					return bad()
 				}
 				n, e := codeInt(p, "exit_code")

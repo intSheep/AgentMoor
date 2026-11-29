@@ -201,6 +201,24 @@ class CodeOffline(unittest.TestCase):
             else:changed['store']=True
             with self.subTest(failure=failure),self.assertRaises(AssertionError):next_item(changed)
 
+    def test_observed_linux_bash_alias_preserves_argv_and_rejects_other_mappings(self):
+        session,rows=native_fixture()
+        for row in rows:
+            if row['payload'].get('item',{}).get('type')=='CommandExecution':row['payload']['item']['command'][0]='/usr/bin/bash'
+        proof=validate(encode(rows),session)
+        self.assertTrue(all(a['argv'][0]=='/usr/bin/bash' for a in proof['actions'] if a['kind']=='exec'))
+        for failure in ('wrong command','wrong login','unknown shell','explicit usr request','zsh world'):
+            changed=copy.deepcopy(rows);call=next(r['payload'] for r in changed if r['payload'].get('type')=='function_call');args=strict_json(call['arguments'])
+            command=next(r['payload']['item']['command'] for r in changed if r['payload'].get('item',{}).get('type')=='CommandExecution')
+            if failure=='wrong command':command[2]='forged'
+            elif failure=='wrong login':command[1]='-lc'
+            elif failure=='unknown shell':command[0]='/usr/bin/zsh'
+            elif failure=='explicit usr request':args['shell']='/usr/bin/bash';call['arguments']=json.dumps(args)
+            else:
+                next(r['payload']['state'] for r in changed if r['type']=='world_state')['environments']=native_environment(shell='zsh')[0]
+                next(r['payload']['content'][0] for r in changed if r['type']=='response_item' and r['payload'].get('role')=='user')['text']=native_environment(shell='zsh')[1]['content'][0]['text']
+            with self.subTest(failure=failure),self.assertRaises(AssertionError):validate(encode(changed),session)
+
     def test_observed_reasoning_projection_binds_id_summary_turn_and_order(self):
         # Synthetic, prose-free rows derived from fixed CLI r9's observed shape.
         session,rows=native_fixture();turn=rows[1]['payload']['turn_id'];derived=[];index=0
@@ -290,6 +308,7 @@ class HTTPFixture(BaseHTTPRequestHandler):
             self.send_response(302);self.send_header('Location','http://127.0.0.1:'+str(self.server.server_port)+'/trap');self.end_headers();return
         if self.path.startswith('/v1/content?'):
             key=self.path.split('?',1)[1];return self.respond(self.server.assets[key],'application/octet-stream')
+        if hasattr(self.server,'terminal_record'):return self.respond(self.server.terminal_record)
         if self.path.endswith('/checkpoint'):return self.respond({'session_id':self.server.session})
         turn=self.path.rsplit('/',1)[1] if '/turns/' in self.path else None
         prefix='turns/'+turn+'/' if turn else ''
@@ -339,6 +358,31 @@ class CodeHTTP(unittest.TestCase):
         self.assertEqual(caught.exception.agentmoor_safe_http['body'],'[unrecognized error body omitted]')
         self.assertNotIn('sbx1',json.dumps(caught.exception.agentmoor_safe_http))
 
+    def test_unexpected_terminal_preserves_original_diagnostics_before_assert(self):
+        from code_capture import CaptureStore,read_regular
+        slots={'receipt.json':b'{"outcome":"failed"}\n','check.stdout':b'','check.stderr':b'',
+               'native.stdout':b'{"type":"turn.completed"}\n','native.stderr':b'synthetic original parser rejection\n'}
+        raw=pack(slots);self.server.assets['artifact']=raw
+        self.server.terminal_record={'id':'code-job','state':'failed','error':'code_native_rejected','assets':[],
+            'diagnostics':{'kind':'artifact','id':'diagnostics/diagnostics.tar','version':1,'sha256':sha(raw),'content_path':'/v1/content?artifact'}}
+        client=CodeClient(self.origin,'read-token','code-job',trusted_test_http=True)
+        with tempfile.TemporaryDirectory() as directory:
+            capture=CaptureStore(Path(directory).resolve()/'private');client.private_capture=capture
+            with self.assertRaisesRegex(AssertionError,'unexpected terminal state'):client.wait(seconds=2,interval=.01)
+            self.assertEqual(read_regular(capture.root,'http/terminal-initial/diagnostics.tar'),raw)
+            for name,body in slots.items():self.assertEqual(read_regular(capture.root,'http/terminal-initial/'+name),body)
+            self.assertTrue(capture.summary()['complete'])
+            turn=str(uuid.UUID(int=10));self.server.terminal_record['turn_id']=turn
+            self.server.terminal_record['diagnostics']['id']='turns/'+turn+'/diagnostics/diagnostics.tar'
+            self.server.terminal_record['diagnostics']['sha256']='0'*64
+            with self.assertRaisesRegex(AssertionError,'unexpected terminal state'):client.wait(seconds=2,interval=.01)
+            self.assertFalse(capture.summary()['complete'])
+        class BrokenCapture:
+            def put_json(self,*args):raise OSError('synthetic private IO failure')
+            def fail(self,*args):raise OSError('synthetic preservation failure')
+        client.private_capture=BrokenCapture()
+        with self.assertRaisesRegex(AssertionError,'unexpected terminal state'):client.wait(seconds=2,interval=.01)
+
     def test_large_patch_is_allowed_but_exact_slot_limits_remain(self):
         client=_public.CodeClient(self.origin,'read-token',trusted_test_http=True)
         self.server.spec={'output':'delivery.tar'}
@@ -377,13 +421,21 @@ class CodeHTTP(unittest.TestCase):
             with self.assertRaises(tarfile.ReadError):archive(compressed)
 
     def test_code_model_actual_http_auth_store_and_response_sse(self):
+        from code_capture import CaptureStore,read_regular
+        temporary=tempfile.TemporaryDirectory();self.addCleanup(temporary.cleanup)
         model=QuietServer(('127.0.0.1',0),CodeModel);model.key='synthetic-key-for-code-model-only'
+        model.capture=CaptureStore(Path(temporary.name).resolve()/'model-wire')
         worker=threading.Thread(target=model.serve_forever,daemon=True);worker.start()
         try:
             client=_public.CodeClient('http://127.0.0.1:'+str(model.server_port),model.key,trusted_test_http=True)
             body={'model':'gpt-5.5','stream':True,'store':False,'background':False,'service_tier':'default','max_output_tokens':2048,'tools':[{'name':n,'type':'function'} for n in ('exec_command','write_stdin','request_user_input')]+[{'name':'apply_patch','type':'custom'}],
                   'input':[{'type':'message','role':'user','content':[{'type':'input_text','text':'CODE_CASE=repair preserve tests'}]}]}
             raw=client.request('POST','/v1/responses',body)
+            self.assertEqual(read_regular(model.capture.root,'request-000000.body.json'),json.dumps(body).encode())
+            self.assertEqual(read_regular(model.capture.root,'request-000000.response.sse'),raw)
+            metadata=json.loads(read_regular(model.capture.root,'request-000000.request-meta.json'))
+            self.assertEqual(metadata,{'authorization_count':1,'bearer_matches':True,'alternate_auth_present':False})
+            for entry in model.capture.summary()['files']:self.assertNotIn(model.key.encode(),read_regular(model.capture.root,entry['name']))
             frames_=[json.loads(line[6:]) for line in raw.splitlines() if line.startswith(b'data: ')]
             self.assertEqual([v['type'] for v in frames_],['response.created','response.output_item.done','response.output_item.done','response.output_item.done','response.completed'])
             self.assertEqual(frames_[1]['item']['type'],'reasoning');self.assertEqual(frames_[1]['output_index'],0)
@@ -411,6 +463,16 @@ class CodeHTTP(unittest.TestCase):
 
 
 class CodeDeploymentControls(unittest.TestCase):
+    def test_deployer_output_resolves_parent_alias_without_overwriting_a_leaf(self):
+        from code_smoke import output_path
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();(root/'real').mkdir();(root/'alias').symlink_to(root/'real',target_is_directory=True)
+            self.assertEqual(output_path(root/'alias/result.json'),root/'real/result.json')
+            (root/'real/result.json').write_text('old')
+            with self.assertRaises(RuntimeError):output_path(root/'alias/result.json')
+            (root/'leaf.json').symlink_to(root/'real/new.json')
+            with self.assertRaises(RuntimeError):output_path(root/'leaf.json')
+
     def test_code_copy_sources_require_both_explicit_docker_context_exceptions(self):
         from code_smoke import code_copy_sources,CODE_FILES,ROOT
         self.assertIn('.dockerignore',CODE_FILES)
@@ -458,6 +520,110 @@ class CodeDeploymentControls(unittest.TestCase):
         self.assertEqual(len(rows),3);self.assertTrue(all(row['timeout'] is True and row['reachable'] is False for row in rows))
         for error in (None,ConnectionRefusedError()):
             with self.subTest(error=type(error).__name__),mock.patch.object(code_oracle.socket,'socket',side_effect=lambda *_:Connection(error)),self.assertRaises(AssertionError):code_oracle.denied_network(targets)
+
+
+class CodePrivateCaptureControls(unittest.TestCase):
+    def test_native_session_snapshot_detects_directory_change_without_changing_raw(self):
+        import os
+        import code_native
+        from code_capture import CaptureStore,read_regular,export_root
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();home=root/'home';sessions=home/'sessions';sessions.mkdir(parents=True)
+            original=b'{"synthetic":"original unchanged bytes"}\n';(sessions/'original.jsonl').write_bytes(original)
+            good=CaptureStore(root/'good');code_native.snapshot_sessions(home,good);good.finish()
+            self.assertEqual(read_regular(good.root,'sessions/original.jsonl'),original)
+            self.assertTrue(json.loads(read_regular(good.root,'session-tree.json'))['complete'])
+            changing=CaptureStore(root/'changed');identity=sessions.stat();old_listdir=os.listdir;injected=False
+            def changed_listdir(fd):
+                nonlocal injected
+                names=old_listdir(fd);info=os.fstat(fd)
+                if not injected and (info.st_dev,info.st_ino)==(identity.st_dev,identity.st_ino):
+                    (sessions/'arrived.jsonl').write_bytes(b'new after enumeration\n');injected=True
+                return names
+            with mock.patch.object(code_native.os,'listdir',side_effect=changed_listdir),self.assertRaises(ValueError):code_native.snapshot_sessions(home,changing)
+            changing.finish();self.assertFalse(export_root(changing.root,True)['manifest']['complete'])
+            self.assertFalse(json.loads(read_regular(changing.root,'session-tree.json'))['complete'])
+            self.assertEqual((sessions/'original.jsonl').read_bytes(),original)
+
+    def test_private_snapshot_preserves_exact_bytes_modes_and_finished_manifest(self):
+        from code_capture import CaptureStore,export_root,import_export,read_regular
+        import stat
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();source=CaptureStore(root/'source');raw=b'{"type":"response_item","synthetic":"original bytes"}\n'
+            source.put('sessions/original.jsonl',raw);self.assertFalse(export_root(source.root,True)['ready'])
+            source.finish();exported=export_root(source.root,True);target=CaptureStore(root/'target');import_export(target,'native/synthetic-uid',exported);target.finish()
+            self.assertEqual(read_regular(target.root,'native/synthetic-uid/sessions/original.jsonl'),raw)
+            summary=target.summary();self.assertTrue(summary['complete']);self.assertNotIn(str(root),json.dumps(summary))
+            self.assertEqual(stat.S_IMODE(target.root.stat().st_mode),0o700)
+            for item in summary['files']:self.assertEqual(stat.S_IMODE((target.root/item['name']).stat().st_mode),0o600)
+            frozen=(target.root/'.capture-manifest.json').read_bytes()
+            with self.assertRaises(ValueError):target.put('late.txt',b'late')
+            self.assertEqual((target.root/'.capture-manifest.json').read_bytes(),frozen)
+
+    def test_symlink_fifo_unknown_member_and_changed_export_fail_closed(self):
+        from code_capture import CaptureStore,export_root,import_export,read_regular
+        import os
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();capture=CaptureStore(root/'capture');capture.put('original.jsonl',b'original\n');capture.finish()
+            value=export_root(capture.root,True);bad=copy.deepcopy(value);bad['files'][0]['sha256']='0'*64
+            with self.assertRaises(ValueError):import_export(CaptureStore(root/'target'),'native/uid',bad)
+            (capture.root/'unknown.txt').write_text('unlisted')
+            with self.assertRaises(ValueError):export_root(capture.root,True)
+            (capture.root/'unknown.txt').unlink();(root/'outside.txt').write_text('outside synthetic bytes')
+            (capture.root/'original.jsonl').unlink();(capture.root/'original.jsonl').symlink_to(root/'outside.txt')
+            with self.assertRaises((ValueError,OSError)):read_regular(capture.root,'original.jsonl')
+            os.mkfifo(root/'fifo');errors=[]
+            def read_fifo():
+                try:read_regular(root,'fifo')
+                except (ValueError,OSError) as error:errors.append(type(error).__name__)
+            thread=threading.Thread(target=read_fifo,daemon=True);thread.start();thread.join(timeout=.5)
+            self.assertFalse(thread.is_alive(),'FIFO leaf read must not block before fstat');self.assertTrue(errors)
+
+    def test_capture_bounds_are_explicit_incomplete_and_never_truncated(self):
+        import code_capture as capture
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve()
+            with mock.patch.object(capture,'MAX_FILE',32),mock.patch.object(capture,'MAX_TOTAL',capture.MAX_META+64),mock.patch.object(capture,'MAX_FILES',4):
+                store=capture.CaptureStore(root/'bounded');store.put('a',b'A'*32);store.put('b',b'B'*32)
+                with self.assertRaises(ValueError):store.put('overflow',b'Z')
+                self.assertFalse(store.summary()['complete']);self.assertFalse((store.root/'overflow').exists())
+                with self.assertRaises(ValueError):store.put('too-large',b'X'*33)
+                store.finish();exported=capture.export_root(store.root,True);self.assertFalse(exported['manifest']['complete'])
+                self.assertEqual(capture.read_regular(store.root,'a'),b'A'*32)
+            partial=capture.CaptureStore(root/'partial');partial.put('a',b'original');partial.fail('source-overflow','CaptureError');partial.finish()
+            target=capture.CaptureStore(root/'import');capture.import_export(target,'source',capture.export_root(partial.root,True))
+            self.assertFalse(target.summary()['complete']);self.assertEqual(capture.read_regular(target.root,'source/a'),b'original')
+            with mock.patch.object(capture,'MAX_FILES',3):
+                count=capture.CaptureStore(root/'count');count.put('a',b'a');count.put('b',b'b')
+                with self.assertRaises(ValueError):count.put('c',b'c')
+                self.assertFalse(count.summary()['complete'])
+
+    def test_import_and_export_reject_inconsistent_guest_manifest(self):
+        from code_capture import CaptureStore,export_root,import_export,checked_manifest,MANIFEST
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();source=CaptureStore(root/'source');source.put('original.jsonl',b'original\n');source.finish();good=export_root(source.root,True)
+            for failure in ('errors but complete','bad generation','bool generation','reserved payload','duplicate payload','unknown field','unknown error field'):
+                value=copy.deepcopy(good);m=value['manifest']
+                if failure=='errors but complete':m['errors']=[{'stage':'capture-read','type':'CaptureError'}]
+                elif failure=='bad generation':m['generation']={}
+                elif failure=='bool generation':m['generation']=True
+                elif failure=='reserved payload':m['files'][0]['name']=value['files'][0]['name']=MANIFEST
+                elif failure=='duplicate payload':m['files'].append(copy.deepcopy(m['files'][0]));value['files'].append(copy.deepcopy(value['files'][0]))
+                elif failure=='unknown field':m['unknown']='unsupported'
+                else:m['errors']=[{'stage':'capture-read','type':'CaptureError','content':'untrusted'}];m['complete']=False
+                with self.subTest(failure=failure),self.assertRaises(ValueError):checked_manifest(m)
+                with self.subTest(import_failure=failure),self.assertRaises(ValueError):import_export(CaptureStore(root/('target-'+failure.replace(' ','-'))),'native/uid',value)
+
+    def test_missing_completed_native_capture_fails_but_cancelled_guest_is_explicit(self):
+        from code_capture import CaptureStore
+        from code_smoke import CodeSmoke
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();smoke=object.__new__(CodeSmoke);smoke.private_capture=CaptureStore(root/'missing');smoke.captured_native=set()
+            smoke.result={'failure':{'type':'OriginalFailure','message':'primary'},'running_guest_observations':[{'pod':{'metadata':{'uid':'native-uid'}}}]}
+            smoke.finish_private_capture();self.assertFalse(smoke.result['private_capture']['complete']);self.assertEqual(smoke.result['failure']['type'],'OriginalFailure')
+            smoke.private_capture=CaptureStore(root/'cancelled');smoke.result={'running_guest_observations':[{'pod':{'metadata':{'uid':'cancel-uid'}}}],
+                'code_cancellation':{'actual_guest':{'pod_uid':'cancel-uid'}}}
+            smoke.finish_private_capture();self.assertTrue(smoke.result['private_capture']['complete']);self.assertEqual(smoke.result['private_capture']['files'],[])
 
 
 class CodeReceiptControls(unittest.TestCase):

@@ -23,18 +23,28 @@ from contract import forward
 sys.path.insert(0,str(ROOT/'tests'))
 from code_contract import CodeClient,pack,strict_json
 from codex_code_journal import validate as validate_journal
+from code_capture import CaptureStore,import_export,MAX_TOTAL
 
 CODE_FILES=['tests/code_contract.py','examples/code-task/client.py','examples/code-task/configure.py',
     'tests/kubernetes/code_smoke.py','tests/kubernetes/code_model.py','tests/kubernetes/code_native.py',
-    'tests/kubernetes/code_oracle.py','tests/kubernetes/codex_code_journal.py','tests/kubernetes/code_workflow_test.py',
+    'tests/kubernetes/code_oracle.py','tests/kubernetes/codex_code_journal.py','tests/kubernetes/code_capture.py','tests/kubernetes/code_workflow_test.py',
     'tests/kubernetes/Dockerfile.code','tests/kubernetes/install_native.py','Makefile','.dockerignore']
 COUNTER='/run/guest/run/controller/.agentmoor-code-native-count.json'
+NATIVE_DEBUG='/run/guest/run/controller/.agentmoor-code-debug'
+MODEL_DEBUG='/tmp/code-model-debug'
 
 
 def public_code_config():
     spec=importlib.util.spec_from_file_location('agentmoor_public_code_config',ROOT/'examples/code-task/configure.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module.code_config()
+
+
+def output_path(path):
+    require(path.is_absolute() and not path.is_symlink(),'code output must be an absolute new file')
+    path=path.resolve(strict=False)  # Deployer-selected output only; never customer/native assets.
+    require(path.parent.is_dir() and not path.exists(),'code output parent must exist and output must be new')
+    return path
 
 
 def code_copy_sources(ignore_text=None):
@@ -70,9 +80,10 @@ def code_copy_sources(ignore_text=None):
 
 
 class CodeSmoke(ProviderSmoke):
-    def __init__(self,probe):
+    def __init__(self,probe,private_capture=None):
         super().__init__(probe)
         self.counters,self.used,self.oracles={},{},[]
+        self.private_capture=private_capture;self.captured_native=set()
         self.result['scope']='production isolated Codex code workflow / synthetic Python / independent gVisor oracle; not live model or arbitrary correctness certification'
         self.result['public_code_config']={'path':'examples/code-task/configure.py','sha256':sha((ROOT/'examples/code-task/configure.py').read_bytes()),'code':public_code_config(),'full_public_deployment_recipe_executed':False}
 
@@ -153,7 +164,7 @@ class CodeSmoke(ProviderSmoke):
         self.configmap("provider-config", {"sandbox.json": json.dumps({"version": "sandbox-deployment.v1", "network_policy": "gateway-only.v1", "gateway_listen": "0.0.0.0:7443", "kubernetes": {}, "profiles": allocations}), "profiles.json": json.dumps(jobs)})
         security = {"runAsNonRoot": True, "runAsUser": 65532, "runAsGroup": 65532, "fsGroup": 65532}
         self.apply({"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "provider-model", "namespace": CONTROL_NS, "labels": {"app": "provider-model"}}, "spec": {"automountServiceAccountToken": False, "restartPolicy": "Never", "securityContext": security,
-            "containers": [{"name": "model", "image": self.image, "imagePullPolicy": "Never", "command": ["python3", "/opt/test/code_model.py", "--tls-cert", "/model-tls/cert.pem", "--tls-key", "/model-tls/key.pem", "--upstream-key-file", "/model-auth/key"], "resources": {"limits": {"memory": "256Mi", "cpu": "500m"}}, "volumeMounts": [{"name": "tls", "mountPath": "/model-tls", "readOnly": True}, {"name": "auth", "mountPath": "/model-auth", "readOnly": True}]}], "volumes": [{"name": "tls", "secret": {"secretName": "provider-tls"}}, {"name": "auth", "secret": {"secretName": "provider-model-auth"}}]}})
+            "containers": [{"name": "model", "image": self.image, "imagePullPolicy": "Never", "command": ["python3", "/opt/test/code_model.py", "--tls-cert", "/model-tls/cert.pem", "--tls-key", "/model-tls/key.pem", "--upstream-key-file", "/model-auth/key", "--capture-dir", MODEL_DEBUG], "resources": {"limits": {"memory": "256Mi", "cpu": "500m"}}, "volumeMounts": [{"name": "tls", "mountPath": "/model-tls", "readOnly": True}, {"name": "auth", "mountPath": "/model-auth", "readOnly": True}]}], "volumes": [{"name": "tls", "secret": {"secretName": "provider-tls"}}, {"name": "auth", "secret": {"secretName": "provider-model-auth"}}]}})
         mounts = [{"name": n, "mountPath": p, "readOnly": n != "data"} for n, p in (("data", "/data"), ("tls", "/tls"), ("auth", "/model-auth"), ("signing", "/signing"), ("config", "/configuration"))]
         self.configure_storage()
         self.platform_manifest = {"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "agentmoor", "namespace": CONTROL_NS, "labels": GATEWAY_LABEL}, "spec": {"serviceAccountName": "sandbox-controller", "restartPolicy": "Never", "securityContext": security,
@@ -173,18 +184,53 @@ class CodeSmoke(ProviderSmoke):
         while not self.stop.wait(.2):
             with self.lock:rows=list(self.observed.items())
             for uid,row in rows:
-                with self.lock:
-                    if uid in self.counters:continue
+                if self.stop.is_set():break
                 try:
-                    raw=self.kube('exec',row['pod']['metadata']['name'],'--','python3','-c',
-                        'import json;from pathlib import Path;p=Path('+repr(COUNTER)+');print(p.read_text() if p.is_file() else "null")',namespace=GUEST_NS,timeout=10)
-                    counter=json.loads(raw)
-                    if counter:
-                        require(counter['pod']==row['pod']['metadata']['name'] and counter['count']==1 and not counter['forbidden_environment_present'],'actual code native count/environment mismatch')
-                        with self.lock:self.counters[uid]=counter
+                    with self.lock:known=uid in self.counters
+                    if not known:
+                        raw=self.kube('exec',row['pod']['metadata']['name'],'--','python3','-I','-c',
+                            'import json;from pathlib import Path;p=Path('+repr(COUNTER)+');print(p.read_text() if p.is_file() else "null")',namespace=GUEST_NS,timeout=10)
+                        counter=json.loads(raw)
+                        if counter:
+                            require(counter['pod']==row['pod']['metadata']['name'] and counter['count']==1 and not counter['forbidden_environment_present'],'actual code native count/environment mismatch')
+                            with self.lock:self.counters[uid]=counter
+                    if self.private_capture is not None and uid not in self.captured_native:
+                        snapshot=self.read_capture(row['pod']['metadata']['name'],NATIVE_DEBUG,True,GUEST_NS)
+                        if snapshot.get('ready'):
+                            require(any(item['name'].endswith('.jsonl') for item in snapshot['files']),'finished native snapshot has no original journal')
+                            import_export(self.private_capture,'native/'+uid,snapshot)
+                            with self.lock:self.captured_native.add(uid)
                 except Exception as error:
                     with self.lock:self.observer_errors.append('code counter: '+str(error))
                     continue
+
+    def read_capture(self,pod,root,finished,namespace):
+        script=('import json,sys;from pathlib import Path;sys.path.insert(0,"/opt/test");from code_capture import export_root,MANIFEST;'
+                'root='+repr(root)+';print(json.dumps(export_root(root,'+repr(finished)+') if (Path(root)/MANIFEST).is_file() else {"ready":False},separators=(",",":")))')
+        raw=self.kube('exec',pod,'--','/usr/local/bin/python3','-I','-c',script,namespace=namespace,timeout=10)
+        require(len(raw.encode())<=((MAX_TOTAL*4)//3)+(2<<20),'private capture export exceeds bound')
+        return strict_json(raw)
+
+    def preserve_model_capture(self):
+        if self.private_capture is None:return
+        try:
+            snapshot=self.read_capture('provider-model',MODEL_DEBUG,False,CONTROL_NS)
+            require(snapshot.get('ready') is True,'model capture missing')
+            import_export(self.private_capture,'model-wire',snapshot)
+        except Exception as error:
+            try:self.private_capture.fail('model-capture',type(error).__name__)
+            except Exception:pass
+
+    def finish_private_capture(self):
+        if self.private_capture is None:return
+        try:
+            observed={row['pod']['metadata']['uid'] for row in self.result.get('running_guest_observations',[])}
+            cancelled=self.result.get('code_cancellation',{}).get('actual_guest',{}).get('pod_uid')
+            if self.result.get('private_capture_observer_incomplete'):self.private_capture.fail('capture-observer-still-running','CaptureError')
+            if observed-({cancelled} if cancelled else set())-self.captured_native:self.private_capture.fail('missing-finished-native-capture','CaptureError')
+            self.private_capture.finish();self.result['private_capture']=self.private_capture.summary()
+        except Exception as error:
+            self.result['private_capture']={'complete':False,'errors':[{'stage':'capture-finalize','type':type(error).__name__}]}
 
     def next_counter(self):
         deadline=time.monotonic()+30
@@ -251,6 +297,7 @@ class CodeSmoke(ProviderSmoke):
 
     def code_scenario(self,endpoint):
         scope=self.scopes['code'];client=CodeClient(endpoint,self.token(scope,'--submit'),scope['runtime'],ssl.create_default_context(cafile=str(self.ca)),upload_token=self.token(scope,'--write'))
+        client.private_capture=self.private_capture
         self.stage('upload_initial_customer_code_workspace')
         initial_ref=client.publish_initial()
         self.stage('submit_initial_customer_code_task')
@@ -335,7 +382,8 @@ class CodeSmoke(ProviderSmoke):
         try:
             with forward(self.p.base,CONTROL_NS) as endpoint:self.code_scenario(endpoint)
         finally:
-            self.stop.set();observer.join(timeout=15);counts.join(timeout=15)
+            self.stop.set();observer.join(timeout=15);counts.join(timeout=25)
+            if counts.is_alive():self.result['private_capture_observer_incomplete']=True
             self.result['guest_logs']={}
             for uid,(path,stream,process) in self.followers.items():
                 if process.poll() is None:process.terminate()
@@ -355,9 +403,10 @@ def main():
     parser.add_argument('--bundle',type=Path);parser.add_argument('--calico-manifest',type=Path)
     parser.add_argument('--containerd-cache',type=Path,default=os.environ.get('GVISOR_SECURITY_CONTAINERD_CACHE'))
     parser.add_argument('--output',type=Path,required=True);args=parser.parse_args()
-    require(args.output.is_absolute() and args.output.parent.is_dir() and not args.output.exists(),'code evidence output must be a new absolute file under an existing directory')
+    args.output=output_path(args.output)
     with tempfile.TemporaryDirectory(prefix='agentmoor-code-provider-') as temporary:
-        probe=SecurityProbe(Path(temporary),args.bundle,args.calico_manifest,containerd_cache=args.containerd_cache);smoke=CodeSmoke(probe);smoke.result['adapter']='codex';exit_code=1
+        capture=CaptureStore(args.output.with_name(args.output.name+'.private'))
+        probe=SecurityProbe(Path(temporary),args.bundle,args.calico_manifest,containerd_cache=args.containerd_cache);smoke=CodeSmoke(probe,capture);smoke.result['adapter']='codex';exit_code=1
         try:
             smoke.prepare_tls();probe.prepare();probe.setup();smoke.execute(('code',));exit_code=0
         except Exception as error:
@@ -365,6 +414,10 @@ def main():
             if hasattr(error,'agentmoor_safe_http'):smoke.result['failure']['http']=error.agentmoor_safe_http
             smoke.diagnostics()
         finally:
+            smoke.preserve_model_capture();smoke.finish_private_capture()
+            if smoke.result.get('private_capture',{}).get('complete') is not True:
+                if smoke.result['status']=='passed':smoke.result['failure']={'type':'CaptureError','message':'private diagnostic capture incomplete'}
+                smoke.result['status']='failed';exit_code=1
             for label,cleanup in [('security',probe.clean_security),('code-images',smoke.clean)]:
                 try:cleanup()
                 except Exception as error:

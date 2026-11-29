@@ -1,0 +1,29 @@
+{
+  "scope": "Synthetic complete graph derived from completed trusted ordinary Linux ARM64 native CLI0 capture; original adapter rejected stdout. NOT original restore bytes, task success, or gVisor acceptance. Production never accepts this synthetic instruction profile.",
+  "runtime_version": "0.171.0-alpha.13",
+  "source_capture": "Fixed public cache image, synthetic TLS model, first native round only; followups/cancel/wrongCA were not reached.",
+  "derivation": [
+    "Replace all native bundled base/developer/catalog prose with four short synthetic parser-test strings.",
+    "Replace the private temporary HOME/work allocation prefix with /synthetic/code-linux.",
+    "Retain observed /usr/bin/bash argv, world bash, cmd-only/default login and explicit /bin/bash/login=false arguments, native IDs/order/status/outputs and complete final record.",
+    "Re-encode JSONL. Original captured bytes are never rewritten."
+  ],
+  "profile": {
+    "Base": "3ed86c9cf0caabf2ef169e9c35eee9cda18bfdf0a1063289fce22141e2b55fd2",
+    "HostSkills": "fc1e6b5a6d8e781a817cf97c08a82d4e0585c073099c84058db155061e7441b7",
+    "SkillInstructions": "ad441ce584bf91db9ccfe242a4870d5917149e10810bba01ffc3a280f9415bfc",
+    "Permissions": "15368645a155ec82dbd616fb02d0d95cdd7508336ca0ff59a3150a9ab82f33b6"
+  },
+  "files": {
+    "round-0.jsonl": {
+      "source_file": "round-0-failed-home/.codex/sessions/2026/11/29/rollout-2026-11-29T20-29-28-01a228ff-96be-7f11-8a6a-f6a8653467f1.jsonl",
+      "original_sha256": "c4873cf1fa8bef06c35dcdb1a26e45cad47c6f31c050604ac8181c7ebe18ac47",
+      "derived_sha256": "c3ca3d63ad78f7744fd2778c4fb4d36eda297c288c15899ae569aa28b9290136"
+    },
+    "round-0.stdout.jsonl": {
+      "source_file": "home-0-stdout.jsonl",
+      "original_sha256": "e7e0bfe4a6cbaaf2bb0b01d093ec593c8e1b2ec4a5a34563c7d7afaea5462cf7",
+      "derived_sha256": "f00ed50ecbd9ea198c6ba2ec061fe7b2f046b0148a178cb9658b9f10d3101727"
+    }
+  }
+}

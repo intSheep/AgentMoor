@@ -187,6 +187,7 @@ class CodeClient(_public.CodeClient):
         super().__init__(endpoint, token, task_id, ssl_context, upload_token, trusted_test_http=trusted_test_http)
         self.initial = synthetic_project()
         self.saved = []
+        self.private_capture = None
         self.spec = {'mode': 'code-turn.v1', 'instruction': 'CODE_CASE=repair Fix the existing Python sum bug. Preserve all original tests and run them.', 'input': '', 'output': 'delivery.tar'}
 
     def request(self,method,path,body=None,raw=False,token=None):
@@ -213,11 +214,40 @@ class CodeClient(_public.CodeClient):
         return turn
 
     def wait(self, turn=None, state='succeeded', seconds=900, interval=.3):
-        return super().wait(turn, state, seconds, interval)
+        row=super().wait(turn,None,seconds,interval)
+        if row['state'] in ('failed','cancelled','interrupted'):self.capture_terminal(row)
+        if state is not None:assert row['state']==state,('unexpected terminal state',row['state'],row.get('error'))
+        return row
+
+    def capture_terminal(self,row):
+        if self.private_capture is None:return
+        try:
+            turn=row.get('turn_id') or 'initial'
+            if turn!='initial':assert str(uuid.UUID(turn))==turn
+            prefix='http/terminal-'+turn
+            self.private_capture.put_json(prefix+'/record.json',row)
+            ref=row.get('diagnostics')
+            if ref:
+                assert ref['kind']=='artifact' and ref['id']==('turns/'+turn+'/' if turn!='initial' else '')+'diagnostics/diagnostics.tar'
+                raw=super().download(ref);assert len(raw)<=4<<20
+                self.private_capture.put(prefix+'/diagnostics.tar',raw)
+                slots,_=archive(raw,max_bytes=4<<20,max_members=8)
+                limits={'receipt.json':64<<10,'check.stdout':1<<20,'check.stderr':1<<20,'native.stdout':2<<20,'native.stderr':64<<10}
+                assert set(slots)==set(limits) and all(len(raw)<=limits[name] for name,raw in slots.items())
+                assert len(slots['check.stdout'])+len(slots['check.stderr'])<=1<<20
+                for name,raw in slots.items():self.private_capture.put(prefix+'/'+name,raw)
+        except Exception as error:
+            try:self.private_capture.fail('http-terminal-capture',type(error).__name__)
+            except Exception:pass  # The original terminal failure remains primary.
 
     def download(self, ref):
         raw = super().download(ref)
         self.saved.append((ref, raw))
+        if self.private_capture is not None:
+            try:self.private_capture.put('http/assets/'+ref['kind']+'-'+sha(raw)+'.bin',raw)
+            except Exception as error:
+                try:self.private_capture.fail('http-asset-capture',type(error).__name__)
+                except Exception:pass
         return raw
 
     def observe(self, row, parent, parent_modes=None):
