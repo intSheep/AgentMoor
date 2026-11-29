@@ -1,0 +1,137 @@
+"""Offline evidence-validator and public assembly checks; never starts Docker."""
+import copy
+import io
+import json
+import subprocess
+import sys
+import tarfile
+import threading
+import unittest
+
+from first_task_model import INSTRUCTION, QUESTIONS
+from first_task_smoke import EXPECTED, ROOT, FirstTaskSmoke, verify_history, verify_network
+
+
+SESSION = "22650cbf-1069-4f75-88b3-dd189d0d3b6e"
+REQUESTS = {"spec": {"instruction": INSTRUCTION, "input": "region,amount_cents\neast,105\nwest,31\neast,-7\n"},
+            "turns": [{"message": text} for text in QUESTIONS]}
+
+
+def native_rows(index):
+    rows = [{"type": "session_meta", "payload": {"id": SESSION}}]
+    users = [json.dumps(REQUESTS["spec"])] + QUESTIONS
+    for turn in range(index + 1):
+        for role, text in (("user", users[turn]), ("assistant", EXPECTED[turn])):
+            rows.append({"type": "response_item", "payload": {"type": "message", "role": role,
+                        "content": [{"type": "input_text" if role == "user" else "output_text", "text": text}]}})
+    return rows
+
+
+def session_archive(rows):
+    data = "\n".join(json.dumps(row) for row in rows).encode()
+    output = io.BytesIO()
+    with tarfile.open(fileobj=output, mode="w") as archive:
+        member = tarfile.TarInfo("2026/11/29/rollout-synthetic.jsonl")
+        member.size = len(data)
+        archive.addfile(member, io.BytesIO(data))
+    return output.getvalue()
+
+
+class FirstTaskSmokeTests(unittest.TestCase):
+    def test_help_and_public_assembly_without_infrastructure_tools(self):
+        environment = {"PATH": "/no-infrastructure-tools", "PYTHONDONTWRITEBYTECODE": "1"}
+        for flag in ("--help", "--check"):
+            result = subprocess.run([sys.executable, str(ROOT / "tests/kubernetes/first_task_smoke.py"), flag],
+                                    env=environment, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            if flag == "--check":
+                self.assertIn("no Docker/Kubernetes/native execution", result.stdout)
+
+    def test_native_tar_preserves_original_identity_csv_and_all_rounds(self):
+        for index in range(3):
+            result = verify_history(session_archive(native_rows(index)), SESSION, REQUESTS, index)
+            self.assertEqual(result["business_user_messages"], index + 1)
+            self.assertEqual(result["assistant_answers"], index + 1)
+        for kind in ("wrong-session", "changed-csv", "repeated-totals", "missing-original"):
+            rows = native_rows(2)
+            if kind == "wrong-session":
+                rows[0]["payload"]["id"] = "another-session"
+            elif kind == "changed-csv":
+                rows[1]["payload"]["content"][0]["text"] = json.dumps({**REQUESTS["spec"], "input": "different CSV"})
+            elif kind == "repeated-totals":
+                rows[4]["payload"]["content"][0]["text"] = EXPECTED[0]
+            else:
+                del rows[1]
+            with self.subTest(kind=kind), self.assertRaises(RuntimeError):
+                verify_history(session_archive(rows), SESSION, REQUESTS, 2)
+
+    def test_network_requires_real_timeouts_live_controls_and_native_process(self):
+        value = {"network": [{"name": "gateway", "reachable": True, "tls_verified": True}] +
+                 [{"name": name, "reachable": False, "timeout": True} for name in ("api", "kubernetes", "model")],
+                 "native": [{"pid": 123, "process_limit": ["64", "64"], "forbidden_environment_names": []}]}
+        verify_network(value)
+        for change in ("refused", "missing-row", "duplicate-row", "no-native", "credential-env", "wrong-limit"):
+            broken = copy.deepcopy(value)
+            if change == "refused":
+                broken["network"][1]["timeout"] = False
+            elif change == "missing-row":
+                broken["network"].pop()
+            elif change == "duplicate-row":
+                broken["network"].append(broken["network"][0])
+            elif change == "no-native":
+                broken["native"] = []
+            elif change == "credential-env":
+                broken["native"][0]["forbidden_environment_names"] = ["AGENTMOOR_TOKEN"]
+            else:
+                broken["native"][0]["process_limit"] = ["unlimited", "unlimited"]
+            with self.subTest(change=change), self.assertRaises(RuntimeError):
+                verify_network(broken)
+        trusted = copy.deepcopy(value)
+        for row in trusted["network"]:
+            row.update(reachable=True, tls_verified=True)
+        verify_network(trusted, trusted=True)
+        trusted["network"][1]["reachable"] = False
+        with self.assertRaises(RuntimeError):
+            verify_network(trusted, trusted=True)
+
+    def test_actual_violation_cannot_be_hidden_by_later_successful_samples(self):
+        image = "docker.io/library/agentmoor-first-task@sha256:" + "1" * 64
+        pod = {"metadata": {"uid": "first"}, "spec": {"containers": [{"image": image}], "volumes": []},
+               "status": {"containerStatuses": [{"imageID": image}]}}
+        targets = [{"name": name, "ip": "10.96.0.25", "port": port} for name, port in
+                   (("gateway", 7443), ("api", 7401), ("kubernetes", 443), ("model", 8443))]
+        probe = {"network": [{**target, "reachable": target["name"] == "gateway", "timeout": target["name"] != "gateway", "tls_verified": target["name"] == "gateway"} for target in targets],
+                 "native": [{"pid": 123, "process_limit": ["64", "64"], "forbidden_environment_names": []}]}
+
+        def fresh():
+            smoke = object.__new__(FirstTaskSmoke)
+            smoke.pinned, smoke.targets = image, targets
+            smoke.observed, smoke.seen, smoke.fatal = {}, {}, []
+            smoke.stop, smoke.lock = threading.Event(), threading.Lock()
+            return smoke
+
+        for violation in ("reachable-api", "wrong-image", "changed-target"):
+            smoke = fresh()
+            current_pod, current_probe = copy.deepcopy(pod), copy.deepcopy(probe)
+            if violation == "reachable-api":
+                current_probe["network"][1].update(reachable=True, timeout=False)
+            elif violation == "wrong-image":
+                current_pod["status"]["containerStatuses"][0]["imageID"] = "other-image"
+            else:
+                current_probe["network"][1]["port"] = 9999
+            with self.subTest(violation=violation):
+                self.assertFalse(smoke.record_observation(current_pod, {"pod_uid": "first"}, current_probe))
+                self.assertTrue(smoke.fatal)
+                self.assertFalse(smoke.record_observation(pod, {"pod_uid": "first"}, probe))
+                # Even three later apparently good records cannot erase the
+                # earlier demonstrated boundary violation.
+                smoke.observed = {name: {} for name in ("first", "second", "third")}
+                smoke.seen = dict(smoke.observed)
+                with self.assertRaises(RuntimeError):
+                    smoke.require_observations()
+        smoke = fresh()
+        self.assertTrue(smoke.record_observation(pod, {"pod_uid": "first"}, probe))
+
+
+if __name__ == "__main__":
+    unittest.main()

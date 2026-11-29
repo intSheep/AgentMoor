@@ -1,6 +1,25 @@
 # 起步指南的维护者合成验收计划
 
-这份计划对应[公开起步指南](first-task.md)，使用真实固定 Codex、平台、Worker、Kubernetes/gVisor 和一个**合成模型**。目前只实现并通过了模型的本地 HTTP 检查，没有实施本计划的集群验收，也没有真实模型质量结论。正式集群复验应等当前 Pi 交付合并后，从最新主分支 rebase 并固定最终源码。
+这份计划对应[公开起步指南](first-task.md)，使用真实固定 Codex、平台、Worker、Kubernetes/gVisor 和一个**合成模型**。目前已通过模型的本地 HTTP 和驱动离线检查，没有实施本计划的集群验收，也没有真实模型质量结论。正式集群复验前应从最新主分支 rebase 并固定最终源码。
+
+验收驱动现已实现为 `tests/kubernetes/first_task_smoke.py`，当前仅完成 `--help`、公开配置拼接和离线证据验证器的检查，尚未运行集群。驱动直接执行公开 `configure.py` 和 `client.py`，原样应用生成的 Deployment/PVC/RBAC 与首轮 Job；不调用旧 ProviderSmoke 的应用配置。它自己的 CA 字段与 SecurityProbe 的基础设施 CA 字段属于不同对象。
+
+```sh
+make test-first-task-smoke-local
+```
+
+实际执行必须显式指定新建 owned 集群、两个审核过的构建基础镜像摘要和一个新的证据文件。以下命令留待 Pi 合并、rebase 和获得可用测试时段后执行：
+
+```sh
+python3.13 tests/kubernetes/first_task_smoke.py --run-owned-cluster \
+  --go-image "$FIRST_TASK_GO_IMAGE" --runtime-image "$FIRST_TASK_RUNTIME_IMAGE" \
+  --bundle /absolute/verified/gvisor-bundle.tar.bz2 \
+  --calico-manifest /absolute/verified/calico.yaml \
+  --containerd-cache /absolute/verified/containerd-cache \
+  --output /absolute/new/first-task-evidence.json
+```
+
+本机 kind 以 containerd 实际 manifest digest 装载公开 Dockerfile 的镜像，替代指南中的仓库 push/pull；这个差异会记入证据，不能据此声称验证过生产镜像仓库。原生命令仍是 `/usr/local/bin/codex`，没有计数 wrapper。可信观察者只执行无业务数据的网络与 `/proc` 诊断，确认实际镜像、一个有界 Codex 进程、可信侧相同目标可达，以及 guest 对控制 API/Kubernetes/模型端点均 TCP 超时。已观察到的边界违反会永久使本轮失败，不能被稍后的正常样本覆盖。
 
 ## 已实现的专用模型
 
@@ -50,7 +69,7 @@ make test-first-task-model
    Service 为 `first-task-model.agentmoor.svc:8443`，模型 Pod 使用 `app: first-task-model`，不能使用网关的 `app: agentmoor`。guest 的 gateway-only NetworkPolicy 因此不会放行模型 Pod。`--response-delay 3` 仅给外部观察者时间抓取实际 CRI/Sentry，不改变业务答案或原生命令。
 5. 设置 `FIRST_TASK_MODEL=synthetic-first-task`，`FIRST_TASK_UPSTREAM=https://first-task-model.agentmoor.svc:8443/v1/responses`，模型 key 文件使用本轮随机 synthetic key。平台镜像的系统 CA 已含本轮公开 CA，因此原 `model.ca_file` 路径可验证该模型 leaf。按指南创建 Service，实际调用 `configure.py`，创建原有 Secret/ConfigMap，并应用渲染的 `platform.json`；不得重写 Deployment、PVC、RBAC 或 Worker Pod spec 绕过问题。
 6. 等平台 rollout，检查 PVC Bound 且非 root 进程可写、同一个 SA 实际具有 guest Pod 与追问 Job 权限、API/网关端口及 NetworkPolicy 选择器正确。然后实际 `kubectl create -f "$FIRST_TASK_DIR/config/initial-job.json"`。这个首轮 Job 必须来自生成器，不能假定已有 `produce` Job。
-7. 在执行客户端之前启动只读 guest 观察线程。观察应用命名空间的新 guest UID，在仍运行时通过 `SecurityProbe.runtime(namespace, name)` 获取实际 CRI sandbox 和 systrap Sentry，保留真实 `--overlay2=all:memory,size=512m`、资源、只读根目录和网络探针证据。不能仅保存 RuntimeClass 字段。观察者不得修改 Pod、调用 native 命令或提供业务数据。
+7. 在执行客户端之前启动只读 guest 观察线程。观察应用命名空间的新 guest UID，在仍运行时通过 `SecurityProbe.runtime(namespace, name)` 获取实际 CRI sandbox 和 systrap Sentry，保留真实 `--overlay2=all:memory,size=512m`、进程与网络探针证据，并记录资源和只读根目录配置。不能仅保存 RuntimeClass 字段。观察者不得修改 Pod、再次调用 Agent CLI 或提供业务数据。
 8. TLS 转发公开 API，原样运行 `examples/first-task/client.py`，使用仅 Read/Submit 的凭据，下载三个回复和收据。客户端不访问模型、Kubernetes、claim/finish。驱动额外精确比对上面的三个业务答复；只看 HTTP 成功、相同 session 或摘要不够。
 9. 核对一个实际首轮 Job 和两个不同的 `turn-*` Job，各自有不同 Worker Pod UID；恰好三个实际 gVisor guest UID。三个收据沿用同一原生 session，后两轮 parent checkpoint 及新固定引用正确；模型记录轮次 1/2/3 和 `prior_answers_verified` 0/1/2，业务答案与原始 CSV 一致。重复 UUID 不得再执行工具或 native；本例没有工具调用，模型输出也不得包含工具事件。
 10. 下载第一轮固定版本在后两轮完成后仍逐字相同。等待 guest 停止与实际清理，不删除 finalizer 伪造成功；执行指南清理并验证 owned 节点无遗留 guest Sentry/CRI，再清理 owned 集群、镜像标签和私有临时目录。
