@@ -20,6 +20,8 @@ import (
 
 var nativeSkillName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
 
+func (a Adapter) IsolatedModelProtocol() task.ModelProtocol { return task.ModelResponses }
+
 func (a Adapter) SkillDirectory(env task.Environment, name string) (string, error) {
 	if !filepath.IsAbs(env.Home) || !nativeSkillName.MatchString(name) {
 		return "", fmt.Errorf("Codex skills require a private absolute home and a valid name")
@@ -78,6 +80,9 @@ func (a Adapter) ContinueTask(ctx context.Context, env task.Environment, id, mes
 // Its single render tool is responsible for constraining its own inputs and side effects.
 func (a Adapter) ExecuteFile(ctx context.Context, env task.Environment, spec task.Spec, result, session string, restore task.RestoreHistory) (task.Execution, error) {
 	tool := os.Getenv("CODEX_FILE_TOOL")
+	if env.Model != nil {
+		tool = env.Model.FileTool
+	}
 	if !filepath.IsAbs(tool) || !spec.Valid() || spec.Mode != task.FileTurn || !asset.SafePath(result) || filepath.Base(result) != result {
 		return task.Execution{}, fmt.Errorf("file turn requires a deployment-selected absolute CODEX_FILE_TOOL and a workspace-relative result file")
 	}
@@ -126,6 +131,14 @@ func (a Adapter) ExecuteFile(ctx context.Context, env task.Environment, spec tas
 }
 
 func runTurn(ctx context.Context, env task.Environment, prompt []byte, id string, restore task.RestoreHistory, fileSettings []string) (task.Execution, error) {
+	key, base, model := os.Getenv("OPENAI_API_KEY"), os.Getenv("OPENAI_BASE_URL"), os.Getenv("CODEX_MODEL")
+	if env.Model != nil {
+		m := env.Model
+		if m.Protocol != task.ModelResponses || m.APIKey == "" || m.BaseURL == "" || m.Model == "" || !filepath.IsAbs(m.CAFile) || m.MaxOutputTokens < 1 || m.MaxOutputTokens > 16384 {
+			return task.Execution{}, fmt.Errorf("invalid fixed Codex model configuration")
+		}
+		key, base, model = m.APIKey, m.BaseURL, m.Model
+	}
 	skills, err := loadedSkills(env)
 	if err != nil {
 		return task.Execution{}, err
@@ -150,19 +163,22 @@ func runTurn(ctx context.Context, env task.Environment, prompt []byte, id string
 		"-c", `web_search="disabled"`, "--json",
 	}
 	args = append(args, fileSettings...)
-	if key := os.Getenv("OPENAI_API_KEY"); key != "" {
+	// The immutable image installs the public CA in its system trust store.
+	// SSL_CERT_FILE also switches this pinned Codex release's TLS backend;
+	// preserve the verified native transport instead of adding an override.
+	if key != "" {
 		vars = append(vars, "OPENAI_API_KEY="+key, "CODEX_API_KEY="+key)
 	}
-	if url := os.Getenv("OPENAI_BASE_URL"); url != "" {
+	if base != "" {
 		args = append(args,
 			"-c", `model_provider="operator"`,
 			"-c", `model_providers.operator.name="Operator"`,
-			"-c", "model_providers.operator.base_url="+strconv.Quote(url),
+			"-c", "model_providers.operator.base_url="+strconv.Quote(base),
 			"-c", `model_providers.operator.env_key="OPENAI_API_KEY"`,
 			"-c", `model_providers.operator.wire_api="responses"`,
 		)
 	}
-	if model := os.Getenv("CODEX_MODEL"); model != "" {
+	if model != "" {
 		args = append(args, "--model", model)
 	}
 	if restore != nil {

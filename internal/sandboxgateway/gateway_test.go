@@ -76,11 +76,19 @@ type fixture struct {
 }
 
 func setup(t *testing.T, upstream http.HandlerFunc, deadline time.Duration) *fixture {
+	return setupProtocol(t, upstream, deadline, "")
+}
+
+func setupProtocol(t *testing.T, upstream http.HandlerFunc, deadline time.Duration, protocol string) *fixture {
 	t.Helper()
 	f := &fixture{t: t, directory: t.TempDir(), objects: &faultObjects{DiskObjects: platform.DiskObjects{Dir: t.TempDir()}}, scope: asset.Scope{Tenant: "fixture-tenant", Project: "fixture-project", Runtime: "fixture-" + uuid.NewString(), Adapter: "codex"}}
+	wire, ok := modelProtocolFor(protocol)
+	if !ok {
+		t.Fatal("unsupported fixture model protocol")
+	}
 	f.upstream = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.requests.Add(1)
-		if r.Method != "POST" || r.URL.RequestURI() != "/v1/responses" || r.Header.Get("Authorization") != "Bearer "+syntheticProviderKey {
+		if r.Method != "POST" || r.URL.RequestURI() != wire.path || r.Header.Get("Authorization") != "Bearer "+syntheticProviderKey {
 			t.Error("upstream route or trusted credential changed")
 		}
 		if strings.Contains(r.Header.Get("Authorization"), "sbx1.") || r.Header.Get("OpenAI-Organization") != "" || r.Header.Get("X-Leak-Capability") != "" {
@@ -101,7 +109,11 @@ func setup(t *testing.T, upstream http.HandlerFunc, deadline time.Duration) *fix
 			upstream(w, r)
 			return
 		}
-		completed(w)
+		if protocol == ProtocolChatCompletions {
+			chatCompleted(w)
+		} else {
+			completed(w)
+		}
 	}))
 	var err error
 	f.catalog, err = platform.OpenCatalog(t.Context(), f.directory, "", f.objects)
@@ -153,7 +165,7 @@ func setup(t *testing.T, upstream http.HandlerFunc, deadline time.Duration) *fix
 	if err = os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: f.upstream.Certificate().Raw}), 0600); err != nil {
 		t.Fatal(err)
 	}
-	f.profile = Profile{Scope: f.scope, ExecutionProfileSHA256: fixtureExecutionSHA, Model: "gpt-5", UpstreamURL: f.upstream.URL + "/v1/responses", APIKeyFile: key, CAFile: ca, MaxRequests: 8, MaxInputBytes: 1 << 20, MaxOutputBytes: 1 << 20, PerRequestOutputBytes: 64 << 10, ModelConcurrency: 2, MaxOutputTokens: 1024}
+	f.profile = Profile{Scope: f.scope, ExecutionProfileSHA256: fixtureExecutionSHA, Protocol: protocol, Model: "gpt-5", UpstreamURL: f.upstream.URL + wire.path, APIKeyFile: key, CAFile: ca, MaxRequests: 8, MaxInputBytes: 1 << 20, MaxOutputBytes: 1 << 20, PerRequestOutputBytes: 64 << 10, ModelConcurrency: 2, MaxOutputTokens: 1024}
 	f.startGateway(nil)
 	t.Cleanup(func() { f.server.Close(); f.gateway.Close(); f.api.Close(); _ = f.catalog.Close(); f.upstream.Close() })
 	return f

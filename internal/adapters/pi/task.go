@@ -6,11 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net/url"
-	"os"
 	"path/filepath"
 	"strings"
-	"unicode"
 
 	"github.com/google/uuid"
 
@@ -30,6 +27,13 @@ func (a Adapter) ContinueTask(ctx context.Context, env task.Environment, id, mes
 }
 
 func runText(ctx context.Context, env task.Environment, id string, prompt []byte, restore task.RestoreHistory) (task.Execution, error) {
+	if len(env.Skills) != 0 {
+		return task.Execution{}, fmt.Errorf("Pi text turns do not load pinned skills")
+	}
+	return runTurn(ctx, env, id, prompt, restore, nil)
+}
+
+func runTurn(ctx context.Context, env task.Environment, id string, prompt []byte, restore task.RestoreHistory, file *fileTurn) (task.Execution, error) {
 	if err := ctx.Err(); err != nil {
 		return task.Execution{}, err
 	}
@@ -40,51 +44,48 @@ func runText(ctx context.Context, env task.Environment, id string, prompt []byte
 	if err != nil {
 		return task.Execution{}, err
 	}
-	base := os.Getenv("OPENAI_BASE_URL")
-	if base == "" {
-		base = "https://api.openai.com/v1"
-	}
-	endpoint, err := url.Parse(base)
-	if err != nil || (endpoint.Scheme != "https" && endpoint.Scheme != "http") || endpoint.Host == "" || endpoint.User != nil || endpoint.RawQuery != "" || endpoint.Fragment != "" {
-		return task.Execution{}, fmt.Errorf("invalid operator Pi model endpoint")
-	}
-	key := os.Getenv("OPENAI_API_KEY")
-	if key == "" {
-		return task.Execution{}, fmt.Errorf("Pi requires an operator model API key")
-	}
-	model := os.Getenv("PI_MODEL")
-	if model == "" {
-		model = "gpt-4.1"
-	}
-	if len(model) > 256 || strings.ContainsFunc(model, func(r rune) bool { return unicode.IsControl(r) || unicode.IsSpace(r) }) {
-		return task.Execution{}, fmt.Errorf("invalid operator Pi model ID")
+	model, err := modelSettings(env)
+	if err != nil {
+		return task.Execution{}, err
 	}
 	piDir := filepath.Join(env.Home, ".pi")
-	if err := os.Mkdir(piDir, 0700); err != nil {
+	if err := privateDirectory(env.Home, piDir); err != nil {
 		return task.Execution{}, err
 	}
 	agentDir := filepath.Join(piDir, "agent")
-	if err := os.Mkdir(agentDir, 0700); err != nil {
+	if err := privateDirectory(env.Home, agentDir); err != nil {
 		return task.Execution{}, err
 	}
 	modelConfig := map[string]any{"providers": map[string]any{"agentmoor": map[string]any{
-		"baseUrl": base, "api": "openai-completions", "apiKey": "$OPENAI_API_KEY",
-		"models": []any{map[string]any{"id": model, "name": model, "reasoning": false, "input": []string{"text"},
-			"contextWindow": 128000, "maxTokens": 8192,
+		"baseUrl": model.BaseURL, "api": "openai-completions", "apiKey": "$OPENAI_API_KEY",
+		"models": []any{map[string]any{"id": model.Model, "name": model.Model, "reasoning": false, "input": []string{"text"},
+			"contextWindow": 128000, "maxTokens": model.MaxOutputTokens,
 			"cost": map[string]int{"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}}},
 	}}}
 	settings, err := json.Marshal(modelConfig)
 	if err != nil {
 		return task.Execution{}, err
 	}
-	if err := os.WriteFile(filepath.Join(agentDir, "models.json"), settings, 0600); err != nil {
+	if err := writePrivateFile(filepath.Join(agentDir, "models.json"), settings); err != nil {
 		return task.Execution{}, err
 	}
 	history := filepath.Join(agentDir, "sessions")
-	args := []string{"--mode", "json", "--provider", "agentmoor", "--model", model,
+	args := []string{"--mode", "json", "--provider", "agentmoor", "--model", model.Model,
 		"--agent-dir", agentDir, "--session-dir", history,
 		"--no-tools", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates",
 		"--no-themes", "--no-context-files", "--no-approve", "--offline"}
+	if file != nil {
+		args = []string{"--mode", "json", "--provider", "agentmoor", "--model", model.Model,
+			"--agent-dir", agentDir, "--session-dir", history,
+			"--tools", "read,mcp__report__render", "--no-extensions", "--extension", "builtin:mcp", "--no-skills", "--no-prompt-templates",
+			"--no-themes", "--no-context-files", "--no-approve", "--offline"}
+		if err := file.configure(agentDir, work); err != nil {
+			return task.Execution{}, err
+		}
+		for _, skill := range file.skills {
+			args = append(args, "--skill", skill.Manifest)
+		}
+	}
 	if restore != nil {
 		if err := restore.Files(history); err != nil {
 			return task.Execution{}, err
@@ -97,15 +98,20 @@ func runText(ctx context.Context, env task.Environment, id string, prompt []byte
 	} else {
 		args = append(args, "--session-id", id)
 	}
-	vars := []string{"HOME=" + env.Home, "PI_CODING_AGENT_DIR=" + agentDir, "PI_OFFLINE=1", "OPENAI_API_KEY=" + key}
-	if cert, ok := os.LookupEnv("NODE_EXTRA_CA_CERTS"); ok {
-		vars = append(vars, "NODE_EXTRA_CA_CERTS="+cert)
+	vars := []string{"HOME=" + env.Home, "PI_CODING_AGENT_DIR=" + agentDir, "PI_OFFLINE=1", "OPENAI_API_KEY=" + model.APIKey}
+	if model.CAFile != "" {
+		vars = append(vars, "NODE_EXTRA_CA_CERTS="+model.CAFile)
 	}
 	var output bytes.Buffer
 	if err := adapter.RunCLIInput(ctx, env.Executable, work, vars, bytes.NewReader(prompt), &output, 2<<20, args...); err != nil {
 		return task.Execution{}, err
 	}
-	text, err := textResult(output.Bytes(), id, work)
+	var text string
+	if file == nil {
+		text, err = textResult(output.Bytes(), id, work)
+	} else {
+		text, err = fileResult(output.Bytes(), id, work)
+	}
 	if err != nil {
 		return task.Execution{}, err
 	}
@@ -156,7 +162,10 @@ func textResult(raw []byte, id, workspace string) (string, error) {
 				return "", fmt.Errorf("Pi returned an invalid message")
 			}
 			if role.Role != "assistant" {
-				continue
+				if role.Role == "system" || role.Role == "user" {
+					continue
+				}
+				return "", fmt.Errorf("Pi text turn returned a tool or unsupported message")
 			}
 			if !active {
 				return "", fmt.Errorf("Pi returned text outside an active run")
@@ -173,9 +182,10 @@ func textResult(raw []byte, id, workspace string) (string, error) {
 			}
 			var parts []string
 			for _, part := range message.Content {
-				if part.Type == "text" {
-					parts = append(parts, part.Text)
+				if part.Type != "text" {
+					return "", fmt.Errorf("Pi text turn returned non-text assistant content")
 				}
+				parts = append(parts, part.Text)
 			}
 			text = strings.Join(parts, "")
 			successful = message.StopReason == "stop" && strings.TrimSpace(text) != ""
@@ -190,7 +200,7 @@ func textResult(raw []byte, id, workspace string) (string, error) {
 				return "", fmt.Errorf("Pi returned no successful settled text turn")
 			}
 			settled = true
-		case "error", "extension_error":
+		case "error", "extension_error", "tool_execution_start", "tool_execution_update", "tool_execution_end":
 			return "", fmt.Errorf("Pi reported a runtime error")
 		}
 	}

@@ -35,6 +35,16 @@ Pi 加入默认集群矩阵后，`a41925e` 于 2026-11-28 至 29 日完成 `make
 
 `2438c78` 的完整六 CLI `make test-k8s` 与 `make fmt/check/demo` 已通过：24 组报告/追问/取消检查、12 次新 Pod 追问，原生取消约 3.9/3.1/3.1/3.8/3.8/2.3 秒。单 Kimi 与六 CLI 的关键源码逐字一致；三个专属集群、容器与八个镜像标签均独立确认清理。176 个原始证据成员保留各自源码及诊断来源，不把可选字段缺失误写为显式 null，也不把防御性目录收紧写成已证实路由漏洞。[完整来源、原始数据与摘要](evidence/kimi-adapter-2026-11-29.json)
 
+### 2026-11-29：Pi 0.2.0 与多运行时强隔离
+
+Pi 固定原生版本仍为 1.7.0，adapter 升为 0.2.0，新增文件任务和显式固定 Skill。部署选定原生 read/report MCP，任务不能选择程序或模型地址；文件成功要求实际工具执行、成功结果、新普通文件及最终 settled。隔离模型访问由本轮限权配置传入，网关新增严格 Chat Completions 协议，共用持久预算、撤销和期限。其他四个现有 CLI 的不可信执行继续逐项验收，不回退为本地进程。
+
+最终实现源码 `d20468ae9cd72f5ea4ea7e1747be10de91068200` 的 Codex、Pi `PROVIDER_SCENARIO=all` 均通过。两个 Agent 各 14 个真实 gVisor guest：文件、Skill、文本各三轮新 Pod 同 ID 续聊，执行中取消与恢复、精确 guest 丢失与恢复、缺 pin 无成功资产/checkpoint。Codex/Pi 取消约 1.264/0.946 秒。每项有原 Pod UID、实际 CRI/runsc/Sentry 与删除核对；Skill 包脚本的三次 proof 核对九个私有路径、限权模型环境、只读镜像及 API/Kubernetes 两条超时拒绝。主动 guest 删除保留原 deadline，未实等自然到期。
+
+同一源码完整六 CLI `make test-k8s` 通过：24 组报告/两次追问/追问取消/原生取消检查、12 次新 Pod 成功追问；专属集群、节点和六镜像标签另行核对清理。`make fmt/check/demo`、真实严格 TLS 正反例及精确版本本机原生往返均保留命令与来源，原生预提交检查通过字节对照关联，不重标成另一份 source-stamped 执行。
+
+早期 Docker 缓存/官方包 TLS 下载、CA-as-leaf 兼容和缺 AKI 失败均保留。最终证书使用独立根 CA 与 CA:FALSE 叶证书，严格 TLS 预检先于建集群；原生 Codex 保留系统信任后端。独立普通 Docker 控制说明旧证书问题不属于 gVisor 故障。当前实际执行为 Linux ARM64，Linux x64 仅固定官方包摘要；模型为脚本端点，不推导真实模型质量或任意逃逸证明。[完整原始证据、源码与范围](evidence/pi-gvisor-execution-2026-11-29.json) · [部署](sandbox-provider.md#2026-11-29pi-与-codex-全场景)
+
 ## PRD 验收对应表
 
 | 条目 | 已实现行为 | 复验入口 |

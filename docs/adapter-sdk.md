@@ -30,6 +30,8 @@ python3 scripts/check-sdk-release.py v0.1.0-alpha.2 --output /absolute/new/sdk-r
 
 公开 `sdk` 类型目前是内部类型的别名，内部字段或方法变化也可能改变公开 API，因此必须检查其对 SDK 消费者的影响。`sdk/contracttest` 作为可选测试包同样处于预览阶段。
 
+当前源码另增加 `Environment.Model *ModelConfig`、`ModelProtocol` 与可选 `IsolatedRuntime`，尚未包含在固定的 `alpha.2` 标签里。已有具名字段初始化不必修改；使用无字段名的 `Environment{...}` 初始化需要改为具名字段。模型配置只能由受信 guest 启动器提供，包含运行级网关 capability、固定模型、CA、文件工具及 token 上限。实现能力接口本身不建立隔离，也不能替代固定版本的真实 gVisor 验收；SDK 仍保持 0.x 预览。
+
 冻结 1.0 前，需要真实外部接入者仅凭公开文档和已发布模块完成接入，处理其中的阻碍，并明确公开 API、升级方法及兼容维护规则。声明原生任务能力的接入还须通过对应固定 CLI 版本和规定的集群验收。维护者测试与独立 agent 演练用于提前发现问题，不能替代真实第三方接入；当前不预设参与者数量或冻结日期。
 
 ## 从可运行示例开始

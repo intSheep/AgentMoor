@@ -19,6 +19,7 @@ check: test-file-report
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p sandbox_controller_smoke_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p node_loss_probe_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/kubernetes/sandbox_provider_model.py --check
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p sandbox_provider_tls_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/kubernetes/sandbox_provider_skill.py --check
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/kubernetes/sandbox_provider_quota.py --check
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/kubernetes/sandbox_audit_chain.py --help > /dev/null
@@ -117,9 +118,10 @@ test-k8s-node-loss:
 	python3 tests/kubernetes/node_loss_probe.py $(if $(NODE_LOSS_OUTPUT),--output "$(NODE_LOSS_OUTPUT)") $(if $(GVISOR_SECURITY_BUNDLE),--bundle "$(GVISOR_SECURITY_BUNDLE)") $(if $(GVISOR_SECURITY_CALICO_MANIFEST),--calico-manifest "$(GVISOR_SECURITY_CALICO_MANIFEST)") $(if $(GVISOR_SECURITY_CONTAINERD_CACHE),--containerd-cache "$(GVISOR_SECURITY_CONTAINERD_CACHE)")
 
 PROVIDER_SCENARIO ?= both
+PROVIDER_AGENT ?= codex
 test-k8s-sandbox-provider:
 	@test -n "$(PROVIDER_OUTPUT)" || { echo "Set PROVIDER_OUTPUT to a new evidence file path"; exit 2; }
-	python3 tests/kubernetes/sandbox_provider_smoke.py --scenario $(PROVIDER_SCENARIO) --output "$(PROVIDER_OUTPUT)" $(if $(GVISOR_SECURITY_BUNDLE),--bundle "$(GVISOR_SECURITY_BUNDLE)") $(if $(GVISOR_SECURITY_CALICO_MANIFEST),--calico-manifest "$(GVISOR_SECURITY_CALICO_MANIFEST)")
+	python3 tests/kubernetes/sandbox_provider_smoke.py --agent $(PROVIDER_AGENT) --scenario $(PROVIDER_SCENARIO) --output "$(PROVIDER_OUTPUT)" $(if $(GVISOR_SECURITY_BUNDLE),--bundle "$(GVISOR_SECURITY_BUNDLE)") $(if $(GVISOR_SECURITY_CALICO_MANIFEST),--calico-manifest "$(GVISOR_SECURITY_CALICO_MANIFEST)")
 
 test-k8s-sandbox-quota:
 	@test -n "$(QUOTA_OUTPUT)" || { echo "Set QUOTA_OUTPUT to a new evidence file path"; exit 2; }

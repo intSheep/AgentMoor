@@ -95,6 +95,9 @@ type Executor interface {
 type Environment struct {
 	Executable, Workspace, Home string
 	Skills                      []LoadedSkill
+	// Model is fixed by the trusted guest launcher, never by a task payload.
+	// Nil retains the adapter's trusted development configuration.
+	Model *ModelConfig
 }
 
 // LoadedSkill points at a verified, privately restored native manifest.

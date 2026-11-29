@@ -22,6 +22,12 @@ import (
 // The complete request is verified before any native command. The complete
 // result is captured and sealed on disk before any result bytes are emitted.
 func Execute(ctx context.Context, a adapter.Adapter, executable, root string, src io.Reader, dst io.Writer, limits Limits) error {
+	return ExecuteWithModel(ctx, a, executable, root, src, dst, limits, nil)
+}
+
+// ExecuteWithModel adds deployment-fixed delegated model access. It must only
+// be called by the trusted image launcher, not from the decoded request.
+func ExecuteWithModel(ctx context.Context, a adapter.Adapter, executable, root string, src io.Reader, dst io.Writer, limits Limits, model *task.ModelConfig) error {
 	limits, err := limits.normalized()
 	if err != nil {
 		return err
@@ -86,7 +92,7 @@ func Execute(ctx context.Context, a adapter.Adapter, executable, root string, sr
 		return err
 	}
 	defer workspace.Close()
-	environment := task.Environment{Executable: executable, Workspace: work, Home: home}
+	environment := task.Environment{Executable: executable, Workspace: work, Home: home, Model: model}
 	environment.Skills, err = installSkills(ctx, a, environment, request.Skills, files.Skills)
 	if err != nil {
 		return err

@@ -40,6 +40,48 @@ func TestDecodeTurnRequiresCompletedTextAndNativeIdentity(t *testing.T) {
 	}
 }
 
+func TestFixedGuestModelPreservesNativeTLSAndIgnoresAmbientModelConfiguration(t *testing.T) {
+	base := t.TempDir()
+	work, home := filepath.Join(base, "work"), filepath.Join(base, "home")
+	for _, dir := range []string{work, home} {
+		if err := os.Mkdir(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	argsPath, envPath := filepath.Join(base, "args"), filepath.Join(base, "env")
+	quote := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\"'\"'") + "'" }
+	cli := filepath.Join(base, "codex")
+	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > " + quote(argsPath) + "\n/usr/bin/env > " + quote(envPath) + "\n/bin/cat > /dev/null\n/bin/cat <<'EVENTS'\n" +
+		`{"type":"thread.started","thread_id":"7d65d0f5-5c08-467b-b022-97cfff41e16a"}` + "\n" +
+		`{"type":"turn.started"}` + "\n" +
+		`{"type":"item.completed","item":{"type":"agent_message","text":"report"}}` + "\n" +
+		`{"type":"turn.completed"}` + "\nEVENTS\n"
+	if err := os.WriteFile(cli, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"OPENAI_API_KEY", "OPENAI_BASE_URL", "CODEX_MODEL", "SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS"} {
+		t.Setenv(key, "ambient-must-not-be-used")
+	}
+	model := &task.ModelConfig{Protocol: task.ModelResponses, BaseURL: "https://fixed.gateway/v1", APIKey: "delegated-model-capability",
+		Model: "fixed-model", CAFile: "/fixed/image/public-ca.pem", MaxOutputTokens: 1024}
+	_, err := New().ExecuteTask(t.Context(), task.Environment{Executable: cli, Workspace: work, Home: home, Model: model},
+		task.Spec{Instruction: "synthetic text", Output: "reply.txt"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	vars, err := os.ReadFile(envPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(vars), "SSL_CERT_FILE=") || strings.Contains(string(vars), "NODE_EXTRA_CA_CERTS=") || strings.Contains(string(vars), "ambient-must-not-be-used") || !strings.Contains(string(vars), "OPENAI_API_KEY=delegated-model-capability\n") {
+		t.Fatal("guest changed the native TLS backend or inherited ambient model configuration")
+	}
+	args, err := os.ReadFile(argsPath)
+	if err != nil || !strings.Contains(string(args), `model_providers.operator.base_url="https://fixed.gateway/v1"`) || !strings.Contains(string(args), "--model\nfixed-model\n") || strings.Contains(string(args), "ambient-must-not-be-used") {
+		t.Fatal("guest did not use the fixed native model configuration", err)
+	}
+}
+
 func TestDecodeFileTurnRequiresSuccessfulAssignedTool(t *testing.T) {
 	const start = `{"type":"thread.started","thread_id":"7d65d0f5-5c08-467b-b022-97cfff41e16a"}{"type":"turn.started"}`
 	const end = `{"type":"item.completed","item":{"type":"agent_message","text":"done"}}{"type":"turn.completed"}`

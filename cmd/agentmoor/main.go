@@ -33,7 +33,7 @@ const usage = `Usage:
   agentmoor auth-retire --policy FILE --key-id ID
   agentmoor auth-revoke --policy FILE --token-file FILE
   agentmoor guest-execute --adapter ID --runtime-cli ABS --root NEW_DIR [--max-input-bytes N] [--max-output-bytes N]
-  agentmoor guest-run --adapter codex --runtime-cli ABS --root NEW_DIR --gateway HTTPS_ORIGIN --ca-file ABS --capabilities ABS --input-sha256 HEX --input-size N --deadline RFC3339 --model ID [--file-tool ABS]
+  agentmoor guest-run --adapter ID --runtime-cli ABS --root NEW_DIR --gateway HTTPS_ORIGIN --ca-file ABS --capabilities ABS --input-sha256 HEX --input-size N --deadline RFC3339 --model ID [--model-max-tokens N] [--file-tool ABS]
   agentmoor run-task --config FILE [--wait 2m | --turn UUID]
   agentmoor sync|assets|status|gc --config FILE
   agentmoor watch --config FILE [--interval 1m] [--periodic-only]

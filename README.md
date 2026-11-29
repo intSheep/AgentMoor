@@ -14,6 +14,19 @@ To implement an adapter in your own Go module, use the [Go Adapter SDK preview](
 
 Start with the [standalone adapter example](examples/sdk-adapter/README.md) and share actual results through the [integration feedback template](.github/ISSUE_TEMPLATE/adapter-integration.md).
 
+## Choose an agent
+
+| Agent | Pinned CLI | Text tasks and same-session follow-ups | File tools and pinned Skill scripts | Untrusted execution with gVisor |
+| --- | --- | --- | --- | --- |
+| Codex CLI | 0.171.0-alpha.13 | Yes | Yes | Yes |
+| Pi | 1.7.0 | Yes | Yes | Yes |
+| Claude Code | 2.1.330 | Yes | Pending | Pending |
+| Gemini CLI | 0.70.0 | Yes | Pending | Pending |
+| OpenCode | 1.19.6 | Yes | Pending | Pending |
+| Kimi Code | 2.8.1 | Yes | Pending | Pending |
+
+All six adapters preserve Session, Skill, Workspace and Artifact assets. Executing a Skill requires the file-tool path in this table. Customer code and third-party Skills require the operator-configured [Linux/gVisor provider](docs/sandbox-provider.md); the ordinary text test Jobs use trusted synthetic tasks. The verified isolation configuration and scripted-model scope are recorded in the [acceptance results](docs/mvp.md).
+
 ## Quick start
 
 On macOS or Linux, install Go 1.27.4, a C compiler, Make, and Python 3. Run the local asset recovery demo from the repository root.

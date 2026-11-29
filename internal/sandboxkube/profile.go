@@ -33,6 +33,7 @@ type Profile struct {
 	RuntimeExecutable string      `json:"runtime_executable"`
 	Model             string      `json:"model"`
 	FileTool          string      `json:"file_tool,omitempty"`
+	ModelMaxTokens    int         `json:"model_max_tokens,omitempty"`
 	FilesystemClass   string      `json:"filesystem_class"`
 	CPUMillis         int64       `json:"cpu_millis"`
 	MemoryMiB         int64       `json:"memory_mib"`
@@ -72,12 +73,12 @@ func imagePath(s string) bool {
 
 func (p Profile) Validate() error {
 	u, err := url.Parse(p.GatewayURL)
-	if !p.Scope.Valid() || p.Scope.Adapter != "codex" || !dnsName(p.Namespace, 63) || strings.Contains(p.Namespace, ".") ||
+	if !p.Scope.Valid() || !dnsName(p.Namespace, 63) || strings.Contains(p.Namespace, ".") ||
 		!imageName.MatchString(p.Image) || len(p.Image) > 512 || !dnsName(p.RuntimeClass, 253) ||
 		err != nil || u.Scheme != "https" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Path != "" ||
 		!dnsName(u.Hostname(), 253) || strings.HasSuffix(u.Host, ":") || u.ForceQuery || net.ParseIP(u.Hostname()) != nil || net.ParseIP(p.GatewayIP) == nil ||
 		!imagePath(p.GatewayCAPath) || !imagePath(p.RuntimeExecutable) ||
-		!modelName.MatchString(p.Model) || (p.FileTool != "" && !imagePath(p.FileTool)) || p.FilesystemClass != "gvisor-overlay2-memory.v1" ||
+		!modelName.MatchString(p.Model) || (p.FileTool != "" && !imagePath(p.FileTool)) || p.ModelMaxTokens < 0 || p.ModelMaxTokens > 16384 || p.FilesystemClass != "gvisor-overlay2-memory.v1" ||
 		p.CPUMillis < 100 || p.CPUMillis > 32000 || p.MemoryMiB < 128 || p.MemoryMiB > 32768 ||
 		p.WorkspaceMiB < 32 || p.TempMiB < 16 || p.WorkspaceMiB > p.MemoryMiB || p.TempMiB > p.MemoryMiB || p.WorkspaceMiB+p.TempMiB > p.MemoryMiB {
 		return ErrProfile

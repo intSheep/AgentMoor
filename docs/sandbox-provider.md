@@ -40,6 +40,16 @@ in-cluster Kubernetes 地址、公开 CA 和可轮换 SA token 默认来自标�
 
 配置在启动时冻结；活跃执行及尚未发布的输出完成前，保留原 profile。重启只核对已有执行，不重置 create fence、预算、claim 或原 deadline。模型 key 文件可以在同一路径原子轮换，不重置已花预算。[持久围栏](sandbox-execution-intents.md) · [模型预算](sandbox-model-budget.md)
 
+### Pi 1.7.0
+
+Pi 适配器 0.2.0 复用同一 gVisor 提供方、固定输入和停止证明。部署 profile 的 `execution.scope.adapter` 设为 `pi`，镜像保留完整官方发行目录，`runtime_executable` 指向其中的绝对程序路径；需要文件任务时，`file_tool` 指向镜像内受信部署选择的 stdio MCP 程序。工作区或任务不能选择这个程序。
+
+Pi 模型上游使用 `model.upstream_url: "https://<部署方模型服务>/v1/chat/completions"`。协议由已注册适配器的能力固定，不能由任务选择；错误协议路径在启动时拒绝。guest 仅拿到本轮 gateway capability、固定模型、公开 CA 和输出预算，原生 Pi 使用自己的私有 `models.json` 与 MCP/Skill 配置。共享模型 key 仍只在外部网关读取。
+
+`execution.model_max_tokens` 可收紧模型输出上限，必须不大于 `model.max_output_tokens`；网关对所有协议执行这个较低上限。Pi 省略时使用 `model.max_output_tokens`，Codex 旧配置省略该字段保留原 profile 身份。改变部署 profile 应按新的固定分配处理，不修改已运行任务的期限或预算。
+
+Pi 文件模式只开放原生 `read` 与固定 `report.render`，通过显式 pins 读取原始 Skill 并让工具执行包内脚本。文本模式继续关闭工具并拒绝 pins。原生事件、实际工具结果、新普通文件和最终 settled 都必须成功；模型只回答 done 不算交付。[Pi 配置与专项复验](pi-adapter.md)
+
 ## 可信 Worker 配置
 
 参考 [sandbox-worker.example.json](../deploy/kubernetes/sandbox-worker.example.json)。配置必须同时指定 `execution_policy: "untrusted-isolated.v1"` 和 `isolated_provider: "kubernetes-gvisor.v1"`，使用 HTTPS，省略 `runtime_cli`、`sessions`、`native_sessions` 和 `artifact_session`。版本约束可选，但必须与内置适配器验证过的固定版本一致。凭据文件和 StateDir 留在可信 Worker 的挂载中。
@@ -96,3 +106,13 @@ QUOTA_OUTPUT=/absolute/new/quota.json make test-k8s-sandbox-quota
 ### PostgreSQL/S3 与 API 重建组合
 
 `1afa1ea` 的真实隔离文本三轮已组合 PostgreSQL 18.7/S3，通过两次 API Pod 重建、检查点与旧字节保持、73 条运维审计链及原 UUID 重放。数据库凭据只进入可信 API；未回退 SQLite 或本地对象。API 正常重建、Worker SIGKILL 和节点失联分别保留各自证据，复验入口为 `make test-k8s-sandbox-persistent`。[命令、实际来源与边界](sandbox-persistent-acceptance.md)
+
+## 2026-11-29：Pi 与 Codex 全场景
+
+源码 `d20468ae9cd72f5ea4ea7e1747be10de91068200` 分别以 `PROVIDER_AGENT=codex`、`PROVIDER_AGENT=pi` 和 `PROVIDER_SCENARIO=all` 运行通过。每个 Agent 验证文件、固定 Skill、无工具文本各三轮：均以原生会话 ID 在三个不同 gVisor Pod 接续；连同执行中取消、guest 丢失/恢复和缺 pin 负例，各观察到 14 个真实 guest。Codex/Pi 的取消确认约为 1.264/0.946 秒。三轮 Skill 均实际运行包内脚本，核对旧 pin 字节、九个私有路径不可读、模型环境仅限权 capability 或为空、镜像写入 EROFS 和两条控制面网络超时拒绝。
+
+运行仍为已固定的 Linux ARM64/containerd 2.4.2/runsc release-20261123.1/Calico 3.33 组合。停止和清理证据逐项关联原 Pod UID、CRI 与 Sentry；主动删除 guest 后保持原 deadline，未实等十五分钟自然到期。有限 canary 不代表任意逃逸证明，脚本模型也不代表真实模型质量。
+
+本轮模型网关增加部署固定的 Chat Completions 协议；Worker、guest 与控制面只为明确声明隔离能力的适配器分配执行，其他现有 CLI 继续逐项验收。原生参数和 Skill 布局留在各自 adapter，可信 Worker 不运行 CLI。模型共享密钥留在网关外侧，guest 只接收本轮限权访问。
+
+原生 Codex 的额外 CA 环境变量会切换 TLS 后端；独立普通 Docker 正反例重现了旧 CA-as-leaf 证书的兼容问题。本轮保留 Codex 原有系统信任路径，夹具另修正为真正 Root CA 和 CA:FALSE 叶证书，补齐 SKI/AKI，并在创建节点前执行严格链校验。`make check` 的真实回环 TLS 用正确 CA 成功、错误 CA 拒绝，未关闭证书验证。初始构建与证书失败均保留，不当作新的隔离通过。[完整证据及原始归档](evidence/pi-gvisor-execution-2026-11-29.json)

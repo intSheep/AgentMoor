@@ -20,6 +20,7 @@ import (
 	"github.com/intSheep/AgentMoor/internal/platform"
 	"github.com/intSheep/AgentMoor/internal/sandboxgateway"
 	"github.com/intSheep/AgentMoor/internal/sandboxkube"
+	"github.com/intSheep/AgentMoor/internal/task"
 )
 
 type sandboxModelConfig struct {
@@ -191,22 +192,38 @@ func newSandboxRuntime(ctx context.Context, path, apiListen string, registry *ad
 			return nil, fmt.Errorf("sandbox canaries differ from trusted service configuration")
 		}
 		p.APIProbePort, p.KubeProbeAddress = apiPort, config.Kubernetes.ProbeAddress
-		fingerprint, err := p.Fingerprint()
-		if err != nil {
-			return nil, err
-		}
 		a, err := registry.Lookup(p.Scope.Adapter)
 		if err != nil {
 			return nil, err
 		}
 		descriptor := a.Descriptor()
-		if _, exists := runtime.selections[p.Scope]; exists || descriptor.TestedRuntime == "" {
+		guest, verified := a.(task.IsolatedRuntime)
+		if _, exists := runtime.selections[p.Scope]; exists || descriptor.TestedRuntime == "" || !verified || !guest.IsolatedModelProtocol().Valid() {
 			return nil, fmt.Errorf("duplicate or unverified sandbox allocation")
+		}
+		protocol := ""
+		if guest.IsolatedModelProtocol() != task.ModelResponses {
+			protocol = string(guest.IsolatedModelProtocol())
+			if p.ModelMaxTokens == 0 {
+				p.ModelMaxTokens = allocation.Model.MaxOutputTokens
+			}
+		}
+		if p.ModelMaxTokens != 0 && p.ModelMaxTokens > allocation.Model.MaxOutputTokens {
+			return nil, fmt.Errorf("guest output tokens exceed model gateway policy")
+		}
+		fingerprint, err := p.Fingerprint()
+		if err != nil {
+			return nil, err
 		}
 		runtime.selections[p.Scope] = platform.SandboxExecutionProfile{Fingerprint: fingerprint, AdapterID: descriptor.ID, AdapterVersion: descriptor.Version, RuntimeVersion: descriptor.TestedRuntime}
 		profiles = append(profiles, p)
 		m := allocation.Model
-		modelConfig.Profiles = append(modelConfig.Profiles, sandboxgateway.Profile{Scope: p.Scope, ExecutionProfileSHA256: fingerprint, Model: p.Model,
+		// The gateway enforces this deployment limit for every protocol, even
+		// when the native CLI omits its own output token field.
+		if p.ModelMaxTokens != 0 {
+			m.MaxOutputTokens = p.ModelMaxTokens
+		}
+		modelConfig.Profiles = append(modelConfig.Profiles, sandboxgateway.Profile{Scope: p.Scope, ExecutionProfileSHA256: fingerprint, Model: p.Model, Protocol: protocol,
 			UpstreamURL: m.UpstreamURL, APIKeyFile: m.APIKeyFile, CAFile: m.CAFile,
 			MaxRequests: m.MaxRequests, MaxInputBytes: m.MaxInputBytes, MaxOutputBytes: m.MaxOutputBytes, PerRequestOutputBytes: m.PerRequestOutputBytes,
 			ModelConcurrency: m.Concurrency, MaxOutputTokens: m.MaxOutputTokens})

@@ -29,15 +29,18 @@ type (
 	// Entry maps an assigned Session source path into its original archive name.
 	Entry = snapshot.Entry
 
-	Executor       = task.Executor
-	Continuation   = task.Continuation
-	FileExecutor   = task.FileExecutor
-	SkillInstaller = task.SkillInstaller
-	Environment    = task.Environment
-	Spec           = task.Spec
-	Execution      = task.Execution
-	LoadedSkill    = task.LoadedSkill
-	RestoreHistory = task.RestoreHistory
+	Executor        = task.Executor
+	Continuation    = task.Continuation
+	FileExecutor    = task.FileExecutor
+	SkillInstaller  = task.SkillInstaller
+	Environment     = task.Environment
+	ModelConfig     = task.ModelConfig
+	ModelProtocol   = task.ModelProtocol
+	IsolatedRuntime = task.IsolatedRuntime
+	Spec            = task.Spec
+	Execution       = task.Execution
+	LoadedSkill     = task.LoadedSkill
+	RestoreHistory  = task.RestoreHistory
 )
 
 const (
@@ -46,9 +49,11 @@ const (
 	Artifact  = adapter.Artifact
 	Workspace = adapter.Workspace
 
-	TextTurn     = task.TextTurn
-	ContinueTurn = task.ContinueTurn
-	FileTurn     = task.FileTurn
+	TextTurn             = task.TextTurn
+	ContinueTurn         = task.ContinueTurn
+	FileTurn             = task.FileTurn
+	ModelResponses       = task.ModelResponses
+	ModelChatCompletions = task.ModelChatCompletions
 )
 
 // NewRegistry uses the existing startup registry and its identifier checks.

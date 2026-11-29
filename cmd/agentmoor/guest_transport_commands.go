@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"regexp"
 	"time"
@@ -12,6 +11,7 @@ import (
 	"github.com/intSheep/AgentMoor/internal/adapter"
 	"github.com/intSheep/AgentMoor/internal/guesttransport"
 	"github.com/intSheep/AgentMoor/internal/nativeguest"
+	"github.com/intSheep/AgentMoor/internal/task"
 )
 
 // guestRunCommand is the fixed sandbox PID1, not a Worker entrypoint. A Pod
@@ -28,6 +28,7 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 	size := flags.Int64("input-size", 0, "persisted expected whole input size")
 	deadline := flags.String("deadline", "", "original task deadline")
 	model := flags.String("model", "", "operator-assigned model")
+	modelTokens := flags.Int("model-max-tokens", 2048, "operator-assigned output token limit")
 	tool := flags.String("file-tool", "", "optional operator-assigned image tool")
 	apiCanary := flags.String("deny-api-address", "", "fixed same-IP control API canary (production profiles require both canaries)")
 	kubeCanary := flags.String("deny-kube-address", "", "fixed Kubernetes Service canary")
@@ -36,9 +37,9 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
 	}
-	if flags.NArg() != 0 || *id != "codex" || !filepath.IsAbs(*executable) || !filepath.IsAbs(*root) ||
+	if flags.NArg() != 0 || !filepath.IsAbs(*executable) || !filepath.IsAbs(*root) || *modelTokens < 1 || *modelTokens > 16384 ||
 		(*tool != "" && !filepath.IsAbs(*tool)) || (*apiCanary == "") != (*kubeCanary == "") || !regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$`).MatchString(*model) {
-		return fmt.Errorf("guest-run requires a fixed Codex image profile, model and absolute paths")
+		return fmt.Errorf("guest-run requires a verified image profile, model and absolute paths")
 	}
 	until, err := time.Parse(time.RFC3339Nano, *deadline)
 	if err != nil {
@@ -53,25 +54,16 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 	if err != nil {
 		return err
 	}
+	runtime, verified := a.(task.IsolatedRuntime)
+	if !verified || !runtime.IsolatedModelProtocol().Valid() {
+		return fmt.Errorf("guest adapter has no verified isolated runtime")
+	}
 	modelCap, err := guesttransport.CapabilityFile(*caps, "model")
 	if err != nil {
 		return err
 	}
-	// These are the delegated per-run model capability and fixed gateway, never
-	// an upstream provider key. Native launch still uses the adapter whitelist.
-	for name, value := range map[string]string{"OPENAI_API_KEY": modelCap, "OPENAI_BASE_URL": *gateway + "/v1", "CODEX_MODEL": *model, "CODEX_FILE_TOOL": *tool} {
-		old, present := os.LookupEnv(name)
-		if err = os.Setenv(name, value); err != nil {
-			return fmt.Errorf("cannot configure guest model environment")
-		}
-		defer func() {
-			if present {
-				_ = os.Setenv(name, old)
-			} else {
-				_ = os.Unsetenv(name)
-			}
-		}()
-	}
+	modelConfig := &task.ModelConfig{Protocol: runtime.IsolatedModelProtocol(), BaseURL: *gateway + "/v1", APIKey: modelCap,
+		Model: *model, CAFile: *ca, FileTool: *tool, MaxOutputTokens: *modelTokens}
 	return guesttransport.Run(ctx, config, filepath.Dir(*root), func(runCtx context.Context, input io.Reader, output io.Writer) error {
 		if *apiCanary != "" {
 			if err := guesttransport.LimitGuestProcesses(); err != nil {
@@ -81,7 +73,7 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 				return err
 			}
 		}
-		return nativeguest.Execute(runCtx, a, *executable, *root, input, output,
-			nativeguest.Limits{MaxInputBytes: *inputLimit, MaxOutputBytes: *outputLimit})
+		return nativeguest.ExecuteWithModel(runCtx, a, *executable, *root, input, output,
+			nativeguest.Limits{MaxInputBytes: *inputLimit, MaxOutputBytes: *outputLimit}, modelConfig)
 	})
 }
