@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
@@ -61,6 +62,14 @@ func (a *API) taskRoutes(handle func(string, string, apiHandler)) {
 			return ErrMissing
 		}
 		cp, err := a.Catalog.latestCheckpoint(r.Context(), g.Scope)
+		if errors.Is(err, ErrConflict) {
+			// Keep the historical status while distinguishing an absent
+			// successful checkpoint from a mutation/version conflict. Other
+			// checkpoint errors and turn submission retain their own semantics.
+			w.Header().Set("X-Agentmoor-Error-Code", "checkpoint_unavailable")
+			http.Error(w, "no successful checkpoint is available", http.StatusConflict)
+			return nil
+		}
 		if err != nil {
 			return err
 		}
