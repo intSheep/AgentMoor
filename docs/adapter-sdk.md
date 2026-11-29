@@ -1,10 +1,10 @@
 # Go Adapter SDK 预览
 
-`github.com/intSheep/AgentMoor/sdk` 让仓库外的 Go 模块实现当前 Adapter 接口，不需要直接导入 `internal/`。首个 SDK 发行版本为 **`v0.1.0-alpha.2`，0.x 预览**；先积累独立接入反馈，再决定何时冻结 1.0。升级前查看[发布说明](releases/v0.1.0-alpha.2.md)，并在自己的模块固定确切版本。
+`github.com/intSheep/AgentMoor/sdk` 让仓库外的 Go 模块实现 Adapter 接口，不需要直接导入 `internal/`。当前推荐固定 **`v0.1.0-alpha.3`，0.x 预览**；升级前查看[发布说明](releases/v0.1.0-alpha.3.md)，并在自己的模块固定确切版本。先积累独立接入反馈，再决定何时冻结 1.0。
 
-下一版 `v0.1.0-alpha.3` 正在准备，尚未发布；[候选接口与迁移说明](releases/v0.1.0-alpha.3.md)不代表已可远程下载。下面的安装命令和资产起步包继续固定 alpha2。试用候选 API 时使用本页的[指定 checkout](#开发时使用指定-checkout)，新标签发布并完成验证后再升级 pin。
+`v0.1.0-alpha.3` 已[发布为 prerelease](https://github.com/intSheep/AgentMoor/releases/tag/v0.1.0-alpha.3)，公共 Go 代理的空缓存下载与所选 SDK/core 来源核验已通过。[发布与验证证据](evidence/sdk-alpha3-release-2026-11-29.json)保留确切提交、校验和和范围；这不代表真人第三方接入或新的原生运行时验收。
 
-已有 `v0.1.0-alpha.1` 标签保持原样，其中没有 SDK，Go 模块路径也不同。不要用旧版本或 `@latest` 代替下面的确切版本。远程下载、本地替换和外部工程师接入分别记录，不能互相代替。
+首个 SDK 发行版本 alpha2 和更早的 alpha1 标签保持原样；alpha1 没有 SDK，Go 模块路径也不同。不要用旧版本或 `@latest` 代替下面的确切版本。远程下载、本地替换和外部工程师接入分别记录，不能互相代替。
 
 ## 安装固定的预览版本
 
@@ -12,24 +12,25 @@
 
 ```sh
 go mod init example.com/my-agentmoor-adapter
-GOWORK=off GOTOOLCHAIN=local go get github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.2
+GOWORK=off GOTOOLCHAIN=local go get github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.3
 GOWORK=off GOTOOLCHAIN=local go list -m -json github.com/intSheep/AgentMoor
 ```
 
-最后一条输出应包含 `Path: github.com/intSheep/AgentMoor`、`Version: v0.1.0-alpha.2`，且没有 `Replace`。这是根模块内的子包，不是名为 `sdk` 的独立 Go 模块；导入路径仍是 `github.com/intSheep/AgentMoor/sdk`。首次获取需要网络。按下方接口实现后运行 `go test -mod=mod ./...`；需要完整资产验收时再导入 `sdk/contracttest`。
+最后一条输出应包含 `Path: github.com/intSheep/AgentMoor`、`Version: v0.1.0-alpha.3`，且没有 `Replace`。这是根模块内的子包，不是名为 `sdk` 的独立 Go 模块；导入路径仍是 `github.com/intSheep/AgentMoor/sdk`。首次获取需要网络。按下方接口实现后运行 `go test -mod=mod ./...`；需要完整资产验收时再导入 `sdk/contracttest`。
 
 维护者可以从 checkout 重放远程发布验收：
 
 ```sh
-python3 scripts/check-sdk-release.py v0.1.0-alpha.2 --output /absolute/new/sdk-release-evidence
+python3 scripts/check-sdk-release.py v0.1.0-alpha.3 \
+  --source-commit f76762bff6e6802034fa41d15e4b4da6cfe437d0 \
+  --output /absolute/new/sdk-alpha3-release-evidence
 ```
 
 该命令使用专属空模块缓存和公共 Go 代理/校验服务，从指定版本下载，不使用本地 `replace` 或工作区。它实际运行仓库外的合成原生适配器契约、无 CGO 核心构建和内部包拒绝反例，留下模块校验和及日志。需要 C 编译器、CGO 和本地 HTTP 监听权限；输出目录必须是新路径。它验收已发布模块的获取与使用，不代表真人第三方接入或新的厂商 CLI 支持。
 
 当前 checker 另支持 `--source-commit <本地已有的40位Git提交>`，将下载模块内选定的 SDK/core 源与根模块文件逐字节核对该提交；不比对整个仓库或第三方依赖。下载元数据若提供 `Origin.Hash`，也核对同一提交；缺省时如实记录。没有提供此选项，就不能声称完成源码提交比对；远程 tag 到 commit 的关系仍需发布者独立核验。
 
-精确版本 `v0.1.0-alpha.3` 默认采用 `preview3` profile，其它版本默认 `legacy`，也可用 `--profile preview3` 或 `--profile legacy` 显式选择。preview3 使用 `agentmoor_sdk_preview3` build tag，将新 API 的具名编译/纯数据测试和受信 helper 合成进程子 case，与旧资产 3/3/1 验收分别记录。alpha2 的上面原命令保持有效；alpha3 发布后才运行该确切新版本的远程检查，并按实际结果记录，不提前填写 passed。
-
+精确版本 `v0.1.0-alpha.3` 默认采用 `preview3` profile，其它版本默认 `legacy`，也可用 `--profile preview3` 或 `--profile legacy` 显式选择。preview3 使用 `agentmoor_sdk_preview3` build tag，将新 API 的具名编译/纯数据测试和受信 helper 合成进程子 case，与旧资产 3/3/1 验收分别记录。历史 alpha2 可显式指定 `v0.1.0-alpha.2` 重放，仍默认使用 legacy profile；新旧结果各自保留实际版本与来源。
 
 ## 0.x 兼容约定与 1.0 门槛
 
@@ -37,21 +38,21 @@ python3 scripts/check-sdk-release.py v0.1.0-alpha.2 --output /absolute/new/sdk-r
 
 公开 `sdk` 类型目前是内部类型的别名，内部字段或方法变化也可能改变公开 API，因此必须检查其对 SDK 消费者的影响。`sdk/contracttest` 作为可选测试包同样处于预览阶段。
 
-当前源码另增加 `Environment.Model *ModelConfig`、可选的 `Environment.ControlDir string`、`ModelProtocol` 与可选 `IsolatedRuntime`，尚未包含在固定的 `alpha.2` 标签里。已有具名字段初始化不必修改；使用无字段名的 `Environment{...}` 初始化需要改为具名字段。模型配置只能由受信 guest 启动器提供，包含运行级网关 capability、固定模型、CA、文件工具及 token 上限。实现能力接口本身不建立隔离，也不能替代固定版本的真实 gVisor 验收；SDK 仍保持 0.x 预览。[下一版预览的迁移记录](releases/unreleased-preview.md)
+alpha3 新增 `Environment.Model *ModelConfig`、可选的 `Environment.ControlDir string`、`ModelProtocol` 与可选 `IsolatedRuntime`；alpha2 不包含这些名称和字段。已有具名字段初始化不必修改；使用无字段名的 `Environment{...}` 初始化需要改为具名字段。模型配置只能由受信 guest 启动器提供，包含运行级网关 capability、固定模型、CA、文件工具及 token 上限。实现能力接口本身不建立隔离，也不能替代固定版本的真实 gVisor 验收；SDK 仍保持 0.x 预览。[alpha3 迁移记录](releases/v0.1.0-alpha.3.md)
 
 `ControlDir` 是受信启动器分配的全新私有目录，供需要稳定逻辑 cwd 的原生运行时使用。它与业务工作区和随机 HOME 分开；每个新 guest 都重新创建目录，路径本身可以保持相同。适配器只能使用这个明确分配的目录，不能从恢复资产的 cwd 或 HOME 的父目录猜路径；该字符串不提供宿主目录隔离，实际边界仍由沙箱保证。旧适配器可忽略此可选字段。
 
-当前源码的模型协议常量为 `ModelResponses`、`ModelChatCompletions`、`ModelMessages` 和 `ModelGenerateContent`。Messages 与 GenerateContent 分别使用 Claude 和 Gemini 的原生请求，BaseURL 为网关 origin；另两种协议保留 `/v1` BaseURL。它们同样尚未发布到 `alpha.2`；消费者不能把当前 checkout 的接口当成旧标签已有的能力，下一次预览发布须另记版本与迁移说明。
+alpha3 的模型协议常量为 `ModelResponses`、`ModelChatCompletions`、`ModelMessages` 和 `ModelGenerateContent`。Messages 与 GenerateContent 分别使用 Claude 和 Gemini 的原生请求，BaseURL 为网关 origin；另两种协议保留 `/v1` BaseURL。这些名称不在 alpha2 中；使用它们需要升级到包含这些接口的固定版本，不能把旧标签当成当前接口。
 
-当前源码另有可选 `RuntimeVersionNormalizer`，由适配器实现 `NormalizeRuntimeVersion(string) (string, bool)`。通用 `Inspect` 仍在私有目录运行 `--version`；适配器可将已验证的完整原生输出形状规范为固定版本并返回 true，未知或截断输出原样返回 false，继续标为未验证，即使原字符串恰好等于规范版本号。未实现该能力的适配器保持原有逐字匹配；它不新增任务字段或运行权限，也不替代固定发行摘要和真实 CLI 验收。这一接口尚未发布到 `alpha.2`。
+alpha3 新增可选 `RuntimeVersionNormalizer`，由适配器实现 `NormalizeRuntimeVersion(string) (string, bool)`。通用 `Inspect` 仍在私有目录运行 `--version`；适配器可将已验证的完整原生输出形状规范为固定版本并返回 true，未知或截断输出原样返回 false，继续标为未验证，即使原字符串恰好等于规范版本号。未实现该能力的适配器保持原有逐字匹配；它不新增任务字段或运行权限，也不替代固定发行摘要和真实 CLI 验收。这一接口不在 alpha2 中。
 
-代码工作流另增加可选 `CodeExecutor`、`CodeConfig`、`CodeFailure` 和 `CodeTurn`，以及 `AssetKey` / `AssetRef`、`Spec.InitialWorkspace`、`Environment.Code`。双流 helper `RunCLIWithOutput` / `RunCLIWithOutputBudget` 捕获真实退出码和有界输出，后者共用 stdout/stderr 预算。这些当前源码接口尚未发布，具名字段迁移与隔离要求见[下一版预览说明](releases/v0.1.0-alpha.3.md#代码任务接口)。
+alpha3 的代码工作流增加可选 `CodeExecutor`、`CodeConfig`、`CodeFailure` 和 `CodeTurn`，以及 `AssetKey` / `AssetRef`、`Spec.InitialWorkspace`、`Environment.Code`。双流 helper `RunCLIWithOutput` / `RunCLIWithOutputBudget` 捕获真实退出码和有界输出，后者共用 stdout/stderr 预算。这些接口从 alpha3 提供，具名字段迁移与隔离要求见[alpha3 说明](releases/v0.1.0-alpha.3.md#代码任务接口)。
 
 冻结 1.0 前，需要真实外部接入者仅凭公开文档和已发布模块完成接入，处理其中的阻碍，并明确公开 API、升级方法及兼容维护规则。声明原生任务能力的接入还须通过对应固定 CLI 版本和规定的集群验收。维护者测试与独立 agent 演练用于提前发现问题，不能替代真实第三方接入；当前不预设参与者数量或冻结日期。
 
 ## 从可运行示例开始
 
-[独立接入起步包](../examples/sdk-adapter/README.md)提供完整的文件机制 Adapter 和公共资产测试，固定已发布 `v0.1.0-alpha.2`，没有本地 `replace`。可将整个示例目录复制到仓库外运行，然后替换为自己的格式。它只声明资产能力，不调用原生 CLI 或模型；任务能力按下方接口和相应验收另行增加。
+[独立接入起步包](../examples/sdk-adapter/README.md)提供完整的文件机制 Adapter 和公共资产测试，固定已发布 `v0.1.0-alpha.3`，没有本地 `replace`。可将整个示例目录复制到仓库外运行，然后替换为自己的格式。它只声明资产能力，不调用原生 CLI 或模型；任务能力按下方接口和相应验收另行增加。
 
 试用后用 [Adapter SDK 接入反馈模板](../.github/ISSUE_TEMPLATE/adapter-integration.md)记录确切版本、实际命令、来源与失败；GitHub New issue 中也可以选择同名模板。公开 SDK 和示例的工程测试均不等于已经获得真实第三方接入证据。
 
@@ -70,17 +71,17 @@ python3 scripts/check-sdk-release.py v0.1.0-alpha.2 --output /absolute/new/sdk-r
 | --- | --- |
 | 描述与发现 | `Adapter`、`Descriptor`、`Capability`、`AssetKind`、`SkillRef`、`SkillDiscoverer` |
 | Session | `SessionSource`、`NativeSession`、`Entry`、`NativeSessions` |
-| 注册与观测 | `Registry`、`RuntimeInfo`、`NewRegistry`、`Inspect`；候选新增 `RuntimeVersionNormalizer` |
-| 可选执行接口及参数 | `Executor`、`Continuation`、`FileExecutor`、`SkillInstaller`、`Environment`、`Spec`、`Execution`、`LoadedSkill`、`RestoreHistory`；候选新增 `CodeExecutor`、`CodeConfig`、`CodeFailure`、`AssetKey`、`AssetRef` |
-| 候选模型参数 | `ModelProtocol`、`ModelConfig`、`IsolatedRuntime`；`ModelResponses`、`ModelChatCompletions`、`ModelMessages`、`ModelGenerateContent` |
-| 标识常量 | 四种资产 `Session`、`Skill`、`Artifact`、`Workspace`；任务模式 `TextTurn`、`ContinueTurn`、`FileTurn`，候选新增 `CodeTurn`；候选错误码见下方 |
-| 受信 CLI 工具 | `RunCLI`、`RunCLIInput`；候选新增 `CommandOutput`、`ErrOutputLimit`、`RunCLIWithOutput`、`RunCLIWithOutputBudget` |
+| 注册与观测 | `Registry`、`RuntimeInfo`、`NewRegistry`、`Inspect`；alpha3 新增 `RuntimeVersionNormalizer` |
+| 可选执行接口及参数 | `Executor`、`Continuation`、`FileExecutor`、`SkillInstaller`、`Environment`、`Spec`、`Execution`、`LoadedSkill`、`RestoreHistory`；alpha3 新增 `CodeExecutor`、`CodeConfig`、`CodeFailure`、`AssetKey`、`AssetRef` |
+| 模型参数（alpha3 新增） | `ModelProtocol`、`ModelConfig`、`IsolatedRuntime`；`ModelResponses`、`ModelChatCompletions`、`ModelMessages`、`ModelGenerateContent` |
+| 标识常量 | 四种资产 `Session`、`Skill`、`Artifact`、`Workspace`；任务模式 `TextTurn`、`ContinueTurn`、`FileTurn`，alpha3 新增 `CodeTurn`；alpha3 错误码见下方 |
+| 受信 CLI 工具 | `RunCLI`、`RunCLIInput`；alpha3 新增 `CommandOutput`、`ErrOutputLimit`、`RunCLIWithOutput`、`RunCLIWithOutputBudget` |
 
 例如 `NativeSession.Entries` 可以直接写成 `[]sdk.Entry`，任务方法的全部参数也能用公开名称表达。`Inspect` 负责观测：版本不符时返回 `RuntimeInfo.Tested=false`，不单独把它当作调用错误；使用方仍须应用自己的版本门槛。
 
 ## 公开字段与方法速查
 
-下面把别名展开成可读的公开签名，不需要在自己的包中重新定义。标为“alpha3 候选”的名称和字段只存在于当前源码，不能用上面的 alpha2 依赖编译它们。未标新增的必需接口和旧方法签名保持；发现专用 Adapter 只需第一项接口。
+下面把别名展开成可读的公开签名，不需要在自己的包中重新定义。以下完整速查以 alpha3 为准；标为“alpha3 新增”的名称和字段不在 alpha2 中，不能用旧依赖编译它们。未标新增的必需接口和旧方法签名保持；发现专用 Adapter 只需第一项接口。
 
 ```go
 // sdk
@@ -145,7 +146,7 @@ func (r *Registry) All() []Adapter
 
 func Inspect(ctx context.Context, a Adapter, root *os.Root, executable string) (RuntimeInfo, error)
 
-// alpha3 候选；完整已验证形状才返回 true
+// alpha3 新增；完整已验证形状才返回 true
 type RuntimeVersionNormalizer interface {
     NormalizeRuntimeVersion(string) (string, bool)
 }
@@ -165,7 +166,7 @@ type LoadedSkill struct { Name, Manifest string }
 type Environment struct {
     Executable, Workspace, Home string
     Skills                      []LoadedSkill
-    // 以下三个字段为 alpha3 候选
+    // 以下三个字段为 alpha3 新增
     ControlDir                  string
     Model                       *ModelConfig
     Code                        *CodeConfig
@@ -173,7 +174,7 @@ type Environment struct {
 
 type Spec struct {
     Mode, Instruction, Input, Output string
-    InitialWorkspace AssetRef // alpha3 候选；旧零值不增加 JSON 字段
+    InitialWorkspace AssetRef // alpha3 新增；旧零值不增加 JSON 字段
 }
 func (s Spec) Valid() bool
 func (s Spec) Prompt() []byte
@@ -201,7 +202,7 @@ type SkillInstaller interface {
     SkillDirectory(env Environment, name string) (string, error)
 }
 
-// alpha3 候选
+// alpha3 新增
 // result 是新的工作区相对交付路径；session 为原生 Session ID。
 type CodeExecutor interface {
     ExecuteCode(ctx context.Context, env Environment, spec Spec, result, session string, restore RestoreHistory) (Execution, error)
@@ -227,7 +228,7 @@ type IsolatedRuntime interface { IsolatedModelProtocol() ModelProtocol }
 `Environment` 的目录由受信共用流程分配，`LoadedSkill.Manifest` 指向已校验的私有原生 manifest。`Spec.Output` 是交付文件名；`Execution` 返回文本、真实原生会话 ID 和对应历史目录。继续执行通过 `RestoreHistory` 将固定父版本恢复到新路径；文件执行的 `result` 是新建的工作区相对路径，`session` 在继续执行时传递原会话 ID。`SkillDirectory` 返回该 Skill 在私有 Home 内的原生安装目录。具体调用与状态约定见[任务契约](task-contract.md)。
 
 
-## alpha3 候选：由受信启动器分配执行环境
+## alpha3 新增：由受信启动器分配执行环境
 
 下面是参数构造示例，不是宿主执行入口。它为已验证 guest 准备受信参数：可执行路径由部署固定，工作区、随机 HOME 和 ControlDir 的物理目录由 launcher 每轮新建。ControlDir 的逻辑路径可以跨 guest 保持相同，物理目录仍每轮重建；不能从旧 Session 的 cwd 或 `Home/..` 推导它。
 
@@ -264,7 +265,7 @@ func assignedCodeEnvironment(
 
 `IsolatedRuntime`、`CodeExecutor` 和 `Descriptor.TaskModes` 都是适配器声明。SDK 注册、目录字符串、模型配置或 `ValidateDescriptor` 成功，都不能把一个子进程变成沙箱。客户项目必须经外层已验证的 gVisor 提供方；未配置或未验证时拒绝，不能回退本地或普通 runc。需要 ControlDir 的适配器在未分配时应拒绝；资产发现类适配器仍可忽略它。
 
-## alpha3 候选：固定首次项目与有界诊断
+## alpha3 新增：固定首次项目与有界诊断
 
 `AssetKey` 公开字段为 `Kind, ID string`，有 `Valid() bool` 与 `ContentPath(int64) string` 方法。`AssetRef` 包含嵌入的 `Key`、`Version int64`、`SHA256, ContentPath string`，并有 `ValidWorkspace() bool`。构造 literal 时字段名是 `Key: sdk.AssetKey{...}`，不是 `AssetKey:`；通常直接使用已校验上传回包里的 Ref。
 
@@ -288,7 +289,7 @@ func firstCodeSpec(uploaded sdk.AssetRef) (sdk.Spec, error) {
 失败类型与固定错误码为：
 
 ```go
-// alpha3 候选；诊断字节是不可信数据，不是成功证明。
+// alpha3 新增；诊断字节是不可信数据，不是成功证明。
 type CodeFailure struct {
     Code string
     Receipt, CheckStdout, CheckStderr, NativeStdout, NativeStderr []byte
@@ -302,7 +303,7 @@ func (f *CodeFailure) Validate() error
 
 CodeFailure 只允许这些固定码和有界诊断。HTTP `diagnostics` 与成功资产、checkpoint 分开；失败、取消或期限内没完成封包时，可以没有完整诊断，不能据此创建新任务或把草稿当作成功结果。
 
-## alpha3 候选：双流 CLI 工具
+## alpha3 新增：双流 CLI 工具
 
 ```go
 type CommandOutput struct {
@@ -388,7 +389,7 @@ var _ sdk.Adapter = Adapter{}
 
 按实际需要实现 `SkillDiscoverer`、`SessionSource` 或 `NativeSessions`；文本执行、继续执行、文件交付和 Skill 安装也保持可选。只声明已经实现并验收的任务模式。原生 Session ID、格式、关联文件和 CLI 参数由自己的 Adapter 解释，原 Session 与 Skill 内容保持原始字节。
 
-`Descriptor.Version` 是适配器版本；`TestedRuntime` 是精确固定版本字符串，不是 SemVer 范围。没有 normalizer 时逐字匹配原生 stdout；实现候选 `RuntimeVersionNormalizer` 时，必须先识别已验证的完整输出形状，再精确比较规范版本。`Capabilities` 的模式与可靠性字段是描述字符串，没有通用的高低排序。具体生命周期、版本门槛和完整接口说明见[当前适配器契约](adapter-contract.md)。
+`Descriptor.Version` 是适配器版本；`TestedRuntime` 是精确固定版本字符串，不是 SemVer 范围。没有 normalizer 时逐字匹配原生 stdout；实现 `RuntimeVersionNormalizer` 时，必须先识别已验证的完整输出形状，再精确比较规范版本。`Capabilities` 的模式与可靠性字段是描述字符串，没有通用的高低排序。具体生命周期、版本门槛和完整接口说明见[当前适配器契约](adapter-contract.md)。
 
 `sdk/contracttest` 公开同一套 `Case`、`Paths`、`Fixture`、`NativeFixture`、`Calls` 与机制类型，并提供 `Run` 和 `ValidateDescriptor`。case 的 `Prepare` 只负责自己的合成文件和 CLI 夹具；共用 runner 负责授权、HTTP、Scope、Worker 状态和公共断言。外部 case 不需要复制 Worker 或直接导入内部包，也不能替 runner 返回一个通过标记。
 
@@ -435,7 +436,7 @@ func ValidateDescriptor(a sdk.Adapter) error
 
 Session 预期文件用相对路径映射表示，单一原始文件使用空 key。CLI 计数和夹具状态放在独立的 Runtime 目录，避免修改 Workspace 或 Session。使用原生机制时，必须真的经过自己的导出/导入方法；读取一个预先生成的 JSON 文件不能代替该机制的验收。
 
-runner 使用 `t.Setenv`，它及上层测试不能调用 `t.Parallel`。其取消检查是调用前取消的恢复，不代表执行中 CLI 取消已验收。若只实现发现能力，可以使用 `ValidateDescriptor` 和自己的发现测试；完整资产 runner 要求 Session、Skill、Workspace 与 Artifact 的合成往返夹具。候选的 CodeTurn 检查只核声明与 CodeExecutor 接口是否一致，不增加 Code 执行认证。
+runner 使用 `t.Setenv`，它及上层测试不能调用 `t.Parallel`。其取消检查是调用前取消的恢复，不代表执行中 CLI 取消已验收。若只实现发现能力，可以使用 `ValidateDescriptor` 和自己的发现测试；完整资产 runner 要求 Session、Skill、Workspace 与 Artifact 的合成往返夹具。CodeTurn 检查只核声明与 CodeExecutor 接口是否一致，不增加 Code 执行认证。
 
 ## 执行仍有原来的信任边界
 
@@ -476,3 +477,12 @@ PR32 的两套 CI 通过后合并，`v0.1.0-alpha.2` 已作为 [GitHub prereleas
 发前另用远程 main 的 Go 伪版本跑通脚本；它与发后 `alpha.2` 证据分开。旧 `alpha.1` 的真实拒绝发生在旧 module 名与 canonical 路径不符时，不冒称为 SDK 包缺失诊断。脚本聚焦检查保留了两次 harness 诊断及修正后结果，并记录了 Go telemetry 临时 Home 后台重建与后续清理的观察边界。[发布、校验和、实际输出与完整来源](evidence/sdk-preview-release-2026-11-28.json)。这些仍是维护者的合成验收，真实第三方接入门槛保持开放。
 
 独立起步包在干净源码 `3a689d5` 上通过 `make fmt/check/demo/test-sdk-example`，另将完整目录复制到仓库外，以确切已发布 SDK、无替换和只读依赖文件实际通过 race 测试。原始 Session/Skill 往返、旧版本及大小/路径/取消拒绝均有具名结果；这次示例测试使用已有依赖缓存，不重标为空缓存下载。[源码摘要与完整输出](evidence/sdk-starter-2026-11-28.json)。下一项 [INT-99](https://linear.app/intsheep/issue/INT-99) 收集真实外部接入反馈后，再评审 1.0 冻结。
+
+
+## 2026-11-29 alpha3 发布与远程来源核验
+
+`v0.1.0-alpha.3` 的 tag object 为 `d3e85f7f3e05aa28875b0971ff7b269659e7462f`，发行提交固定为 `f76762bff6e6802034fa41d15e4b4da6cfe437d0`。旧 alpha1/alpha2 标签保持原来源，版本说明原字节保留。
+
+维护者在专属空模块缓存中，经公共 Go proxy/sumdb 下载确切 alpha3，无本地 Replace。42 份所选 SDK/core 与根模块文件逐字节匹配发行提交，下载元数据的 Origin.Hash 也匹配。preview3 的 8 项具名结果通过，包括新 API 编译/纯数据、3 个受信 helper 子 case，以及旧原生资产契约的 3/3/1 调用；无 CGO 核心构建、特定内部包导入拒绝和私有缓存清理通过。4 份公开发行资产的匿名 HTTPS 下载摘要与冻结值一致。
+
+这些是已发布模块的来源与合成消费者验证，不是厂商 CLI、真实模型、客户项目或 gVisor 的重新验收，也不替代真人第三方接入反馈。[完整发布来源、模块校验和与验证范围](evidence/sdk-alpha3-release-2026-11-29.json)。

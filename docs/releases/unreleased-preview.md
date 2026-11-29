@@ -1,6 +1,6 @@
-# 下一版 SDK 0.x 预览（准备中）
+# SDK 0.x 后续预览变更
 
-当前准备版本为 [v0.1.0-alpha.3](v0.1.0-alpha.3.md)。版本说明列出本轮新增 API 与迁移；本页保留准备状态，不表示新标签已发布或远程安装已通过。主指南的固定安装和资产起步包仍使用已发布 alpha2，历史版本保持原内容。
+[v0.1.0-alpha.3](v0.1.0-alpha.3.md) 已发布，主指南与资产起步包推荐固定 alpha3。对应接口、迁移及[真实远程来源验证](../evidence/sdk-alpha3-release-2026-11-29.json)已归入该版本；本页保留导航，后续未发布变化另行记录。历史标签和版本说明保持原内容。
 
 ## 执行环境
 
@@ -10,7 +10,7 @@
 
 四个原生协议常量、网关 BaseURL 与 capability 边界见[执行环境与模型](v0.1.0-alpha.3.md#执行环境与模型)。声明 IsolatedRuntime 不等于通过隔离验收。
 
-## 代码任务接口（源码预览）
+## 代码任务接口（alpha3）
 
 CodeExecutor、固定 CodeConfig、AssetRef/InitialWorkspace、有界 CodeFailure 与双流 helper 的变化见[代码任务接口](v0.1.0-alpha.3.md#代码任务接口)及[CLI helper](v0.1.0-alpha.3.md#原生版本与-cli-helper)。客户项目只在外层已验证 gVisor 中执行，不提供本地/runc fallback。
 
@@ -20,4 +20,4 @@ CodeExecutor、固定 CodeConfig、AssetRef/InitialWorkspace、有界 CodeFailur
 
 ## 公开 HTTP 客户端恢复
 
-`--resume` 和 `expected_parent` 属 HTTP/示例契约，没有新增 SDK Question/Checkpoint 别名。[支持范围](v0.1.0-alpha.3.md#http-客户端与支持范围)单独列出其与 SDK 验收的关系。发布后按实际来源另记远程下载结果，不把源码准备或维护者合成验收当作真人第三方反馈。
+`--resume` 和 `expected_parent` 属 HTTP/示例契约，没有新增 SDK Question/Checkpoint 别名。[支持范围](v0.1.0-alpha.3.md#http-客户端与支持范围)单独列出其与 SDK 验收的关系。远程模块验证已经单独记录；维护者合成验收仍不等于真人第三方反馈。

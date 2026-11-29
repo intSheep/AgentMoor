@@ -2,7 +2,7 @@ module example.com/agentmoor-notebook-adapter
 
 go 1.27.4
 
-require github.com/intSheep/AgentMoor v0.1.0-alpha.2
+require github.com/intSheep/AgentMoor v0.1.0-alpha.3
 
 require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect

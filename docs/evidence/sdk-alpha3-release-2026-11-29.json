@@ -1,0 +1,648 @@
+{
+  "schema": "agentmoor.sdk-alpha3-release.v1",
+  "status": "passed",
+  "version": "v0.1.0-alpha.3",
+  "scope": "Published root-module SDK, maintainer-written synthetic consumers and source/download identity. These runs do not establish independent human integration, vendor Agent execution, model quality or a new gVisor certification.",
+  "release": {
+    "url": "https://github.com/intSheep/AgentMoor/releases/tag/v0.1.0-alpha.3",
+    "id": 462746989,
+    "published_at": "2026-11-29T23:28:24Z",
+    "prerelease": true,
+    "draft": false,
+    "immutable": false,
+    "source_commit": "f76762bff6e6802034fa41d15e4b4da6cfe437d0",
+    "source_tree": "54925854be7bfc0c0d357dd8069690a72e0408f8",
+    "annotated_tag_object": "d3e85f7f3e05aa28875b0971ff7b269659e7462f",
+    "remote_tag_peeled_commit": "f76762bff6e6802034fa41d15e4b4da6cfe437d0",
+    "historical_tag_commits": {
+      "v0.1.0-alpha.1": "bab04e90595b77c89148c1eccdb63c1d6d28f83d",
+      "v0.1.0-alpha.2": "c6ffc92e3ecc3b641b0843d4e0a17c64064251f6"
+    },
+    "historical_tag_and_recorded_asset_identity_unchanged": true
+  },
+  "preparation": {
+    "pr": "https://github.com/intSheep/AgentMoor/pull/48",
+    "head": "9a91667a28b98c05b8b1de47118e204a8a351c3c",
+    "merge": "f76762bff6e6802034fa41d15e4b4da6cfe437d0",
+    "head_and_merge_trees_identical": true,
+    "ci_runs": [
+      "https://github.com/intSheep/AgentMoor/actions/runs/46322461704",
+      "https://github.com/intSheep/AgentMoor/actions/runs/46322467754"
+    ],
+    "checks": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "log_sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a"
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "log_sha256": "7b703c2f0e643b953865e4a08064b9425dd719fc200b9746e330de522893b72e"
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "log_sha256": "2c8d8ee6e3a208fb6364d7c64d056202318fc6c1a0a84b1aba3aa96575f2bfeb"
+      }
+    ],
+    "legacy_starter_at59": "make test-sdk-example passed at59caccf; its unchanged alpha2 pin was intentionally retained until publication."
+  },
+  "source_assets": {
+    "tracked_regular_files": 856,
+    "tracked_source_bytes": 26985187,
+    "tar_regular_modes": [
+      "0644",
+      "0755"
+    ],
+    "tar_directory_mode": "0755",
+    "gzip_mtime": 0,
+    "gzip_filename_present": false,
+    "anonymous_https_downloads_passed": 4,
+    "files": [
+      {
+        "name": "AgentMoor-v0.1.0-alpha.3-source.tar.gz",
+        "bytes": 12646991,
+        "sha256": "cecd14ff640d91c66526f8e72441f4948ba87c8af98258a5fedf81226831a98e",
+        "url": "https://github.com/intSheep/AgentMoor/releases/download/v0.1.0-alpha.3/AgentMoor-v0.1.0-alpha.3-source.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS",
+        "bytes": 276,
+        "sha256": "10f21ff6a45810dd75701f7da2a36630b7e634e25d7016c3b797a8bea1ae79a7",
+        "url": "https://github.com/intSheep/AgentMoor/releases/download/v0.1.0-alpha.3/SHA256SUMS"
+      },
+      {
+        "name": "source-manifest.json",
+        "bytes": 235998,
+        "sha256": "5ff4c87d0c10fbd0e02e5261c9c8e6f3826ccc7dfa04766248c040ae08e2ed68",
+        "url": "https://github.com/intSheep/AgentMoor/releases/download/v0.1.0-alpha.3/source-manifest.json"
+      },
+      {
+        "name": "v0.1.0-alpha.3.md",
+        "bytes": 6638,
+        "sha256": "8f9e4ba1244b05e3f9cc9bee689bc5d5f2d912d50d43ad3d7b4075dceefe2b72",
+        "url": "https://github.com/intSheep/AgentMoor/releases/download/v0.1.0-alpha.3/v0.1.0-alpha.3.md"
+      }
+    ]
+  },
+  "public_sdk": {
+    "module": "github.com/intSheep/AgentMoor",
+    "packages": [
+      "github.com/intSheep/AgentMoor/sdk",
+      "github.com/intSheep/AgentMoor/sdk/contracttest"
+    ],
+    "version": "v0.1.0-alpha.3",
+    "profile": "preview3",
+    "started_at": "2026-11-29T23:28:43.085711+00:00",
+    "finished_at": "2026-11-29T23:29:52.939128+00:00",
+    "go_environment": {
+      "GOVERSION": "go1.27.4",
+      "GOOS": "darwin",
+      "GOARCH": "arm64"
+    },
+    "goproxy": "https://proxy.golang.org",
+    "gosumdb": "sum.golang.org",
+    "goenv": "off",
+    "gowork": "off",
+    "toolchain": "local",
+    "vcs_downloads": "off",
+    "module_cache_initially_empty": true,
+    "build_cache_initialization": "New path under the same newly-created private root; verified from the frozen checker, not a separate initial snapshot.",
+    "replace": false,
+    "sum": "h1:fWdylLFZEFpht9aCMBBEBM8b/22OPkpi3fHdoVT0Ysc=",
+    "go_mod_sum": "h1:DK/7dHc/nEtZBTrERUIkJr8u7RLUMmpt+KDgMcZ/VDg=",
+    "download_file_hashes": {
+      "Info": {
+        "sha256": "15e805261094c229781eb14f9445849eb2e5b5f245f6c835440bd27f1d46105e",
+        "bytes": 210
+      },
+      "GoMod": {
+        "sha256": "ce0fc8514f27174dbcbbd52dc6ca88be429dc6193ccfc1352419bc8f6a60c013",
+        "bytes": 962
+      },
+      "Zip": {
+        "sha256": "e0679a20f025dc630e065e965d51e300c8704ef00493837ac793d7881d98ab0a",
+        "bytes": 13568391
+      }
+    },
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/intSheep/AgentMoor",
+      "Hash": "f76762bff6e6802034fa41d15e4b4da6cfe437d0",
+      "Ref": "refs/tags/v0.1.0-alpha.3"
+    },
+    "source_binding": {
+      "commit": "f76762bff6e6802034fa41d15e4b4da6cfe437d0",
+      "selected_file_count": 42,
+      "scope": "Selected regular Go SDK/core contract trees plus root module files; not all repository files or third-party dependencies. Remote tag/ref identity is checked separately by the release owner.",
+      "exact_selected_path_set": true,
+      "files": {
+        "go.mod": {
+          "git_blob_sha1": "bc730599ee7804dd50e5821d332771b02f1a5e69",
+          "bytes": 962,
+          "sha256": "ce0fc8514f27174dbcbbd52dc6ca88be429dc6193ccfc1352419bc8f6a60c013"
+        },
+        "go.sum": {
+          "git_blob_sha1": "00ca9b070f30387c1ee285e8d999db14d3c6a38f",
+          "bytes": 5343,
+          "sha256": "0de608dbc3e16968503be164b50d62f18aaa7cf42e8d8a8ba73fed3b25ee622c"
+        },
+        "internal/adapter/adapter.go": {
+          "git_blob_sha1": "a8ab7461f634da8ec1fe4687c5fc005983e3a878",
+          "bytes": 1277,
+          "sha256": "e557f1aa2be4cdb6722d355cc91ad89ba0dc6103c92bb8923d873c1dcf43ae80"
+        },
+        "internal/adapter/command_output.go": {
+          "git_blob_sha1": "7ec8b47bb424ed6d7bdcc42305e10279d4688d8d",
+          "bytes": 4288,
+          "sha256": "00e301aea2f9bb6a2e5fa4e1601355c41283878ab2e826b25e918a068a44c7e1"
+        },
+        "internal/adapter/command_output_test.go": {
+          "git_blob_sha1": "277450fd81db441d8f58020a30b360fa5cd94fc3",
+          "bytes": 2996,
+          "sha256": "5c6cdfce911b85ce268bf601c863346d620f224b31bf624051ac2d7fd38ce7d4"
+        },
+        "internal/adapter/registry.go": {
+          "git_blob_sha1": "fde82058885fda480140a9f03858b1554ee59a01",
+          "bytes": 948,
+          "sha256": "d0299a7510a98340cfaac83e92771eb94d5ded943292e76436d5d8690365bc55"
+        },
+        "internal/adapter/registry_test.go": {
+          "git_blob_sha1": "d6d39ea1fc0397a0fd011b4d992ac18fccd5bad1",
+          "bytes": 758,
+          "sha256": "e14ffd2b06bb0e1097de2fb52a475f698895a266089acd816037a60b36bf06fe"
+        },
+        "internal/adapter/runtime.go": {
+          "git_blob_sha1": "72d78b131268a6c80fcd94c87f692c818b3455fa",
+          "bytes": 4642,
+          "sha256": "5261391dc55768ac4ddc2be6eed8f492d7f9e6165ead6624dbb16046628a50dc"
+        },
+        "internal/adapter/runtime_empty_args_test.go": {
+          "git_blob_sha1": "742fd4993a8d2268906b8f9687d5e6dd80261aff",
+          "bytes": 1318,
+          "sha256": "ae06f82a0be8120325e655a3c2d047a863700011083f4d9cce5a1432e954d114"
+        },
+        "internal/adapter/runtime_test.go": {
+          "git_blob_sha1": "7e1c06e0ed0c2e721284693a13b660358dd779c1",
+          "bytes": 1537,
+          "sha256": "f28edbc4b89d39af9c78060b890eb9efdd3fe4a8911b455e467bdbe57159df88"
+        },
+        "internal/adapter/session.go": {
+          "git_blob_sha1": "cbf3d4d3e6196439c70080caa4fb4fc27bc97904",
+          "bytes": 441,
+          "sha256": "7dff2b1e119189c019dedff1a444d88b379251ad88ded50dd3588dd67611a0f8"
+        },
+        "internal/adapter/version_test.go": {
+          "git_blob_sha1": "05b305de6887f245d57d1c4d20846622b28220b3",
+          "bytes": 2420,
+          "sha256": "93b37265f8d8bf2e9f12823648d47f8a979a583acd8389bdb91e0e430359dd62"
+        },
+        "internal/asset/model.go": {
+          "git_blob_sha1": "ce33868a32d2b8034ffc3d7569967c3e2a476200",
+          "bytes": 3055,
+          "sha256": "fcca262b38a588d35c0917276d2e006b013dc104a3ba7525b1a97d6d57f8aa8f"
+        },
+        "internal/asset/tar_parts.go": {
+          "git_blob_sha1": "da0a17260ffc6545474bf5aa4a22b50a4ea177d7",
+          "bytes": 2797,
+          "sha256": "221f7a1e70135d764835e85c1e991dd0b12b1fdc13bb13fbfe92e26de25a4887"
+        },
+        "internal/asset/tar_parts_test.go": {
+          "git_blob_sha1": "60b5829d34826ed4705f507fd00c6b9b5216d45c",
+          "bytes": 4250,
+          "sha256": "7c264493af57cdbb17df6328d1cc187ce3498a4935929c77cd438975268c8767"
+        },
+        "internal/snapshot/capture_limit_test.go": {
+          "git_blob_sha1": "1e7eea2ed38216d09912981abd488f5c83fe16e1",
+          "bytes": 3869,
+          "sha256": "e90d5e6f926ba1fd8decd7f62e8affcc6956c83115e2d750cd1742b786dc0105"
+        },
+        "internal/snapshot/cleanup.go": {
+          "git_blob_sha1": "0bbf739f3a6b3a47ec4c18167021664567f44106",
+          "bytes": 1057,
+          "sha256": "eecacbb5acf3d0712b32f24a320aef1711a89e9f784ce57faf379454224862f2"
+        },
+        "internal/snapshot/cleanup_test.go": {
+          "git_blob_sha1": "c6a3aed3c7f9f155616f57d99c234e5fcdaaeb8d",
+          "bytes": 3968,
+          "sha256": "a47f1e0600e385a513803e3b20dd396a5828bcf978fdbf9a7669430ddff05c74"
+        },
+        "internal/snapshot/publish_darwin.go": {
+          "git_blob_sha1": "e43fc1d0c723c6daf180202e662a82526e228e89",
+          "bytes": 140,
+          "sha256": "e561e1dbecc571c269d29e6d5dd1699fb1d064b334b8b91083a6efd7bf0216ba"
+        },
+        "internal/snapshot/publish_linux.go": {
+          "git_blob_sha1": "dae90cc7926056a734bb7e5849b960780aac923a",
+          "bytes": 176,
+          "sha256": "637d776596133dc48c569b1c9e698a652c4fd4b19970f047d0442c2711cd841a"
+        },
+        "internal/snapshot/restore.go": {
+          "git_blob_sha1": "354b81f90c24918c060ea17097efd8632e899398",
+          "bytes": 6237,
+          "sha256": "e53b4e4b14f307edf5a0dc62ab62af310f7fa8406907c99ee4c198489b2cfb00"
+        },
+        "internal/snapshot/snapshot.go": {
+          "git_blob_sha1": "77e8b96e1da2f87afc4401f7fbc413d5395112c2",
+          "bytes": 6097,
+          "sha256": "9aea469fce032e00f540548073e01a3cc6b47b2304cfb58d5a2a8d94ea86f212"
+        },
+        "internal/snapshot/snapshot_test.go": {
+          "git_blob_sha1": "561501221dd51942bc9ffc106d8a5cae27b68383",
+          "bytes": 2716,
+          "sha256": "5e01c85462ca386397e3c84cb80e350984d4fef7780b3917147ba3f80e89c3b1"
+        },
+        "internal/snapshot/tar_parts.go": {
+          "git_blob_sha1": "dd4d860d96e7872ad11121bc8f284b5805d37ed0",
+          "bytes": 5482,
+          "sha256": "c63b71d8bcef1d6c956ef830008811541f2719cded6c0222f29681497ef25d40"
+        },
+        "internal/snapshot/tar_parts_test.go": {
+          "git_blob_sha1": "4573fbc29397b2d28d306df469701c812c5e6e49",
+          "bytes": 8274,
+          "sha256": "115e2977490b502a1aa27c86aaf0f83cedbfcb7d4bfa106d2dc740e952cdc292"
+        },
+        "internal/task/code.go": {
+          "git_blob_sha1": "4079e3ac25200f535fed0d783d99eacb27b027db",
+          "bytes": 3109,
+          "sha256": "7eb61ecb4dfb460b6644b6de7509e9dcaf9b4b3ce9197f49d2bb269430b5aefc"
+        },
+        "internal/task/code_test.go": {
+          "git_blob_sha1": "7e8daa57b0b1e51f1180a1cc6bf86d66fe76dbd5",
+          "bytes": 2175,
+          "sha256": "d502468c2148d7a2d85488211fcdc7af1359ed7c8431972b8bcaa649d1b2a018"
+        },
+        "internal/task/model.go": {
+          "git_blob_sha1": "a7456460054e9cd93b472ba2d15777870334612d",
+          "bytes": 1222,
+          "sha256": "9e7898f54d202277a815c61bc6e65a46543b3874cd60fe3b8de856caec4d5135"
+        },
+        "internal/task/question_test.go": {
+          "git_blob_sha1": "7fbf827d68200a8e6a8be57e9e62b4f20659ef34",
+          "bytes": 1555,
+          "sha256": "e7daccc4ca0e8520e8ca9e1b98d3249d0eb426e8c3c01a649095b823ce31a2c7"
+        },
+        "internal/task/skills_test.go": {
+          "git_blob_sha1": "23d6e99e035f6ffe3097eb58c433d566f6c4715a",
+          "bytes": 1785,
+          "sha256": "68b8187c9c78f9904704a60e0744d955b2eb1bdf5b7e60f62ab7f294ea6800ee"
+        },
+        "internal/task/task.go": {
+          "git_blob_sha1": "db6909019c1799c6b1e3e9d2fcf8aed8704f3c19",
+          "bytes": 7922,
+          "sha256": "301321bb6698a54620a477b75d078c5622872ef6cdf684b5e787bcebe6bcbfec"
+        },
+        "internal/worker/contracttest/case.go": {
+          "git_blob_sha1": "755744db93f4cd42f1d1c17ce5a1fb50507c9b8f",
+          "bytes": 1306,
+          "sha256": "88632274ae78d7444645c5c1054b32e4800d2b681a335e450e9e12684bbb7f92"
+        },
+        "internal/worker/contracttest/codexcase/fixture.go": {
+          "git_blob_sha1": "da4d8b0ff6cf110ace7b1a68853cc59cb2ac1199",
+          "bytes": 1722,
+          "sha256": "6d47421610c38d3a64157c5cdec954920e397973a1be08169075f4d7217682ff"
+        },
+        "internal/worker/contracttest/descriptor.go": {
+          "git_blob_sha1": "80cd20cefcd99e03165349d84caecc542cb521b4",
+          "bytes": 2060,
+          "sha256": "883c080bdb83ff7a6cb3d8feda12c8393f0f5ebeeb56457808348c466af6ad19"
+        },
+        "internal/worker/contracttest/descriptor_test.go": {
+          "git_blob_sha1": "f6a4594ec41b13f5267122ee465ade35fbb0c6eb",
+          "bytes": 6783,
+          "sha256": "4ec2866d1b5118c7aea6a418d74138a1240d157c7e1aaa0f6dec3dfdc1ef0709"
+        },
+        "internal/worker/contracttest/opencodecase/fixture.go": {
+          "git_blob_sha1": "1b95beff393b7d77ecc6dc84257b274636aa43e9",
+          "bytes": 6977,
+          "sha256": "a9356d6277fdd5dbfbfdfc2617e2ed038d41feb245782a0c7cf8b328899df1be"
+        },
+        "internal/worker/contracttest/run.go": {
+          "git_blob_sha1": "9107ce31e3efa434abb1f8e68b528df6b4ca0ae0",
+          "bytes": 15128,
+          "sha256": "790a5fda50e4fd2611f1e7a4cbfb786f6968e88df455a1ee3005cc3b2aa97f66"
+        },
+        "sdk/code_test.go": {
+          "git_blob_sha1": "e387eff265f31301c55639775b80435b00eaa86f",
+          "bytes": 1080,
+          "sha256": "2feaccb0bafaf8770b50089a3180f98974446da8ab403ff5454b592a5396d0c3"
+        },
+        "sdk/contracttest/contracttest.go": {
+          "git_blob_sha1": "5e0f4d66cee90f0b795377a910a3449dccbd3ab0",
+          "bytes": 1300,
+          "sha256": "fb80c73e84d6aebedca426e04dc3d8a741d99fceb2226ba3f8c92eb689c431e6"
+        },
+        "sdk/external_test.go": {
+          "git_blob_sha1": "7e27c4a7233182548bb2527df9a9a8ccb2e5c800",
+          "bytes": 13271,
+          "sha256": "9373d1a86047cb4d7ae8bfba159abcfc7c0ee9eb1d83ef7790f16e8c1a4274df"
+        },
+        "sdk/sdk.go": {
+          "git_blob_sha1": "1d6e02167979f2ee80287fa705e92d7bbdf7f56b",
+          "bytes": 5025,
+          "sha256": "ba6ffaccf0cf35544ff20a36cd0b85496ad738c9d115a9506460edf2d725392a"
+        },
+        "sdk/sdk_test.go": {
+          "git_blob_sha1": "f38709720123b53d99eedcbe3ed5bbad17004f7f",
+          "bytes": 10957,
+          "sha256": "94bbeb3320ca394632c5756d0ab73034c3e965c03889ef95e4043f00947c2bb9"
+        }
+      }
+    },
+    "passed_test_events": [
+      "TestExternalRegistryAndInspect",
+      "TestExternalNativeConformance",
+      "TestExternalNativeConformance/external-native-custom-commands",
+      "TestExternalPreviewContracts",
+      "TestExternalCommandOutputContracts",
+      "TestExternalCommandOutputContracts/duplex-exit",
+      "TestExternalCommandOutputContracts/shared-budget",
+      "TestExternalCommandOutputContracts/cancel-active"
+    ],
+    "native_asset_calls": {
+      "List": 3,
+      "Export": 3,
+      "Import": 1
+    },
+    "core_cgo_disabled_build_passed": true,
+    "internal_import_denied": {
+      "actual_exit_code": 1,
+      "specific_internal_package_error_observed": true
+    },
+    "cleanup": {
+      "owned_module_cache_cleaned": true,
+      "owned_private_root_removed": true,
+      "global_cache_touched": false
+    },
+    "original_zip_info_bytes_retained": false
+  },
+  "outside_starter": {
+    "version": "v0.1.0-alpha.3",
+    "file_count": 5,
+    "source_files": {
+      "README.md": {
+        "bytes": 4410,
+        "sha256": "16a4f84e7ff25873e6b708901f2e7ccf3e1b1b70a9180063661883d6f6e8f2b3"
+      },
+      "adapter.go": {
+        "bytes": 4677,
+        "sha256": "69c2bc8718f6055b337000525296ea015735aa53688dfae2d2a375636715c619"
+      },
+      "adapter_test.go": {
+        "bytes": 4975,
+        "sha256": "cb34bbb12918e2c0dc8dde3a0684e9b29e0eb2263bf83b6a1246f03b6db36bdd"
+      },
+      "go.mod": {
+        "bytes": 1096,
+        "sha256": "237e575fb11ea21e968883939d5484825f18bdb14362cfc92fd10d124c9e927f"
+      },
+      "go.sum": {
+        "bytes": 5536,
+        "sha256": "296a54b418ed558a5545b011dd30fe10b44cda34a6b82ceff4f50a34afb84596"
+      }
+    },
+    "copied_outside_checkout": true,
+    "replace": false,
+    "module_and_build_caches_reused": true,
+    "mod_readonly": true,
+    "race": true,
+    "source_and_copy_bytes_unchanged": true,
+    "passed_test_events": [
+      "TestNotebookRegistryAndDiscovery",
+      "TestNotebookAssetContract/notebook-files",
+      "TestNotebookAssetContract",
+      "TestNotebookRejectsInvalidSessions/invalid-json",
+      "TestNotebookRejectsInvalidSessions/missing-id",
+      "TestNotebookRejectsInvalidSessions/invalid-id",
+      "TestNotebookRejectsInvalidSessions/oversized",
+      "TestNotebookRejectsInvalidSessions/inside-symlink",
+      "TestNotebookRejectsInvalidSessions/outside-symlink",
+      "TestNotebookRejectsInvalidSessions/entry-limit",
+      "TestNotebookRejectsInvalidSessions",
+      "TestNotebookCancellation"
+    ],
+    "package_passed": true,
+    "copied_consumer_removed": true,
+    "scope": "Complete five-file public starter copied outside checkout, exact published alpha3 and no replacement; synthetic asset conformance only, not another cold install or independent human feedback.",
+    "publication_sequence": "This is the post-release starter update, identified by the five file hashes. The fixed tag/source archive M intentionally retains its original alpha2-pinned starter."
+  },
+  "private_originals": {
+    "cold-result": {
+      "bytes": 22696,
+      "sha256": "8f2c85fd3770fe1095e30d66c0869fcadba19e0fa5c4f8e9e806fe51b432c7f8"
+    },
+    "cold-independent": {
+      "bytes": 8478,
+      "sha256": "07d1763b87dcab9b02674e715abf6c464d4f8364d1490a19aa0fe715abab099e"
+    },
+    "bundle-build-r2": {
+      "bytes": 690,
+      "sha256": "cadda63134d248bc65233f655e5d3bb1e992b9167748419669d23396c922ec50"
+    },
+    "bundle-independent": {
+      "bytes": 2704,
+      "sha256": "4ca64c3cd34e6acce597d4e321c13953a8c3623715918d613daf84a9fa16c7cd"
+    },
+    "publication-independent": {
+      "bytes": 4483,
+      "sha256": "d425d020b521ba24c902452b9f602894a94b02ad5c5b0b041078facc4d5f8048"
+    },
+    "anonymous-download-independent": {
+      "bytes": 2734,
+      "sha256": "0bd55a162673057df11a77f552fda8ee52a1ef804710b1f1d287f947d434c007"
+    },
+    "anonymous-download-receipt": {
+      "bytes": 1439,
+      "sha256": "222fa8df83f9c19c175b896278f58ad5a39cba82f05822ca347d4e481662b010"
+    },
+    "starter-final-result": {
+      "bytes": 3235,
+      "sha256": "d98d4cbdb72677dcac229bf69fae7bf3d1bf51b244b731d6d93f3af5554c8dc1"
+    },
+    "starter-historical-launcher-failure": {
+      "bytes": 2406,
+      "sha256": "23cc57baa89e25ffc74c3539942ef9c50720db5db8f072a600e02e24e1d29e34"
+    },
+    "starter-docs-freeze": {
+      "bytes": 1764,
+      "sha256": "2fffebb894ed486ebc8bbb5b7ff26ce197b8e09cb1c50ac6a632ede67573cc55"
+    },
+    "formal-final": {
+      "bytes": 1898,
+      "sha256": "cb0c0845dec4d25eaae193fda51884b12992dc56b7c245f612735ea5b892eb0d"
+    },
+    "formal-historical59": {
+      "bytes": 2257,
+      "sha256": "209931bf2f9f97764344ba2ba03e37a9f3a692710c957d155821a5bf35d391d6"
+    },
+    "historical-ci-capture-race-log": {
+      "bytes": 13168,
+      "sha256": "8ca8ca3b4cae4cdc892019525d4fa8cfbcf5eb3d86c883b551cc561cf6282297"
+    },
+    "capture-sync-independent": {
+      "bytes": 2039,
+      "sha256": "47609e20b84740b72b41928af7babcc33825314499b963a6a41d08b47187be64"
+    },
+    "pathset-r2-controls": {
+      "bytes": 2431,
+      "sha256": "a50de99b8a71dc667cf48e09b7c2198a2d10f00cdf838ebb52f173578f74fe23"
+    },
+    "historical-additive-source-demo": {
+      "bytes": 2040,
+      "sha256": "2d9456c92b5e7a1fed7dabb80ab9372465747c23c23db740528e428ef3d1cf4c"
+    },
+    "remote-tags-after-publication": {
+      "bytes": 267,
+      "sha256": "0a9da8801465e59f1cd50ea18a70e323cd51502ddf5c526e08ab2781da18281f"
+    },
+    "release-metadata-after-publication": {
+      "bytes": 1910,
+      "sha256": "f578b1caa59da8a18f851e1fdffb5f3e7aee5816b0df155d9a9c675a75543455"
+    },
+    "cold-go-environment-stdout": {
+      "bytes": 270,
+      "sha256": "16bed7c3d10dbad0e9d8cfb0d7d8a551e137eed949a045bca8e0592217ced53f"
+    },
+    "cold-go-environment-stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-get-published-sdk-stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-get-published-sdk-stderr": {
+      "bytes": 102,
+      "sha256": "9635e0d34f4d7a730c1986bf8a46b784bc0d30cd5077be9ba2bcb4dc23835793"
+    },
+    "cold-resolved-module-stdout": {
+      "bytes": 511,
+      "sha256": "2ef945fa019b72705217edef02c4bf2b39fa95cfcb97c1700fec2c5892916f13"
+    },
+    "cold-resolved-module-stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-download-metadata-stdout": {
+      "bytes": 905,
+      "sha256": "25acf0b944b211896872caf0b04ba69a161d5c2ccd5e03a65686352a33d031c9"
+    },
+    "cold-download-metadata-stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-resolved-sdk-package-stdout": {
+      "bytes": 4649,
+      "sha256": "e8e79249bf994b02913340e347c434738fa107022c85fd0881e0b1bcf538e8f2"
+    },
+    "cold-resolved-sdk-package-stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-core-without-cgo-stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-core-without-cgo-stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-external-race-contract-stdout": {
+      "bytes": 57061,
+      "sha256": "02721cba3f4419df07f1d8504b0c41f43707c2ef119e0346bd974b11dee11748"
+    },
+    "cold-external-race-contract-stderr": {
+      "bytes": 997,
+      "sha256": "6eb38808d25aebd3ccfea5c090803720db0743df5d58ce823cecb6acb4ea298a"
+    },
+    "cold-final-resolved-module-stdout": {
+      "bytes": 511,
+      "sha256": "2ef945fa019b72705217edef02c4bf2b39fa95cfcb97c1700fec2c5892916f13"
+    },
+    "cold-final-resolved-module-stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-internal-import-denied-stdout": {
+      "bytes": 70,
+      "sha256": "ba65312a7c67e05e86231feb1dd275ffb5149d42554c7c4edf472980c00d5e48"
+    },
+    "cold-internal-import-denied-stderr": {
+      "bytes": 211,
+      "sha256": "fbc434009ad1e3c7c1d8f6a4c35b81e501b15bf6c847ebac6bda6605a8c5987b"
+    },
+    "cold-cleanup-owned-module-cache-stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cold-cleanup-owned-module-cache-stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "starter-resolved-module.log": {
+      "bytes": 451,
+      "sha256": "31f0aa4cfd52a65bf82dae74f8b2cd6074d8b3924c37834026a1f4b1f9b5f870"
+    },
+    "starter-resolved-module.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "starter-external-starter-race.log": {
+      "bytes": 50260,
+      "sha256": "c850a348a6ae2d2a898b6e620a9987943d730cc3e68bd4015ad959ee9cf96f79"
+    },
+    "starter-external-starter-race.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "formal-fmt": {
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a"
+    },
+    "formal-check": {
+      "bytes": 42526,
+      "sha256": "7b703c2f0e643b953865e4a08064b9425dd719fc200b9746e330de522893b72e"
+    },
+    "formal-demo": {
+      "bytes": 10159,
+      "sha256": "2c8d8ee6e3a208fb6364d7c64d056202318fc6c1a0a84b1aba3aa96575f2bfeb"
+    },
+    "outside-starter-independent": {
+      "bytes": 7057,
+      "sha256": "ac1e043989df6a06e7671a7fafb2c6c557efb77ef94822a7d45dd0467868e4b1"
+    }
+  },
+  "findings_and_validation_history": [
+    {
+      "source": "9412410c8e89fda77aec620883bd2c885318b090",
+      "ci": "https://github.com/intSheep/AgentMoor/actions/runs/46320879670",
+      "finding": "Code HTTP test read capture before handler completed its post-response write; strict file-changed rejection was correct.",
+      "fixed_commit": "59caccf75331ca581f9a7e56f42d16fb623a48da",
+      "fix": "Local test handler completion event before unchanged strict read; no production/native changes."
+    },
+    {
+      "source": "59caccf75331ca581f9a7e56f42d16fb623a48da",
+      "review": "https://github.com/intSheep/AgentMoor/pull/48#discussion_r4733599049",
+      "finding": "New source-commit checker initially accepted additive selected Go files when Origin.Hash was absent.",
+      "fixed_commit": "9a91667a28b98c05b8b1de47118e204a8a351c3c",
+      "fix": "Same selection predicate, bounded no-follow enumeration, exact selected path-set equality, then byte comparison; four permanent CI regression methods."
+    },
+    {
+      "finding": "First outside-starter launcher omitted normal cache paths and failed before the Go test suite started.",
+      "fix": "A separate corrected launcher explicitly resolved existing absolute cache paths; final starter source and tests were unchanged.",
+      "first_attempt_status": "failed",
+      "final_attempt_status": "passed",
+      "first_attempt_relabelled": false
+    }
+  ]
+}

@@ -8,8 +8,8 @@ github.com/fsnotify/fsnotify v1.10.1 h1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx5
 github.com/fsnotify/fsnotify v1.10.1/go.mod h1:TLheqan6HD6GBK6PrDWyDPBaEV8LspOxvPSjC+bVfgo=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
 github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
-github.com/intSheep/AgentMoor v0.1.0-alpha.2 h1:9uVyH931f56YjZ8mmZPl/TBhcCG73atBDaLdZHq91cU=
-github.com/intSheep/AgentMoor v0.1.0-alpha.2/go.mod h1:DK/7dHc/nEtZBTrERUIkJr8u7RLUMmpt+KDgMcZ/VDg=
+github.com/intSheep/AgentMoor v0.1.0-alpha.3 h1:fWdylLFZEFpht9aCMBBEBM8b/22OPkpi3fHdoVT0Ysc=
+github.com/intSheep/AgentMoor v0.1.0-alpha.3/go.mod h1:DK/7dHc/nEtZBTrERUIkJr8u7RLUMmpt+KDgMcZ/VDg=
 github.com/klauspost/compress v1.19.2 h1:hMRETovs/pu/dVWN7zIT1PGG8t509MwT6bO7XSi26R8=
 github.com/klauspost/compress v1.19.2/go.mod h1:cwPg85FWrGar70rWktvGQj8/hthj3wpl0PGDogxkrSQ=
 github.com/klauspost/cpuid/v2 v2.0.1/go.mod h1:FInQzS24/EEf25PyTYn52gqo7WaD8xa0213Md/qVLRg=

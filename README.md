@@ -18,22 +18,24 @@ support [resuming the original request after a disconnect](docs/client-resume.md
 
 For code changes, follow [Upload a project, run tests and continue editing](docs/code-workflow.md). The Codex preview uses native edit and exec tools inside verified gVisor guests, and downloads a patch, test receipt and logs. It preserves the last successful checkpoint when tests fail or work is cancelled. This code mode has separate acceptance from the report and text paths below.
 
-To implement an adapter in your own Go module, use the [Go Adapter SDK preview](docs/adapter-sdk.md). Pin `github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.2`; 0.x APIs may change as independent integrations provide feedback. The older `alpha.1` release does not contain the SDK.
+To implement an adapter in your own Go module, use the [Go Adapter SDK preview](docs/adapter-sdk.md). Pin `github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.3`; 0.x APIs may change as independent integrations provide feedback. The older `alpha.1` release does not contain the SDK. [Published module and source verification](docs/evidence/sdk-alpha3-release-2026-11-29.json).
 
 Start with the [standalone adapter example](examples/sdk-adapter/README.md) and share actual results through the [integration feedback template](.github/ISSUE_TEMPLATE/adapter-integration.md).
 
 ## Choose an agent
 
-| Agent | Pinned CLI | Text tasks and same-session follow-ups | File tools and pinned Skill scripts | Untrusted execution with gVisor |
-| --- | --- | --- | --- | --- |
-| Codex CLI | 0.171.0-alpha.13 | Yes | Yes | Yes |
-| Pi | 1.7.0 | Yes | Yes | Yes |
-| [Claude Code](docs/claude-adapter.md) | 2.1.330 | Yes | Yes | Yes |
-| [Gemini CLI](docs/gemini-adapter.md) | 0.70.0 | Yes | Yes | Yes |
-| [OpenCode](docs/opencode-adapter.md) | 1.19.6 | Yes | Yes | Yes |
-| [Kimi Code](docs/kimi-adapter.md) | 2.8.1 | Yes | Yes | Yes |
-| [GitHub Copilot CLI](docs/copilot-adapter.md) | 1.0.117 | Yes | Yes | Yes |
-| [Qwen Code](docs/qwen-adapter.md) | 0.29.0 / Node 24.22.3 | Yes, with a stable control path | Yes | Yes |
+| Agent | Pinned CLI | Text tasks and same-session follow-ups | File tools and pinned Skill scripts | gVisor report, Skill and text | [Code tasks](docs/code-workflow.md) |
+| --- | --- | --- | --- | --- | --- |
+| Codex CLI | 0.171.0-alpha.13 | Yes | Yes | Yes | Yes |
+| Pi | 1.7.0 | Yes | Yes | Yes | Not supported |
+| [Claude Code](docs/claude-adapter.md) | 2.1.330 | Yes | Yes | Yes | Not supported |
+| [Gemini CLI](docs/gemini-adapter.md) | 0.70.0 | Yes | Yes | Yes | Not supported |
+| [OpenCode](docs/opencode-adapter.md) | 1.19.6 | Yes | Yes | Yes | Not supported |
+| [Kimi Code](docs/kimi-adapter.md) | 2.8.1 | Yes | Yes | Yes | Not supported |
+| [GitHub Copilot CLI](docs/copilot-adapter.md) | 1.0.117 | Yes | Yes | Yes | Not supported |
+| [Qwen Code](docs/qwen-adapter.md) | 0.29.0 / Node 24.22.3 | Yes, with a stable control path | Yes | Yes | Not supported |
+
+All eight agents have verified gVisor report, Skill and text workflows. Full CodeTurn project edits and fixed final tests are currently available with Codex; OpenCode code support is planned separately as INT120.
 
 All eight adapters preserve Session, Skill, Workspace and Artifact assets. Executing a Skill requires the file-tool path in this table. Customer code and third-party Skills require the operator-configured [Linux/gVisor provider](docs/sandbox-provider.md); the ordinary text test Jobs use trusted synthetic tasks. The verified isolation configuration and scripted-model scope are recorded in the [acceptance results](docs/mvp.md). Kimi and Copilot file and Skill execution use the isolated launcher; their ordinary direct Worker paths support text tasks only.
 
