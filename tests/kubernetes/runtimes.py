@@ -13,6 +13,8 @@ ISOLATED = {
            "render": "mcp__report__render", "skill": "read"},
     "opencode": {"protocol": "chat-completions.v1", "model_path": "/v1/chat/completions", "model": "gpt-4.1", "task_prefix": ["run"], "cache": "provider-opencode-1.19.6",
                  "render": "report_render", "skill": "skill"},
+    "claude-code": {"protocol": "messages.v1", "model_path": "/v1/messages?beta=true", "model": "claude-sonnet-4-6", "task_prefix": ["--bare"],
+                    "cache": "provider-claude-2.1.330", "render": "mcp__report__render", "skill": "native-plugin-slash"},
 }
 
 
@@ -24,6 +26,8 @@ def native_file_check(agent):
         return pi_file_session
     if agent == "opencode":
         return opencode_file_session
+    if agent == "claude-code":
+        return claude_file_session
     raise ValueError("unverified file runtime: " + agent)
 
 
@@ -39,6 +43,8 @@ def native_text_check(agent, raw, session):
         assert native[0]["type"] == "session_meta" and native[0]["payload"]["id"] == session
     elif agent == "pi":
         assert native[0]["type"] == "session" and native[0]["version"] == 3 and native[0]["id"] == session
+    elif agent == "claude-code":
+        claude_current_turn(native, session)
     else:
         raise ValueError("unverified text runtime: " + agent)
 
@@ -103,6 +109,52 @@ def opencode_file_session(raw, session, expected_arguments):
     state = part["state"]
     assert state["status"] == "completed" and state["input"] == expected_arguments and state["output"] == "written"
     assert state["metadata"]["truncated"] is False and state["time"]["end"] >= state["time"]["start"]
+
+
+def claude_file_session(raw, session, expected_arguments):
+    events = jsonl_session(raw)
+    turn = claude_current_turn(events, session)
+    all_calls = [part for event in events if event.get("type") == "assistant"
+                 for part in event["message"]["content"] if part.get("type") == "tool_use"]
+    ids = [part.get("id") for part in all_calls]
+    assert all(isinstance(call, str) and call.strip() for call in ids) and len(ids) == len(set(ids))
+    calls = [(index, part) for index, event in enumerate(turn) if event["type"] == "assistant"
+             for part in event["message"]["content"] if part.get("type") == "tool_use"]
+    assert len(calls) == 1
+    call_index, call = calls[0]
+    assert call["name"] == "mcp__report__render" and call["input"] == expected_arguments
+    results = [(index, part) for index, event in enumerate(turn) if event["type"] == "user" and isinstance(event["message"]["content"], list)
+               for part in event["message"]["content"] if part.get("type") == "tool_result"]
+    assert len(results) == 1
+    result_index, result = results[0]
+    assert call_index < result_index < len(turn) - 1 and result["tool_use_id"] == call["id"]
+    assert result.get("is_error") is None or result.get("is_error") is False
+    assert result["content"] == [{"type": "text", "text": "written"}]
+    assert turn[-1]["message"]["content"] == [{"type": "text", "text": "done"}]
+
+
+def claude_current_turn(events, session):
+    # Unknown native bookkeeping remains opaque. Actual conversation rows must
+    # all belong to the restored session, including user tool-result records.
+    messages = [event for event in events if event.get("type") in ("user", "assistant")]
+    assert messages and all(event.get("sessionId") == session for event in messages)
+    for event in messages:
+        message = event.get("message")
+        assert isinstance(message, dict) and message.get("role") == event["type"]
+        content = message.get("content")
+        assert isinstance(content, str) or isinstance(content, list) and all(isinstance(part, dict) for part in content)
+        if event["type"] == "assistant":
+            assert isinstance(content, list)
+    users = [index for index, event in enumerate(messages) if event["type"] == "user" and not event.get("isMeta")
+             and not (isinstance(event["message"]["content"], list) and
+                      any(part.get("type") == "tool_result" for part in event["message"]["content"]))]
+    assert users, "native result must follow the current business user turn"
+    turn = messages[users[-1]:]
+    assert len(turn) > 1 and turn[-1]["type"] == "assistant", "historical completion cannot answer the current user turn"
+    final = turn[-1]["message"]
+    assert final.get("stop_reason") == "end_turn"
+    assert any(part.get("type") == "text" and isinstance(part.get("text"), str) and part["text"].strip() for part in final["content"])
+    return turn
 
 
 def environment(agent):

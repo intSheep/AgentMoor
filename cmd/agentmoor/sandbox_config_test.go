@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/intSheep/AgentMoor/internal/adapter"
+	"github.com/intSheep/AgentMoor/internal/adapters/claudecode"
 	"github.com/intSheep/AgentMoor/internal/adapters/codex"
 	"github.com/intSheep/AgentMoor/internal/adapters/opencode"
 	"github.com/intSheep/AgentMoor/internal/adapters/pi"
@@ -112,7 +113,7 @@ func TestSandboxDeploymentBindsTrustedProfiles(t *testing.T) {
 
 func TestSandboxDeploymentBindsNativeProtocolAndRejectsUnverifiedRuntime(t *testing.T) {
 	config, _, catalog, _, _, requests := sandboxDeploymentFixture(t)
-	registry, err := adapter.NewRegistry(codex.New(), pi.New(), opencode.New())
+	registry, err := adapter.NewRegistry(codex.New(), pi.New(), opencode.New(), claudecode.New())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -129,7 +130,7 @@ func TestSandboxDeploymentBindsNativeProtocolAndRejectsUnverifiedRuntime(t *test
 	} else if !strings.Contains(err.Error(), "unverified sandbox allocation") {
 		t.Fatalf("unverified runtime failed for an unrelated reason: %v", err)
 	}
-	for _, id := range []string{"pi", "opencode"} {
+	for _, id := range []string{"pi", "opencode", "claude-code"} {
 		t.Run(id, func(t *testing.T) {
 			copy := config
 			copy.Profiles = append([]sandboxAllocation(nil), config.Profiles...)
@@ -137,9 +138,12 @@ func TestSandboxDeploymentBindsNativeProtocolAndRejectsUnverifiedRuntime(t *test
 			copy.Profiles[0].Execution.RuntimeExecutable = "/usr/local/bin/" + id
 			if other, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, copy), "0.0.0.0:7401", registry, catalog); err == nil {
 				other.gateway.Close()
-				t.Fatal("Chat runtime accepted a Responses upstream")
+				t.Fatal("native runtime accepted a different upstream protocol")
 			}
 			copy.Profiles[0].Model.UpstreamURL = strings.TrimSuffix(copy.Profiles[0].Model.UpstreamURL, "/responses") + "/chat/completions"
+			if id == "claude-code" {
+				copy.Profiles[0].Model.UpstreamURL = strings.TrimSuffix(config.Profiles[0].Model.UpstreamURL, "/responses") + "/messages?beta=true"
+			}
 			runtime, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, copy), "0.0.0.0:7401", registry, catalog)
 			if err != nil {
 				t.Fatal(err)

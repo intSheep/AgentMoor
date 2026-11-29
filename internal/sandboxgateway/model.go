@@ -50,7 +50,11 @@ func (g *Gateway) model(w http.ResponseWriter, r *http.Request, op *operation, t
 		return
 	}
 	request.GetBody = nil // An upstream POST is never automatically replayable.
-	request.Header.Set("Authorization", "Bearer "+key)
+	if p.protocol.upstreamHeaders != nil {
+		p.protocol.upstreamHeaders(request.Header, key)
+	} else {
+		request.Header.Set("Authorization", "Bearer "+key)
+	}
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "text/event-stream")
 	request.Header.Set("User-Agent", "AgentMoor-sandbox-gateway/1")

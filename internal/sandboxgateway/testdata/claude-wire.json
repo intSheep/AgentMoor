@@ -1,0 +1,2048 @@
+{
+  "runtime": "Claude Code",
+  "runtime_version": "2.1.330",
+  "description": "Derived synthetic protocol fixture from fixed Claude Code 2.1.330 localhost captures. Native built-in system prose is replaced by synthetic placeholders; structures, roles, tools, synthetic Skill content, non-system request fields and captured model SSE are preserved. This is schema/stream regression evidence, not raw request replay or live-provider validation. Original raw captures remain unchanged outside the repository; authentication values were excluded during capture.",
+  "captures": [
+    {
+      "capture": "six-rounds-2b04a618/file/round-0/request-00.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Use the approved report tool to produce the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"f07bc1a9d3cdffc863951e3ac3c0999a8e4b489374e0bffbb96791aa6679ae71\",\"account_uuid\":\"\",\"session_id\":\"d281ad94-63ff-4f58-9e05-76f268c2df84\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_c544f2af35534beb9c5398849e41ce85\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_c87942b7cb9c40c7ae564ed33e1010ff\", \"name\": \"mcp__report__render\", \"input\": {}}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"operation\\\": \\\"produce\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "02cb312a1e4ce348b752a1ff86d6c6a0a6c9e3e7aed862ddcaeef63fbdcae97f",
+      "derived_body_sha256": "39064b2cc4e50b989484863f4feba332c4d88c9a7b0366433e4d580d334a99cc"
+    },
+    {
+      "capture": "six-rounds-2b04a618/file/round-0/request-01.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use the approved report tool to produce the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-0.txt\", \"operation\": \"produce\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"f07bc1a9d3cdffc863951e3ac3c0999a8e4b489374e0bffbb96791aa6679ae71\",\"account_uuid\":\"\",\"session_id\":\"d281ad94-63ff-4f58-9e05-76f268c2df84\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_d5b87cd1d2a84e2083275b2b26bf4a4f\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Synthetic report complete.\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "b6ebacd1b5a9b11a5b74ae5e4d4940797b7816988842307698b73e98e8301d82",
+      "derived_body_sha256": "e7dc0e608c55a619b369bc767f3de74431ac16f47fb5b29e7944e57e7092933f"
+    },
+    {
+      "capture": "six-rounds-2b04a618/file/round-1/request-00.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use the approved report tool to produce the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-0.txt\", \"operation\": \"produce\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Use the approved report tool to revise the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"72cf7cbc4889dfb7a52c16152c5a216bff26eee9fa11f0e5b510e843039691d2\",\"account_uuid\":\"\",\"session_id\":\"d281ad94-63ff-4f58-9e05-76f268c2df84\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_9e50198928094174a4d98c38fd303cff\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_d7124deea33543e5b58d2e093058b951\", \"name\": \"mcp__report__render\", \"input\": {}}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"operation\\\": \\\"revise\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "c058ee505d7a3c4fbf664ba74eb4b4a21fc5c0af3f9474414436fd97ea6519e0",
+      "derived_body_sha256": "37187ed1d0380465a067eaa308b0ffa3b5693455cc7c0bf80c7c3d57ac37571b"
+    },
+    {
+      "capture": "six-rounds-2b04a618/file/round-1/request-01.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use the approved report tool to produce the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-0.txt\", \"operation\": \"produce\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": "Use the approved report tool to revise the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_d7124deea33543e5b58d2e093058b951",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "revise"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_d7124deea33543e5b58d2e093058b951",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-1.txt\", \"operation\": \"revise\", \"prior_present\": true}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"72cf7cbc4889dfb7a52c16152c5a216bff26eee9fa11f0e5b510e843039691d2\",\"account_uuid\":\"\",\"session_id\":\"d281ad94-63ff-4f58-9e05-76f268c2df84\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_a78093a645d64f5382cd8b7e5a8694a3\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Synthetic report complete.\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "0c51982ae19b3bd293aeb20b73e2d519edd8a2777a759bd83b2d0b7af66896c0",
+      "derived_body_sha256": "c7ff3849396226f30a78407dd397a7a434be476c24c4180ac30932d97b532a23"
+    },
+    {
+      "capture": "six-rounds-2b04a618/file/round-2/request-00.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use the approved report tool to produce the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-0.txt\", \"operation\": \"produce\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": "Use the approved report tool to revise the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_d7124deea33543e5b58d2e093058b951",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "revise"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_d7124deea33543e5b58d2e093058b951",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-1.txt\", \"operation\": \"revise\", \"prior_present\": true}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Use the approved report tool to audit the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"2e30443eb638bcac2d2f9db418efbf1bf9eb512b76cc3180e4ef1fd9b9246955\",\"account_uuid\":\"\",\"session_id\":\"d281ad94-63ff-4f58-9e05-76f268c2df84\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_5cf7eb47da7d4af38f3140bf8e03f7df\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_968c0b90301648b88cf0bba7c7d86fd3\", \"name\": \"mcp__report__render\", \"input\": {}}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"operation\\\": \\\"audit\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "af59042230381aa66c2a9ec5e14113f4332d3dedd48709d58b3160115ee9faad",
+      "derived_body_sha256": "e8ee07b50c90a6fe47a720a27331d68095d4389b991b5f33bd78441731291a6c"
+    },
+    {
+      "capture": "six-rounds-2b04a618/file/round-2/request-01.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use the approved report tool to produce the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c87942b7cb9c40c7ae564ed33e1010ff",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-0.txt\", \"operation\": \"produce\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": "Use the approved report tool to revise the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_d7124deea33543e5b58d2e093058b951",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "revise"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_d7124deea33543e5b58d2e093058b951",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-1.txt\", \"operation\": \"revise\", \"prior_present\": true}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": "Use the approved report tool to audit the synthetic report. ORIGINAL_SYNTHETIC_4c7cedf20b91470fb2139afa1809b2ed"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_968c0b90301648b88cf0bba7c7d86fd3",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "audit"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_968c0b90301648b88cf0bba7c7d86fd3",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"written\": \"report-2.txt\", \"operation\": \"audit\", \"prior_present\": true}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"2e30443eb638bcac2d2f9db418efbf1bf9eb512b76cc3180e4ef1fd9b9246955\",\"account_uuid\":\"\",\"session_id\":\"d281ad94-63ff-4f58-9e05-76f268c2df84\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_71c9af33143444ebba314656d0cb0142\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Synthetic report complete.\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "b0a738e088ad1855da64003d8e7e6a19509052606f1857ada6f94075ca81b969",
+      "derived_body_sha256": "9c6f8474428d2e929ebe9513a0449957d5af531e13fb9833446c552ea35f6e6a"
+    },
+    {
+      "capture": "six-rounds-2b04a618/skill/round-0/request-00.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-0/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"f3dae35215d181d42a4f0399f1ee2a96649989067bca22841f40b17fc5f27a86\",\"account_uuid\":\"\",\"session_id\":\"3634b526-8528-4ebb-a719-b247e0bd271d\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_14691348d9284a54ac067027273f5275\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_c5366d6a80eb45dc979861be56a00742\", \"name\": \"mcp__report__render\", \"input\": {}}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"operation\\\": \\\"produce\\\", \\\"policy\\\": \\\"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "933560b2b270d9f6782f8d94e476741f310bb3d1cfd2f77e345726a06aa6dedb",
+      "derived_body_sha256": "6e4100c4eec9db50e99ac925066753e3e8be1630fc11d0da0412c013d7d2f241"
+    },
+    {
+      "capture": "six-rounds-2b04a618/skill/round-0/request-01.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-0/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"produce\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"f3dae35215d181d42a4f0399f1ee2a96649989067bca22841f40b17fc5f27a86\",\"account_uuid\":\"\",\"session_id\":\"3634b526-8528-4ebb-a719-b247e0bd271d\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_550b8b0b785d499c96d384d235c7976c\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Synthetic report complete.\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "13517560f14ecef6ee31fa45d0963d33ff79bfea087a39c837e9ead9d3460989",
+      "derived_body_sha256": "579da3c2940a62932d0c993c39f052bfec9aaf53446c0ea50f5aeed37fab3d26"
+    },
+    {
+      "capture": "six-rounds-2b04a618/skill/round-1/request-00.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-0/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"produce\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>revise ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-1/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in revise ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"379944276cf100cbc93c06e561c811a98a30703ad9d4923eedb03de8618864d3\",\"account_uuid\":\"\",\"session_id\":\"3634b526-8528-4ebb-a719-b247e0bd271d\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_470bdc25cfac46bdb66b368003738e91\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_88efba8424d84cdda066a81cc858e127\", \"name\": \"mcp__report__render\", \"input\": {}}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"operation\\\": \\\"revise\\\", \\\"policy\\\": \\\"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "6cf97b77092478bf94b5b55a56a6bb17273427ef6cf128d1121fc49b82889621",
+      "derived_body_sha256": "2d4d1e50f08af1228811f5b34ed9da83f0960aa49452974f07aac3dab1da08d0"
+    },
+    {
+      "capture": "six-rounds-2b04a618/skill/round-1/request-01.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-0/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"produce\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>revise ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-1/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in revise ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_88efba8424d84cdda066a81cc858e127",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "revise",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_88efba8424d84cdda066a81cc858e127",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"revise\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": true}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"379944276cf100cbc93c06e561c811a98a30703ad9d4923eedb03de8618864d3\",\"account_uuid\":\"\",\"session_id\":\"3634b526-8528-4ebb-a719-b247e0bd271d\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_89a6018b134147eba1986e4052c391ed\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Synthetic report complete.\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "50dcf4d6cab4d0fb84fbdaaff5062b4d9f780a05d86b926641115a91d5b06fdb",
+      "derived_body_sha256": "54921754bd1c43e0dc763622092418a956e03d3c8055340ef76f23c8c0e1b31f"
+    },
+    {
+      "capture": "six-rounds-2b04a618/skill/round-2/request-00.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-0/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"produce\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>revise ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-1/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in revise ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_88efba8424d84cdda066a81cc858e127",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "revise",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_88efba8424d84cdda066a81cc858e127",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"revise\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": true}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>audit ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-2/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in audit ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"76f5abea624d8b29bbb8d70c4942fad801319027f6d88ff696b91892b57d8d4e\",\"account_uuid\":\"\",\"session_id\":\"3634b526-8528-4ebb-a719-b247e0bd271d\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_d57139d871624bcb83e391427adfc43c\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_8b1548f240a243639249321d41809697\", \"name\": \"mcp__report__render\", \"input\": {}}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"operation\\\": \\\"audit\\\", \\\"policy\\\": \\\"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "6991ddb18f19d6eb0be794a56d452837d586c08df7ee6a9935ce7ad64a8ab09b",
+      "derived_body_sha256": "1f77d652c2b790b4878a39a20d268dd987d16928cfb1c2f476fc9ac3438f0219"
+    },
+    {
+      "capture": "six-rounds-2b04a618/skill/round-2/request-01.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-0/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in produce ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_c5366d6a80eb45dc979861be56a00742",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"produce\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": false}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>revise ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-1/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in revise ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_88efba8424d84cdda066a81cc858e127",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "revise",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_88efba8424d84cdda066a81cc858e127",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"revise\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": true}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Synthetic report complete."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "<command-message>agentmoor-pins:pinned-report</command-message>\n<command-name>/agentmoor-pins:pinned-report</command-name>\n<command-args>audit ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76</command-args>\n"
+              },
+              {
+                "type": "text",
+                "text": "Base directory for this skill: /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/skill/round-2/home/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\nUse mcp__report__render with the operation supplied in audit ORIGINAL_SYNTHETIC_aa99418a647f4087967ec9fe83cbde76 and the pinned policy above. The report tool executes scripts/render.py from this original Skill.\n"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_8b1548f240a243639249321d41809697",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "audit",
+                  "policy": "synthetic-policy-3a5cad6873864847bf227168e5bc4d3f"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "toolu_8b1548f240a243639249321d41809697",
+                "type": "tool_result",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"script_executed\": true, \"operation\": \"audit\", \"policy\": \"synthetic-policy-3a5cad6873864847bf227168e5bc4d3f\", \"prior_present\": true}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report using an optional fixed pinned Skill script.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"76f5abea624d8b29bbb8d70c4942fad801319027f6d88ff696b91892b57d8d4e\",\"account_uuid\":\"\",\"session_id\":\"3634b526-8528-4ebb-a719-b247e0bd271d\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_335801d912364015b786318e91432000\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Synthetic report complete.\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "a2b0a6f8edf26b319a82a90c0de532daaca3ca33c533012bea0b988ab73cce91",
+      "derived_body_sha256": "95405e4c53d46f7482d89c436b48fdd565fe65c2ea5386dab8b021707b3dfcaa"
+    },
+    {
+      "capture": "file-error-085df039/request-00.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Use the approved report tool to produce the synthetic report."
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report file.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"6fda5448bb10038579563f1b5bd5056afb77018f36a1cc299565eea582ec2ede\",\"account_uuid\":\"\",\"session_id\":\"7ce2a498-e91d-4b60-970c-d8db2a6ecdbd\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_adff526986da42d9b988e5bace383a3c\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_e3f3440410eb473b91b42f6d1c5f200d\", \"name\": \"mcp__report__render\", \"input\": {}}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"operation\\\": \\\"produce\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "645d1998ce0097e8bcdedce441d432bd9b0e1223dbad552b39157ef2149615b0",
+      "derived_body_sha256": "5b19a256d71b80546a4caed96e16c064117b6ef011dbed792673091c9c82e64b"
+    },
+    {
+      "capture": "file-error-085df039/request-01.json",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "claude-cli/2.1.330 (external, sdk-cli)",
+        "X-Stainless-Arch": "arm64",
+        "X-Stainless-Lang": "js",
+        "X-Stainless-OS": "MacOS",
+        "X-Stainless-Package-Version": "0.128.0",
+        "X-Stainless-Retry-Count": "0",
+        "X-Stainless-Runtime": "node",
+        "X-Stainless-Runtime-Version": "v26.12.1",
+        "X-Stainless-Timeout": "600",
+        "anthropic-beta": "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,thinking-token-count-2026-05-13,effort-2025-11-24",
+        "anthropic-version": "2023-06-01",
+        "x-app": "cli",
+        "authorization_count": 1,
+        "authorization_bearer_matches": true,
+        "api_key_present": false
+      },
+      "body": {
+        "model": "claude-sonnet-4-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use the approved report tool to produce the synthetic report."
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_e3f3440410eb473b91b42f6d1c5f200d",
+                "name": "mcp__report__render",
+                "input": {
+                  "operation": "produce"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "content": "Synthetic fixed report failure; no report written.",
+                "is_error": true,
+                "tool_use_id": "toolu_e3f3440410eb473b91b42f6d1c5f200d"
+              }
+            ]
+          }
+        ],
+        "system": [
+          {
+            "type": "text",
+            "text": "Synthetic system metadata."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic assistant instructions."
+          },
+          {
+            "type": "text",
+            "text": "Synthetic environment context."
+          }
+        ],
+        "tools": [
+          {
+            "name": "mcp__report__render",
+            "description": "Write the assigned synthetic report file.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "metadata": {
+          "user_id": "{\"device_id\":\"6fda5448bb10038579563f1b5bd5056afb77018f36a1cc299565eea582ec2ede\",\"account_uuid\":\"\",\"session_id\":\"7ce2a498-e91d-4b60-970c-d8db2a6ecdbd\"}"
+        },
+        "max_tokens": 1024,
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 1,
+        "output_config": {
+          "effort": "high"
+        },
+        "stream": true
+      },
+      "sse": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"msg_fff07756bf884ae081ddee39ad112d2e\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-6\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 10}}}\n\nevent: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Synthetic report complete.\"}}\n\nevent: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 10}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\n",
+      "source_request_sha256": "e2cd494c3cb23471433056da1fb3f8ed87166c673b049cbdde17c9532f9d448b",
+      "derived_body_sha256": "534ef3dec5c0d1fbe37617bb715065a1e1ffd497cc05ae823d1789e0cf2b394d"
+    }
+  ],
+  "fixture_kind": "derived",
+  "provenance": "claude-wire.provenance.json"
+}

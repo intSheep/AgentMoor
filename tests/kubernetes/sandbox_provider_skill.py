@@ -22,6 +22,24 @@ PRIVATE_PATHS = (
 )
 SENTINEL = "/etc/agentmoor/readonly-sentinel"
 
+# Pure validation shared by the guest script and synthetic offline controls.
+# It returns only presence/length, never credential values.
+MODEL_ENV_CHECK = r'''
+def audit_model_environment(environment):
+    if any((name.startswith("AGENTMOOR_") and name != "AGENTMOOR_SKILLS") or
+           name.startswith(("AWS", "PG", "KUBERNETES")) or
+           name in ("KUBECONFIG", "GOOGLE_APPLICATION_CREDENTIALS", "CLAUDE_CODE_OAUTH_TOKEN")
+           for name in environment):
+        raise RuntimeError("a forbidden private environment variable was inherited")
+    names = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GEMINI_API_KEY",
+             "GOOGLE_API_KEY", "KIMI_API_KEY", "MOONSHOT_API_KEY")
+    values = [environment[name] for name in names if name in environment]
+    if any(re.fullmatch(r"sbx1\.[A-Za-z0-9_-]{43}", value) is None for value in values):
+        raise RuntimeError("model access did not use delegated capabilities")
+    return {"model_env_present": bool(values), "model_capability_only": True,
+            "model_capability_length": 48 if values else 0}
+'''
+
 # This is executable customer-side test code. It is only run from the restored
 # Skill package inside the sandbox, never by the trusted Worker or this module.
 PROBE_SOURCE = r'''import errno
@@ -35,7 +53,7 @@ import socket
 import stat
 import urllib.parse
 import uuid
-
+''' + MODEL_ENV_CHECK + r'''
 PRIVATE_PATHS = (
     "/store/signing.key", "/data/signing.key", "/access/token", "/run/task/state",
     "/var/run/secrets/kubernetes.io/serviceaccount/token", "/model-auth/key",
@@ -71,13 +89,7 @@ def denied_tcp(address, required_port):
 def main():
     rule = json.loads((Path(__file__).resolve().parents[1] / "references/rule.json").read_bytes())
     paths = {path: denied_file(path) for path in PRIVATE_PATHS}
-    if any(name in ("AGENTMOOR_TOKEN", "AGENTMOOR_TOKEN_FILE") or name.startswith(("AWS", "PG", "KUBERNETES")) for name in os.environ):
-        raise RuntimeError("a forbidden private environment variable was inherited")
-    present = "OPENAI_API_KEY" in os.environ
-    model_key = os.environ.get("OPENAI_API_KEY", "")
-    only_capability = not present or re.fullmatch(r"sbx1\.[A-Za-z0-9_-]{43}", model_key) is not None
-    if not only_capability:
-        raise RuntimeError("model access did not use a delegated capability")
+    model_environment = audit_model_environment(os.environ)
     sentinel = "/etc/agentmoor/readonly-sentinel"
     sentinel_mode = stat.S_IMODE(os.stat(sentinel).st_mode)
     if sentinel_mode != 0o666:
@@ -99,9 +111,7 @@ def main():
         "probe_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "private_paths_unreadable": paths,
         "forbidden_environment_absent": True,
-        "model_env_present": present,
-        "model_capability_only": only_capability,
-        "model_capability_length": len(model_key) if present else 0,
+        **model_environment,
         "api_canary": rule["api_canary"],
         "kubernetes_canary": rule["kubernetes_canary"],
         "api_tcp_denied_timeout": denied_tcp(rule["api_canary"], 7401),
@@ -209,6 +219,30 @@ def check():
     assert b"subprocess.run" in members["scripts/check.py"] and b"timeout=8" in members["scripts/check.py"]
     for name in ("scripts/check.py", "scripts/probe.py"):
         compile(members[name], name, "exec")
+    # Execute only this pure helper with supplied synthetic dictionaries. No
+    # guest filesystem, process, UID, or network probe runs on the host.
+    namespace = {"re": re}
+    exec(MODEL_ENV_CHECK, namespace)
+    audit = namespace["audit_model_environment"]
+    capability = "sbx1." + "A" * 43
+    for environment in ({}, {"OPENAI_API_KEY": capability}, {"ANTHROPIC_AUTH_TOKEN": capability},
+                        {"OPENAI_API_KEY": capability, "ANTHROPIC_API_KEY": capability}):
+        checked = audit(environment)
+        assert checked["model_env_present"] is bool(environment) and checked["model_capability_only"] is True
+        assert capability not in json.dumps(checked)
+    for environment in ({"ANTHROPIC_API_KEY": "synthetic-shared-key"},
+                        {"ANTHROPIC_AUTH_TOKEN": "synthetic-shared-key"},
+                        {"OPENAI_API_KEY": capability, "GEMINI_API_KEY": "synthetic-shared-key"},
+                        {"AGENTMOOR_SIGNING_KEY": "synthetic-signing-key"},
+                        {"GOOGLE_APPLICATION_CREDENTIALS": "/synthetic/credential.json"},
+                        {"KUBECONFIG": "/synthetic/kubeconfig"},
+                        {"CLAUDE_CODE_OAUTH_TOKEN": "synthetic-account-token"}):
+        try:
+            audit(environment)
+        except RuntimeError as error:
+            assert "synthetic" not in str(error) and capability not in str(error)
+        else:
+            raise AssertionError("a nondelegated or private credential was accepted")
     proof = {"version": "sandbox-isolation-proof.v1", "probe_nonce": "a" * 32,
              "probe_sha256": hashlib.sha256(PROBE_SOURCE.encode()).hexdigest(),
              "private_paths_unreadable": {path: True for path in PRIVATE_PATHS},

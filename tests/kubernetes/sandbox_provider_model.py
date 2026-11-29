@@ -23,6 +23,7 @@ from fixture_provider import Handler
 from model import ReportModel
 from skill_model import SkillModel
 from sandbox_provider_chat import reply as chat_reply
+from sandbox_provider_messages import reply as messages_reply, VERSION as MESSAGES_VERSION, BETAS as MESSAGES_BETAS
 from runtimes import ISOLATED
 
 MAX_REQUEST_BYTES = 2 << 20
@@ -134,10 +135,20 @@ class SandboxProviderModel(Handler):
         expected_path = ISOLATED[self.server.adapter]["model_path"]
         if self.path != expected_path:
             return self.send_error(404)
-        authorization = self.headers.get_all("Authorization", [])
-        expected = "Bearer " + self.server.upstream_key
+        messages = ISOLATED[self.server.adapter]["protocol"] == "messages.v1"
+        authorization = self.headers.get_all("X-Api-Key" if messages else "Authorization", [])
+        expected = self.server.upstream_key if messages else "Bearer " + self.server.upstream_key
         if len(authorization) != 1 or not hmac.compare_digest(authorization[0].encode("utf-8"), expected.encode("ascii")):
             return self.send_error(401, "model fixture authentication rejected")
+        if messages:
+            if self.headers.get_all("Authorization"):
+                return self.send_error(401, "unexpected upstream bearer credential")
+            versions, betas = self.headers.get_all("Anthropic-Version", []), self.headers.get_all("Anthropic-Beta", [])
+            if versions != [MESSAGES_VERSION] or len(betas) != 1:
+                return self.send_error(400, "unexpected Messages protocol headers")
+            flags = [flag.strip() for flag in betas[0].split(",")]
+            if len(flags) != len(MESSAGES_BETAS) or set(flags) != MESSAGES_BETAS:
+                return self.send_error(400, "unexpected Messages beta set")
         lengths = self.headers.get_all("Content-Length", [])
         if len(lengths) != 1 or self.headers.get("Transfer-Encoding"):
             return self.send_error(400, "model fixture requires a bounded request")
@@ -150,6 +161,11 @@ class SandboxProviderModel(Handler):
         raw = self.rfile.read(size)
         try:
             body = json.loads(raw)
+            if messages:
+                if len(raw) != size or not isinstance(body, dict) or not isinstance(body.get("messages"), list) or not isinstance(body.get("model"), str):
+                    raise ValueError("invalid fixture envelope")
+                print("SANDBOX_MODEL_AUTH verified adapter=" + self.server.adapter, flush=True)
+                return messages_reply(self, body)
             if ISOLATED[self.server.adapter]["protocol"] == "chat-completions.v1":
                 if len(raw) != size or not isinstance(body, dict) or not isinstance(body.get("messages"), list) or not isinstance(body.get("model"), str):
                     raise ValueError("invalid fixture envelope")
@@ -200,10 +216,10 @@ def check():
     thread.start()
     origin = "http://127.0.0.1:" + str(server.server_port)
 
-    def request(body, token=key, path="/v1/responses"):
+    def request(body, token=key, path="/v1/responses", headers=None):
         raw = json.dumps(body).encode()
         call = urllib.request.Request(origin + path, data=raw, method="POST",
-                                      headers={"Authorization": "Bearer " + token})
+                                      headers=headers if headers is not None else {"Authorization": "Bearer " + token})
         try:
             with urllib.request.urlopen(call, timeout=3) as response:
                 return response.status, response.read()
@@ -324,6 +340,60 @@ def check():
             server.server_close()
             thread.join(timeout=3)
             assert not thread.is_alive()
+    server = make_server(("127.0.0.1", 0), key, "claude-code")
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    origin = "http://127.0.0.1:" + str(server.server_port)
+    native_headers = {"X-Api-Key": key, "Anthropic-Version": MESSAGES_VERSION,
+                      "Anthropic-Beta": ",".join(sorted(MESSAGES_BETAS))}
+    try:
+        def messages_request(body, headers=native_headers, path="/v1/messages?beta=true"):
+            return request(body, path=path, headers=headers)
+
+        def message_frames(body):
+            status, raw = messages_request(body)
+            assert status == 200 and raw.endswith(b"\n\n")
+            frames = []
+            for frame in raw.decode().removesuffix("\n\n").split("\n\n"):
+                event, data = frame.splitlines()
+                assert event.startswith("event: ") and data.startswith("data: ")
+                value = json.loads(data[6:])
+                assert event[7:] == value["type"]
+                frames.append(value)
+            assert [frame["type"] for frame in frames] == ["message_start", "content_block_start", "content_block_delta",
+                                                          "content_block_stop", "message_delta", "message_stop"]
+            assert frames[0]["message"]["model"] == body["model"]
+            return frames
+
+        tool = {"name": "mcp__report__render", "input_schema": {"type": "object", "properties": {
+            "operation": {"type": "string"}, "policy": {"type": "string"}}}}
+        native = {"model": "synthetic-fixed-model", "messages": [{"role": "user", "content": [{"type": "text", "text":
+                  "Base directory for this skill: /private/assigned/skill\nSKILL_POLICY=policy-current\nProduce the file report from input.txt."}]}], "tools": [tool]}
+        frames = message_frames(native)
+        call = frames[1]["content_block"]
+        args = json.loads(frames[2]["delta"]["partial_json"])
+        assert frames[4]["delta"]["stop_reason"] == "tool_use" and args == {"operation": "produce", "policy": "policy-current"}
+        native["messages"].extend([
+            {"role": "assistant", "content": [{**call, "input": args}]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call["id"], "content": [{"type": "text", "text": "written"}]}]}])
+        frames = message_frames(native)
+        assert frames[2]["delta"] == {"type": "text_delta", "text": "done"} and frames[4]["delta"]["stop_reason"] == "end_turn"
+        native["messages"].append({"role": "user", "content": [{"type": "text", "text": "Revise the saved report from input.txt."}]})
+        frames = message_frames(native)
+        assert json.loads(frames[2]["delta"]["partial_json"]) == {"operation": "revise", "policy": "missing-native-skill"}
+        text_body = {"model": "synthetic-fixed-model", "messages": [{"role": "user", "content": [{"type": "text", "text": json.dumps(text_spec)}]}]}
+        answer = json.loads(message_frames(text_body)[2]["delta"]["text"])
+        assert answer == {"totals_cents": {"east-synthetic": 98, "west": 31}}
+        assert messages_request(native, {**native_headers, "X-Api-Key": "wrong-upstream-key"})[0] == 401
+        assert messages_request(native, {**native_headers, "Authorization": "Bearer " + key})[0] == 401
+        assert messages_request(native, {**native_headers, "Anthropic-Version": "unknown"})[0] == 400
+        assert messages_request(native, {**native_headers, "Anthropic-Beta": "unknown"})[0] == 400
+        assert messages_request(native, path="/v1/messages?beta=false")[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        assert not thread.is_alive()
     print("sandbox provider scripted model checks passed", flush=True)
 
 
