@@ -12,9 +12,11 @@
 .PHONY: test-sdk-release
 .PHONY: test-sdk-example
 .PHONY: test-first-task
+.PHONY: test-first-task-model
 
 check: test-file-report
 	PYTHONDONTWRITEBYTECODE=1 python3 examples/first-task/test_example.py -v
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p first_task_model_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p test_forward.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p gvisor_probe_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p gvisor_security_probe_test.py -v
@@ -61,6 +63,9 @@ test-report-consumer:
 test-first-task:
 	PYTHONDONTWRITEBYTECODE=1 python3 examples/first-task/test_example.py -v
 	go test -count=1 -run '^TestFirstTaskHTTPExample$$' -v ./cmd/agentmoor
+
+test-first-task-model:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p first_task_model_test.py -v
 
 # Online, cold-cache acceptance of an exact published 0.x module, no local replace.
 test-sdk-release:
