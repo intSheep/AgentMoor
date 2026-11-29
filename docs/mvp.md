@@ -246,3 +246,11 @@ INT-90 保留旧实现 R2/R3 的真实失败：只停止自有节点 kubelet，A
 ## 2026-11-27：公开 Go SDK 与仓库外模块预览
 
 `02e6fbd` 提供保持原类型身份的公开接口、参数与原生 CLI helper，并把共用资产测试放在独立 `sdk/contracttest` 包。无关模块仅使用公开入口，实际通过注册/版本及自有 list/dump/load 的资产往返；直接导入内部包则由 Go 编译器明确拒绝。另一个独立 agent 仅通过公开文档/反射新写适配器也通过，文档缺口和离线设置诊断均保留。fmt、SDK race、无 CGO 核心构建/依赖、完整 check/demo 通过；历史证据未改，旧无参数错误 panic 单独复现并修复。[SDK 用法与范围](adapter-sdk.md) · [来源、独立材料及原始日志](evidence/public-go-sdk-2026-11-27.json)。尚未发布新标签、承诺稳定兼容窗口或完成真人第三方认证。
+
+## 2026-11-29：Kimi 强隔离与共享 Chat 回归
+
+`7104f8e` 的 Kimi Code 2.8.1 / adapter 0.2.0 已完成文件、单 pin 原生 Skill、typed 文本各三轮、取消、精确 guest 丢失恢复及缺 pin 真实工具失败，共 14 个实际 gVisor guest。固定控制路径由受信启动器重新分配，HOME 与工作区每轮重建，不修改原生会话 cwd。
+
+同源码 Codex、Pi、OpenCode 各另通过 14 guest ALL；合计 56 个实际 guest，包含应取消和应失败的控制。普通受信六 CLI 文本矩阵另通过 24 组检查和 12 次新 Pod 追问。首轮 `fc4046c` 缺 pin 反例在工具调用前被原生 schema 拒绝，保留失败来源；补必需参数后重新完整运行，不放宽标准。
+
+真实模型、Linux x64、生产 HA 与通用逃逸保证不在本轮范围。普通 Worker 直接执行 Kimi 仍限文本；文件/Skill 使用隔离启动器。[来源、实际结果和原件/派生说明](evidence/kimi-gvisor-execution-2026-11-29.json) · [配置与复验](kimi-adapter.md)

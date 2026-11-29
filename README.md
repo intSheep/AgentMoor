@@ -28,9 +28,9 @@ Start with the [standalone adapter example](examples/sdk-adapter/README.md) and 
 | [Claude Code](docs/claude-adapter.md) | 2.1.330 | Yes | Yes | Yes |
 | [Gemini CLI](docs/gemini-adapter.md) | 0.70.0 | Yes | Yes | Yes |
 | [OpenCode](docs/opencode-adapter.md) | 1.19.6 | Yes | Yes | Yes |
-| Kimi Code | 2.8.1 | Yes | Pending | Pending |
+| [Kimi Code](docs/kimi-adapter.md) | 2.8.1 | Yes | Yes | Yes |
 
-All six adapters preserve Session, Skill, Workspace and Artifact assets. Executing a Skill requires the file-tool path in this table. Customer code and third-party Skills require the operator-configured [Linux/gVisor provider](docs/sandbox-provider.md); the ordinary text test Jobs use trusted synthetic tasks. The verified isolation configuration and scripted-model scope are recorded in the [acceptance results](docs/mvp.md).
+All six adapters preserve Session, Skill, Workspace and Artifact assets. Executing a Skill requires the file-tool path in this table. Customer code and third-party Skills require the operator-configured [Linux/gVisor provider](docs/sandbox-provider.md); the ordinary text test Jobs use trusted synthetic tasks. The verified isolation configuration and scripted-model scope are recorded in the [acceptance results](docs/mvp.md). Kimi file and Skill execution uses the isolated launcher; its ordinary direct Worker path currently supports text tasks only.
 
 ## Quick start
 

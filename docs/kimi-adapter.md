@@ -12,7 +12,7 @@
 | 文件报告 | 固定部署的 `mcp__report__render` 工具；从交付的 CSV 生成报告，后续任务在新执行区继续同一会话。 |
 | 第三方 Skill | 每次文件任务最多一个明确固定版本的 Skill，以原生 `Skill` 工具激活，保留 manifest、脚本和资源原字节。 |
 
-本次强隔离集群验收尚在进行；完成前不将原生测试或普通容器测试当作 gVisor 验收。强隔离提供方未配置或不可用时拒绝执行，不回退到本地子进程或普通 runc。[执行边界](security-boundary.md)
+源码 `7104f8e` 已完成 Linux ARM64 / gVisor 的真实文件、Skill 与文本全场景验收。强隔离提供方未配置或不可用时拒绝执行，不回退到本地子进程或普通 runc。[执行边界](security-boundary.md)
 
 ## 原生配置与恢复检查
 
@@ -54,3 +54,15 @@ make test-k8s
 保留一次原生复验失败：检查误将官方可选的 `lastTurnReason` 状态投影当作必有字段。现场中该键缺失，但本轮 wire、结束原因与回答完整；修正只允许省略该字段，显式 null、失败/取消、缺 wire 结束或不一致文本仍拒绝。没有等待缓存、改写原始数据或重试放行。固定源码中此字段属于可选摘要，最终成功仍由当前完整 durable 记录证明。
 
 原生工具启用、项目配置、强塞未广告工具调用、恢复根边界、权限/step/UUID/block/结束状态均有具名正反控制，关键数据和源码摘要归档。[完整证据及限制](evidence/kimi-adapter-2026-11-29.json)。这些是合成文本验收，执行沙箱与真实模型仍按独立范围验证。
+
+## 2026-11-29：强隔离执行验收
+
+固定 Kimi 2.8.1 / adapter 0.2.0 在 `7104f8e` 完成 14 个真实 gVisor guest：文件、单 pin 原生 Skill、typed 文本各三轮同 ID 接续；每轮全新执行区，保留原 bucket、ID 与原始历史，不改写 cwd。执行中取消约 0.938 秒，精确 guest 丢失恢复、原 UUID 重投、缺 pin 工具失败与停止回收均通过。
+
+首次 `fc4046c` 的文件、Skill、取消和丢失恢复通过，但缺 pin 反例遗漏工具必需的 policy 参数，原生在调用 MCP 前退出；该轮保留为失败（11 guest），不追认为完整验收。真实 CLI 对照确认：补明确无效参数后，实际工具返回缺 pin 错误，随后即使 native done / exit 0，durable gate 仍拒绝结果。测试修复没有安装 pin 或放宽拒绝标准。
+
+同一最终源码另完成 Codex、Pi、OpenCode ALL，各 14 个实际 guest，总计 56 个（包含预期取消和拒绝）；六 CLI 普通受信文本矩阵另通过 24 组检查、12 次新 Pod 追问。make fmt/check/demo、刚构建程序的原生资产往返、实际 typed 原生九轮及工具错误/未知工具/错误 CA 负例通过。错误 CA 在本机固定 CLI 对照中为自然 exit 1、HTTP 0，不与集群场景混写。
+
+共享 Chat 网关按本轮请求的输出上限检查 usage，校验 total=prompt+completion；合法重叠细项分别受父计数约束，不相加。Skill 资源树摘要以文件长度分帧，真实不同树拆分反例现在被区分。Gemini 同类摘要问题已另列 INT-114 优先修复，不将本轮 Kimi 修复写成其它适配器已修。
+
+这是固定 Linux ARM64、私有 TLS 和合成模型的验收；未验证真实模型质量、Linux x64、生产 HA 或任意沙箱逃逸。公开包保留原件 SHA/大小和精确字段派生摘要；原始模型请求、SSE、Session 和 stdout 仅留本地，不复制上游完整系统提示或本轮 capability。[来源、实际结果和原件/派生说明](evidence/kimi-gvisor-execution-2026-11-29.json)。

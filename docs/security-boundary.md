@@ -40,6 +40,8 @@ Kubernetes 的 RuntimeClass、Pod 限制、RBAC、网络策略与资源额度共
 
 同日，Gemini CLI 适配器 0.4.0 / CLI 0.70.0 在源码 `fc062b9` 完成 14 个真实 gVisor guest 全场景。原生 GenerateContent 模型限权、文件与固定 Skill、同 UUID 接续、取消/丢失恢复和缺 pin 拒绝均通过。首次空凭据变量导致的 Skill 拒绝及修复后重跑单独保留；没有放宽环境探针。[Gemini 实际范围](gemini-adapter.md)
 
+同日，Kimi Code 适配器 0.2.0 / CLI 2.8.1 在源码 `7104f8e` 完成 14 个真实 gVisor guest 全场景。受信启动器显式分配全新控制目录，原 Session cwd 和历史不改写；文件、固定 Skill、文本接续、取消/丢失恢复与缺 pin 真实工具失败均通过。普通受信 Worker 的直接路径仍只支持文本。首轮测试触发缺口与修复后完整重跑各自保留；共享 Chat usage 上限和 Skill 摘要拆分反例一并验证。[Kimi 实际范围](kimi-adapter.md)
+
 ## Roadmap 进度
 
 组件行保留各自交付时的验收范围；完整接线后的当前能力以 INT-81 的提供方验收为准。

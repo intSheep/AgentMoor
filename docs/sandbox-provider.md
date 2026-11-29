@@ -150,3 +150,9 @@ QUOTA_OUTPUT=/absolute/new/quota.json make test-k8s-sandbox-quota
 源码 `fc062b9` 的固定 Gemini CLI 0.70.0 / adapter 0.4.0 已完成 14 个真实 gVisor guest 全场景：文件、固定 Skill、文本各三轮同 UUID，取消（约 0.943 秒）、精确 guest 丢失恢复、原 UUID 重投和缺 pin 拒绝。新增 `generate-content.v1` 使用唯一原生 X-Goog-Api-Key 限权 capability，模型固定在受信 profile；共享 key 留在网关。
 
 首次 Skill 空凭据环境覆盖失败及修复后完整重跑分别保留；原始会话/Skill 不改写，工具错误与成功摘要并存时拒绝结果。三份脚本 proof、CRI/Sentry 与停止清理、Codex/OpenCode/Claude 三协议回归及六 CLI 普通文本矩阵各有独立来源。[Gemini 配置、版本和范围](gemini-adapter.md) · [证据](evidence/gemini-gvisor-execution-2026-11-29.json)
+
+## 2026-11-29：Kimi 全场景
+
+源码 `7104f8e` 的 Kimi Code 2.8.1 / adapter 0.2.0 完成 14 个真实 gVisor guest：文件、原生单 pin Skill、typed 文本各三轮同 ID，取消约 0.938 秒，精确 guest 丢失恢复和缺 pin 拒绝。受信 guest 分配全新 ControlDir，保持逻辑 cwd；不从资产推导目录，也不回写原始会话。
+
+原生 MCP 只接收运行级模型 capability；平台共享密钥留在网关。工具错误不能被 done / exit 0 掩盖。首次缺 pin fixture 必填参数遗漏的失败与实际 CLI 对照、修复后完整重跑分开记录；同提交另完成 Codex/Pi/OpenCode ALL 与六 CLI 普通文本矩阵。[来源、实际结果和原件/派生说明](evidence/kimi-gvisor-execution-2026-11-29.json) · [Kimi 范围](kimi-adapter.md)
