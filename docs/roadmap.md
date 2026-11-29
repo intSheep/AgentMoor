@@ -40,3 +40,11 @@ P1 的资产生命周期、冻结发布重试、历史引用保护和可选增�
 新增运行时先推进 [Copilot CLI](https://linear.app/intsheep/issue/INT-107)，再评估 [Qwen Code](https://linear.app/intsheep/issue/INT-106)；固定版本可信探针与正式支持分开。Copilot 1.0.117 / adapter0.1.0 的 `bbcaa1c` 已完成独立适配器、Mac原生九轮、单Copilot集群与Copilot/OpenCode各14guest的gVisor ALL；七CLI完整受信文本矩阵使用仅默认列表不同的 `b5c7f31`，已通过28检查/14新Pod追问和全部取消。源码与历史失败分别保留在[Copilot说明](copilot-adapter.md)及验收索引；Copilot普通Worker直接路径限文本。Qwen 暂受逻辑 cwd 绑定限制，不改原 Session 绕过。正式接入仍须原生、单 CLI 集群、完整矩阵及 gVisor 逐项验收。
 
 SDK 仍为 0.x；[下一次不可变预览发布](https://linear.app/intsheep/issue/INT-115) 会补齐新增接口、迁移说明与仓库外远程安装验证。[真实独立接入反馈](https://linear.app/intsheep/issue/INT-99)到位后才评审 1.0，维护者和 agent 演练不替代该门槛。真实模型测试按既定安排后补。
+
+## 2026-11-30：接入 Qwen，继续补实际使用流程
+
+[Copilot PR44](https://github.com/intSheep/AgentMoor/pull/44) 已合并。[Qwen INT-106](https://linear.app/intsheep/issue/INT-106) 开始正式实现：每轮新的 HOME、业务工作区和物理控制目录，控制目录的绝对逻辑路径保持一致；不改写原生会话来绕过 cwd 限制。原生、单 CLI 普通集群、真实 gVisor ALL 全部完成后才加入默认矩阵，最终结果另附验收来源。
+
+接下来以集成者能否完成实际工作为准：先 [INT-112](https://linear.app/intsheep/issue/INT-112) 上传代码、修复、执行测试并下载可复验 patch；再 [INT-113](https://linear.app/intsheep/issue/INT-113) 让起步客户端断网后继续原请求。[INT-116](https://linear.app/intsheep/issue/INT-116) 记录首次安装固定 CLI 时长时间没有进度的实际问题，补下载进度和明确的失败阶段；不放宽归档摘要和安装检查。
+
+更多 Agent 按入口、恢复和授权边界实际验证。[Goose INT-117](https://linear.app/intsheep/issue/INT-117) 已列为下一项固定版本可行性探针，Mistral Vibe、Cline CLI 为后续候选；它们尚未注册或通过原生/gVisor 验收。这是实施顺序，不是实时热度排行。原生工具、hooks、插件和 Skill 能否关闭、原始会话能否恢复，都须通过实际正反例后才声明支持。

@@ -10,6 +10,8 @@
 
 迁移时使用具名字段初始化 `sdk.Environment{Executable: ..., Workspace: ..., Home: ...}`。无字段名的结构体字面量会因字段增加而编译失败。需要上述新能力的调用方必须固定包含它们的后续预览版本，不能以 `alpha.2` 运行当前源码示例。
 
+Worker 的受信部署配置另可指定 `control_dir`，仅在明确的 `execution_policy: trusted-local.v1` 和原生 CLI 配置下生效。它与状态、资产和可执行文件路径分开；每回合创建新目录，已存在则拒绝，结束后只删除本回合创建的目录。该字段没有加入 SDK 类型或 SaaS 任务格式；不可信隔离路径仍由 guest 启动器分配目录，拒绝这个本地配置字段。
+
 ## 原生模型协议
 
 当前源码包含 `ModelProtocol`、`ModelConfig` 与可选 `IsolatedRuntime`，协议常量为 `ModelResponses`、`ModelChatCompletions`、`ModelMessages`、`ModelGenerateContent`。Messages 和 GenerateContent 使用网关 origin，另两种使用 `/v1`；模型与权限由受信部署固定。声明接口本身不证明隔离或运行时兼容性，仍须完成各固定版本的实际验收。

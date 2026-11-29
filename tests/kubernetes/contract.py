@@ -22,7 +22,7 @@ from pod_loss_contract import run as run_pod_loss
 from publication_fault_contract import run as run_publication_faults
 from diagnostics import dump_failure_logs
 from skill_report_contract import SkillCatalog, SkillReportClient, run as run_skill_report
-from runtimes import BINARIES, environment, native_file_check
+from runtimes import BINARIES, environment, native_file_check, worker_configuration
 from persistent_contract import PersistentContract
 from tenant_isolation_contract import verify as verify_tenant_isolation
 
@@ -47,6 +47,7 @@ def main(opts, temp):
     config = {"endpoint": "https://agentmoor:7401", "scope": scope,
               "workspace": "/run/task/work", "state_dir": "/run/task/state",
               "runtime_cli": "/usr/local/bin/" + BINARIES[opts.adapter]}
+    config.update(worker_configuration(opts.adapter))
     if opts.workspace_parts:
         config["workspace_transfer"] = "tar-parts.v1"
     if opts.publication_faults:

@@ -58,7 +58,9 @@ for agent in $agents; do
     image="agentmoor-contract:$name-$agent"
     images="$images $image"
     echo "Running Kubernetes contract for $agent"
-    docker build -f tests/kubernetes/Dockerfile --build-arg AGENT="$agent" -t "$image" .
+    dockerfile=tests/kubernetes/Dockerfile
+    if [ "$agent" = "qwen-code" ]; then dockerfile=tests/kubernetes/Dockerfile.qwen; fi
+    docker build -f "$dockerfile" --build-arg AGENT="$agent" -t "$image" .
     kind load docker-image "$image" --name "$name"
     if [ "$persistent_v2" -eq 1 ]; then
         for scenario in --file-report --skill-report; do

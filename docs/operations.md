@@ -116,6 +116,10 @@ HTTP 按以下能力分别授权；同一凭据可以组合多种能力。
 | `untrusted-isolated.v1` | 要求 `isolated_provider: "kubernetes-gvisor.v1"` 和已配置的 HTTPS 控制面分配；Worker 不启动宿主原生 CLI。缺提供方、错版本或不可用分配拒绝，不能回退。 |
 | 其他值 | 配置校验失败。 |
 
+需要稳定原生 cwd 的受信开发任务可另配 `control_dir`，例如 `/srv/agentmoor/controllers/primary`。它要求明确的 `execution_policy: "trusted-local.v1"`、`runtime_cli` 和现存的受信父目录；必须是规范绝对路径，与 `state_dir`、工作区、会话和 CLI 路径互不包含。Worker 每回合只创建这一个新目录（0700），已存在则拒绝，退出时只清理本回合成功创建的目录；不会从旧会话猜目录或删除已有内容。多个新实例可重建相同逻辑路径，但不可同时占用它。进程异常退出留下目录时，先检查原进程和记录，再由部署方处理旧目录。
+
+`control_dir` 是本地部署配置，不是 SaaS 任务字段。`untrusted-isolated.v1` 拒绝这个字段，隔离执行目录仍由受信 guest 启动器分配。
+
 客户代码和第三方 Skill 必须按不可信执行处理，不能改成 `trusted-local.v1`。按[隔离提供方部署契约](sandbox-provider.md)配置双 TLS listener、公开 CA、最小 RBAC、NetworkPolicy、固定镜像和实际节点边界；Worker 省略 `runtime_cli`、原生会话与宿主导入配置。`19d0d5b` 已通过真实 Codex 文件/Skill、取消和 guest 丢失验收；`4ce08cf` 另通过独立隔离文本三轮。缺配置的拒绝检查仍保留，不会改写旧成功 checkpoint 或静默执行。
 
 这个策略覆盖任务首轮和追问，不覆盖普通 `sync` 或 `restore-native` 等受信维护入口。隔离任务的原生导入/导出发生在 guest；独立维护命令仍要求受信输入。[执行边界](security-boundary.md)

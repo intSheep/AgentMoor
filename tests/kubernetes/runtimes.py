@@ -5,13 +5,19 @@ import tarfile
 
 from gemini_journal import current_turn as gemini_current_turn, file_turn as gemini_file_turn
 from kimi_journal import current_turn as kimi_current_turn, file_turn as kimi_file_turn
+from qwen_journal import current_turn as qwen_current_turn, file_turn as qwen_file_turn
 from copilot_journal import current_turn as copilot_current_turn, file_turn as copilot_file_turn
 
 ENDPOINT = "http://model:8080"
-BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi", "kimi": "kimi", "copilot": "copilot"}
+BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi", "kimi": "kimi", "copilot": "copilot", "qwen-code": "qwen"}
 
 # Fixed test-image profiles. No task payload supplies a runtime or tool path.
 ISOLATED = {
+    "qwen-code": {"protocol": "chat-completions.v1", "model_path": "/v1/chat/completions", "model": "gpt-4.1",
+                  "task_prefix": ["--auth-type", "openai"], "task_required_args": ["--output-format", "stream-json"],
+                  "task_exclude_args": ["--version", "-v", "--help", "-h", "sessions"],
+                  "counter_workspace": "/run/guest/run/workspace", "cache": "provider-qwen-0.29.0",
+                  "dockerfile": "tests/kubernetes/Dockerfile.qwen", "render": "mcp__report__render", "skill": "native-extension-slash"},
     "codex": {"protocol": "responses.v1", "model_path": "/v1/responses", "model": "gpt-5", "task_prefix": ["exec"], "cache": "provider-codex-0.171-alpha.13"},
     "pi": {"protocol": "chat-completions.v1", "model_path": "/v1/chat/completions", "model": "gpt-5", "task_prefix": ["--mode", "json"], "cache": "provider-pi-1.7.0",
            "render": "mcp__report__render", "skill": "read"},
@@ -54,6 +60,17 @@ def native_file_check(agent, expected_skill_manifest=None, expected_skill_member
         return gemini_file_session
     if agent == "kimi":
         return kimi_file_turn
+    if agent == "qwen-code":
+        original_events, observed = {}, set()
+        def check(raw, session, arguments):
+            proof = qwen_file_turn(raw, session, arguments, expected_skill_manifest)
+            wire = proof["raw_events_bytes"]
+            if (session, wire) not in observed and session in original_events:
+                assert wire.startswith(original_events[session]), "Qwen changed previously observed raw history"
+            if (session, wire) not in observed:
+                original_events[session] = wire; observed.add((session, wire))
+            return proof
+        return check
     if agent == "copilot":
         original_events, observed = {}, set()
         def check(raw, session, arguments):
@@ -70,6 +87,9 @@ def native_file_check(agent, expected_skill_manifest=None, expected_skill_member
 
 
 def native_text_check(agent, raw, session):
+    if agent == "qwen-code":
+        qwen_current_turn(raw, session)
+        return
     if agent == "copilot":
         copilot_current_turn(raw, session)
         return
@@ -211,7 +231,13 @@ def claude_current_turn(events, session):
     return turn
 
 
+def worker_configuration(agent):
+    return {"control_dir": "/run/task/controller", "execution_policy": "trusted-local.v1"} if agent == "qwen-code" else {}
+
+
 def environment(agent):
+    if agent == "qwen-code":
+        return {"OPENAI_BASE_URL": ENDPOINT + "/v1", "OPENAI_API_KEY": "fixture", "QWEN_MODEL": "agentmoor-qwen-test"}
     if agent == "copilot":
         return {"COPILOT_PROVIDER_TYPE": "openai", "COPILOT_PROVIDER_WIRE_API": "completions",
                 "COPILOT_PROVIDER_BASE_URL": ENDPOINT + "/v1", "COPILOT_PROVIDER_API_KEY": "fixture",

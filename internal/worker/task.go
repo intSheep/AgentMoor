@@ -225,7 +225,15 @@ func (e *Engine) execute(ctx context.Context, record task.Record) (string, []tas
 		return "", nil, err
 	}
 	// Keep the private native history available for inspection after a failed publication.
-	env := task.Environment{Executable: c.RuntimeCLI, Workspace: c.Workspace, Home: home}
+	if c.ControlDir != "" {
+		// Only the deployment grants this single path. Never infer it from a
+		// restored session or remove a directory this execution did not create.
+		if err = os.Mkdir(c.ControlDir, 0700); err != nil {
+			return "", nil, fmt.Errorf("task needs a fresh assigned control_dir: %w", err)
+		}
+		defer os.RemoveAll(c.ControlDir)
+	}
+	env := task.Environment{Executable: c.RuntimeCLI, Workspace: c.Workspace, Home: home, ControlDir: c.ControlDir}
 	env.Skills, err = e.installTaskSkills(ctx, env, record.Skills)
 	if err != nil {
 		return "", nil, err
