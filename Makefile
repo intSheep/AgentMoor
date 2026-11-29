@@ -16,6 +16,7 @@
 .PHONY: test-first-task-smoke-local
 
 check: test-file-report
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p native_roundtrip_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 examples/first-task/test_example.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p first_task_model_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p first_task_smoke_test.py -v

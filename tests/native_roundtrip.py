@@ -21,13 +21,17 @@ from fixture_provider import Handler
 MOOR = str(Path(__file__).resolve().parents[1] / "bin/agentmoor")
 
 
-def call(*args, cwd, env, timeout=60, input_text=None):
+def call(*args, cwd, env, timeout=60, input_text=None, raw_output=False):
     command = list(map(str, args))
-    proc = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True,
-                          stdin=subprocess.DEVNULL if input_text is None else None, input=input_text, timeout=timeout)
+    input_data = input_text.encode() if raw_output and input_text is not None else input_text
+    proc = subprocess.run(command, cwd=cwd, env=env, text=not raw_output, capture_output=True,
+                          stdin=subprocess.DEVNULL if input_text is None else None, input=input_data, timeout=timeout)
     if proc.returncode:
-        raise RuntimeError(f"{Path(command[0]).name} exited {proc.returncode}: {(proc.stderr + proc.stdout)[-1800:]}")
-    return proc.stdout.strip()
+        detail = proc.stderr + proc.stdout
+        if raw_output:
+            detail = detail.decode(errors="replace")
+        raise RuntimeError(f"{Path(command[0]).name} exited {proc.returncode}: {detail[-1800:]}")
+    return proc.stdout if raw_output else proc.stdout.strip()
 
 
 @contextmanager
@@ -312,7 +316,7 @@ def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
                 "--output-format", "stream-json", "--chat-recording", "true", "--max-tool-calls", "0", "--exclude-tools",
                 "read_file", "run_shell_command", "get_goal", "update_goal", "notebook_edit", "edit"]
         args += ["--resume" if previous else "--session-id", session]
-        output = call(exe, *args, cwd=control, env=env, input_text=prompt)
+        output = call(exe, *args, cwd=control, env=env, input_text=prompt, raw_output=True)
         files = list(projects.glob("*/chats/" + session + ".jsonl"));assert len(files) == 1
         wire = files[0].read_bytes();assert wire.startswith(previous) and len(wire) > len(previous)
         stream = io.BytesIO()
@@ -321,7 +325,7 @@ def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
         proof = current_turn(stream.getvalue(), session)
         assert proof["turn"]["question"] == prompt + "\n\n" and proof["model"] == "agentmoor-qwen-test"
         check_stdout(output, proof, session)
-        return output
+        return output.decode()
     if agent == "copilot":
         sys.path.insert(0, str(Path(__file__).resolve().parent / "kubernetes"))
         from copilot_journal import current_turn, check_stdout
