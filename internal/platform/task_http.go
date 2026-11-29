@@ -36,13 +36,20 @@ func (a *API) taskRoutes(handle func(string, string, apiHandler)) {
 	}
 	bind("PUT /v1/tasks/{id}", "submit", func(w http.ResponseWriter, r *http.Request, s taskAddress) (task.Record, error) {
 		var spec task.Spec
-		if !a.TaskAdapters[s.Adapter] && !a.FileTaskAdapters[s.Adapter] {
+		if !a.TaskAdapters[s.Adapter] && !a.FileTaskAdapters[s.Adapter] && !a.CodeTaskAdapters[s.Adapter] {
 			return task.Record{}, errUnsupported
 		}
 		if !decodeInput(w, r, &spec, 128<<10) || !spec.Valid() {
 			return task.Record{}, errBadRequest
 		}
-		if (spec.Mode == task.FileTurn && !a.FileTaskAdapters[s.Adapter]) || (spec.Mode != task.FileTurn && !a.TaskAdapters[s.Adapter]) {
+		if spec.Mode == task.CodeTurn {
+			if err := a.codeProfile(s.Scope); err != nil {
+				return task.Record{}, err
+			}
+			if !spec.InitialWorkspace.ValidWorkspace() {
+				return task.Record{}, errBadRequest
+			}
+		} else if (spec.Mode == task.FileTurn && !a.FileTaskAdapters[s.Adapter]) || (spec.Mode != task.FileTurn && !a.TaskAdapters[s.Adapter]) {
 			return task.Record{}, errUnsupported
 		}
 		return a.Catalog.submitTask(r.Context(), s, spec)
@@ -54,6 +61,15 @@ func (a *API) taskRoutes(handle func(string, string, apiHandler)) {
 		var q task.Question
 		if !decodeInput(w, r, &q, 64<<10) || strings.TrimSpace(q.Message) == "" || len(q.Message) > 8192 || !asset.SafePath(q.SessionID) || len(q.SessionID) > 128 {
 			return task.Record{}, errBadRequest
+		}
+		original, err := a.Catalog.readTask(r.Context(), taskAddress{Scope: s.Scope})
+		if err != nil {
+			return task.Record{}, err
+		}
+		if original.Spec.Mode == task.CodeTurn {
+			if err = a.codeProfile(s.Scope); err != nil {
+				return task.Record{}, err
+			}
 		}
 		return a.Catalog.submitTurn(r.Context(), s, q)
 	})
@@ -87,6 +103,18 @@ func (a *API) taskRoutes(handle func(string, string, apiHandler)) {
 			var claim task.Claim
 			if !decodeInput(w, r, &claim, 1<<20) {
 				return task.Record{}, errBadRequest
+			}
+			slot, err := a.Catalog.readTask(r.Context(), s)
+			if err != nil {
+				return task.Record{}, err
+			}
+			if slot.Spec.Mode == task.CodeTurn {
+				if err = a.codeProfile(s.Scope); err != nil {
+					return task.Record{}, err
+				}
+				if claim.ExecutionPolicy != task.ExecutionUntrustedIsolated {
+					return task.Record{}, errUnsupported
+				}
 			}
 			if a.SandboxProfiles != nil {
 				// Configuring isolation is a server policy, including allocations

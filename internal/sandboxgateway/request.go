@@ -280,8 +280,20 @@ func inputItem(m map[string]any, calls map[string]string) bool {
 			return false
 		}
 		for key, types := range map[string]string{"summary": "summary_text", "content": "reasoning_text"} {
-			if value, ok := m[key]; ok && !contents(value, types) {
-				return false
+			if value, ok := m[key]; ok {
+				// The fixed native client retains encrypted reasoning with
+				// content:null. Its summary still follows the typed part schema.
+				if key == "content" {
+					if value == nil {
+						continue
+					}
+					if _, array := value.([]any); !array {
+						return false
+					}
+				}
+				if !contents(value, types) {
+					return false
+				}
 			}
 		}
 		return true

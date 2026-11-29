@@ -122,6 +122,13 @@ func (e *Engine) publishSandboxResult(ctx context.Context, record task.Record, s
 	if !sealed.complete {
 		return "", nil, fmt.Errorf("isolated result did not finish its sealed envelope")
 	}
+	if result.Error != "" {
+		ref, err := e.publishSandboxDiagnostics(ctx, record, result, capture)
+		if err != nil {
+			return "", nil, err
+		}
+		return "", nil, &isolatedCodeFailure{Code: result.Error, Diagnostics: ref}
+	}
 	workspace, err := os.Open(filepath.Join(capture, "workspace.tar"))
 	if err != nil {
 		return "", nil, err
@@ -195,8 +202,15 @@ func matchSandboxPublication(c Config, record task.Record, status platform.Sandb
 		return fmt.Errorf("sealed sandbox result differs from assigned allocation")
 	}
 	if record.Parent == nil {
-		if q.ParentSessionID != "" || q.Workspace != nil || q.Session != nil {
+		if q.ParentSessionID != "" || q.Session != nil {
 			return fmt.Errorf("initial result received parent state")
+		}
+		if record.Spec.Mode == task.CodeTurn {
+			if !record.Spec.InitialWorkspace.ValidWorkspace() || q.Workspace == nil || q.Workspace.SHA256 != record.Spec.InitialWorkspace.SHA256 || q.Workspace.Format != "workspace-tar.v1" || q.Workspace.MediaType != "application/x-tar" {
+				return fmt.Errorf("initial code result differs from pinned workspace")
+			}
+		} else if q.Workspace != nil {
+			return fmt.Errorf("initial result received parent workspace")
 		}
 	} else if q.ParentSessionID != record.Parent.SessionID || q.Session == nil || q.Workspace == nil ||
 		q.Session.SHA256 != record.Parent.Session.SHA256 || q.Workspace.SHA256 != record.Parent.Workspace.SHA256 {

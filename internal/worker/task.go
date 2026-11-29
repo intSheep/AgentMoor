@@ -88,6 +88,14 @@ func (e *Engine) runTask(ctx context.Context, wait time.Duration, turn string) e
 	if record.State != task.Queued {
 		return fmt.Errorf("task is %s", record.State)
 	}
+	if record.Spec.Mode == task.CodeTurn && !isolated {
+		return fmt.Errorf("code turns require the configured verified gVisor provider")
+	}
+	if record.Spec.Mode == task.CodeTurn {
+		if _, ok := e.Adapter.(task.CodeExecutor); !ok {
+			return fmt.Errorf("assigned adapter does not support isolated code turns")
+		}
+	}
 	attempt := uuid.NewString()
 	claim := task.Claim{Attempt: attempt, Skills: c.SkillPins}
 	if isolated {
@@ -120,9 +128,18 @@ func (e *Engine) runTask(ctx context.Context, wait time.Duration, turn string) e
 	finish := task.Finish{Attempt: attempt, SessionID: session, Artifacts: artifacts}
 	if runErr != nil {
 		finish.Error = "execution or asset publication failed"
+		var codeFailure *isolatedCodeFailure
+		if errors.As(runErr, &codeFailure) {
+			finish.Error, finish.Diagnostics = codeFailure.Code, codeFailure.Diagnostics
+		}
 	}
 	finalCtx, stop := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer stop()
+	if finish.Diagnostics != (task.Ref{}) {
+		var stopDeadline context.CancelFunc
+		finalCtx, stopDeadline = context.WithDeadline(finalCtx, record.Deadline)
+		defer stopDeadline()
+	}
 	finishErr := e.taskUpdate(finalCtx, route+"/finish", finish, &record)
 	if finishErr == nil && record.State == task.Cancelled {
 		return nil
@@ -186,6 +203,9 @@ func (e *Engine) monitorTask(ctx context.Context, route string, stop context.Can
 }
 
 func (e *Engine) execute(ctx context.Context, record task.Record) (string, []task.Ref, error) {
+	if record.Spec.Mode == task.CodeTurn {
+		return "", nil, fmt.Errorf("code turns cannot execute in the trusted Worker")
+	}
 	c := e.Config
 	spec := record.Spec
 	var err error

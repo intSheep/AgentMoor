@@ -1,0 +1,70 @@
+{
+  "fixture_kind": "native-derived-synthetic",
+  "runtime_version": "0.171.0-alpha.13",
+  "provenance": {
+    "original_request_sha256": "d5841e793f32934d1e636c29d286c0e42faea2eb43d5fa5d2daa134949606ca3",
+    "scope": "Derived from a trusted Mac synthetic TLS model capture; not a live provider or gVisor acceptance.",
+    "replacements": [
+      "Replace native instructions, allocation paths, IDs, summaries and encrypted placeholders with short synthetic data.",
+      "Retain the captured reasoning content:null field and the following commentary, call and result shapes."
+    ]
+  },
+  "request": {
+    "model": "gpt-5",
+    "stream": true,
+    "store": false,
+    "max_output_tokens": 1024,
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Synthetic code request"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_synthetic",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "Synthetic reasoning summary"
+          }
+        ],
+        "content": null,
+        "encrypted_content": "synthetic-encrypted-reasoning"
+      },
+      {
+        "type": "message",
+        "id": "msg_synthetic",
+        "role": "assistant",
+        "status": "completed",
+        "phase": "commentary",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Synthetic commentary",
+            "annotations": []
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "id": "fn_synthetic",
+        "call_id": "call_synthetic",
+        "name": "approved_synthetic_tool",
+        "status": "completed",
+        "arguments": "{}"
+      },
+      {
+        "type": "function_call_output",
+        "id": "out_synthetic",
+        "call_id": "call_synthetic",
+        "output": "Synthetic tool result"
+      }
+    ]
+  }
+}

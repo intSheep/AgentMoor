@@ -15,6 +15,8 @@ SaaS task, follow [Your first task and two follow-ups](docs/first-task.md).
 It includes the initial Worker Job, model and credential configuration, and a
 public HTTP client that downloads checksum-verified replies.
 
+For code changes, follow [Upload a project, run tests and continue editing](docs/code-workflow.md). The Codex preview uses native edit and exec tools inside verified gVisor guests, and downloads a patch, test receipt and logs. It preserves the last successful checkpoint when tests fail or work is cancelled. This code mode has separate acceptance from the report and text paths below.
+
 To implement an adapter in your own Go module, use the [Go Adapter SDK preview](docs/adapter-sdk.md). Pin `github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.2`; 0.x APIs may change as independent integrations provide feedback. The older `alpha.1` release does not contain the SDK.
 
 Start with the [standalone adapter example](examples/sdk-adapter/README.md) and share actual results through the [integration feedback template](.github/ISSUE_TEMPLATE/adapter-integration.md).
@@ -75,6 +77,7 @@ make demo           # Upload, sync again, and restore assets using the local ser
 make test-k8s       # Test delivery, cancellation, and cross-Pod follow-ups in a disposable kind cluster
 make test-k8s-file-report # Test Codex file tools and edits across fresh Pods
 make test-k8s-skills # Test pinned native Skills, their scripts, and cross-Pod loading
+make test-k8s-code CODE_OUTPUT=/tmp/code-acceptance.json # New output path; actual Codex code changes and independent gVisor replay
 make test-services  # Test PostgreSQL and S3-compatible storage with Docker Compose
 make test-k8s-persistent # Run Codex file/Skill workflows on PostgreSQL and S3, including API restart
 ```

@@ -275,3 +275,19 @@ Qwen adapter 0.1.0 固定 CLI 0.29.0、Node 24.22.3。最终实现 `da3bb9b5a923
 失败分别保留：f23 标准原生 harness 的字符串 `.strip()` 丢失原 LF 后被 oracle 误拒；563 首次真实 gVisor 已运行 1 guest，fixture 遗漏网关固定 `store:false`，16 次 HTTP 400 后遇预算 429，0 场景完成。修后重新验收，不改写原结果。受信 Mac MCP 入口检查 17 个敏感变量不存在；Linux Skill 检查 7 类模型变量，不能合并宣称同一范围。Linux ARM64 已实跑、x64 仅静态来源核验，真实模型密钥后补。
 
 [Qwen 配置与限制](qwen-adapter.md) · [实际来源与公开投影](evidence/qwen-gvisor-execution-2026-11-29.json)。原生 HTTP/SSE/session/stdout 和完整 provider JSON 只保留原 SHA；11 份已提交派生 parser 夹具仍由仓库与 Git manifest 保留，不重复装入公开 tar。
+
+## 2026-11-29 UTC：Codex 代码修改与测试工作流
+
+`471a979` / Codex adapter `0.6.0`、CLI `0.171.0-alpha.13`、固定 `gpt-5.5` Responses 工具格式已通过：
+
+| 验收路径 | 实际结果 |
+| --- | --- |
+| 仓库与原生 | fmt/check/demo、原生会话往返、实际代码三轮往返通过；Linux 原件与 Mac 原件独立回放 |
+| 代码 gVisor | 7 native guest：三轮修改、测试失败、删除原测试、活跃取消、取消后从原成功 CP 恢复 |
+| 独立验证 | 4 个全新 gVisor oracle：重放下载 patch、核源字节与模式、执行冻结额外断言；网关/API/Kube 网络拒绝 |
+| 旧 Codex ALL | 同源码文件、固定 Skill、文本三轮与取消/丢失恢复/缺 pin 共 14 guest，通过 |
+| 八 Agent 普通文本 | 同源码 32 检查、16 次新 Pod 追问和八个原生取消；此路径使用受信合成任务 |
+
+代码取消 1.646 秒，旧成功 CP/旧下载不变；没有完整取消诊断包时明确缺省。失败诊断独立于成功资产。6 个已完成 native 的原始会话、两类失败诊断及 26 个实际网关上游请求保存在私有有界现场；取消回合不伪补会话。上游 SSE 的 server-write 不单独证明 CLI 已消费，另与原生轨迹交叉验证。平台共享模型密钥与 Execute/Write/平台存储凭据不进入代码区。
+
+这是 Linux ARM64、脚本模型与合成项目验收；不是实际模型质量、x64 执行、任意恶意程序正确性或任意逃逸证明。首版仅同步根目录 exec/patch，异步等待见 INT-119。历史失败、普通 Linux 探针、原生格式修复、公开客户端上传修复和缓存临时刷新/恢复分别保留，不重标来源。见[代码使用指南](code-workflow.md)与[公开索引](evidence/codex-code-workflow-2026-11-29.json)。

@@ -34,6 +34,9 @@ func TestBuiltinAdapters(t *testing.T) {
 		if d.ID == "codex" || d.ID == "copilot" || d.ID == "pi" || d.ID == "opencode" || d.ID == "claude-code" || d.ID == "gemini-cli" || d.ID == "kimi" || d.ID == "qwen-code" {
 			modes = append(modes, task.FileTurn)
 		}
+		if d.ID == "codex" {
+			modes = append(modes, task.CodeTurn)
+		}
 		if !slices.Equal(d.TaskModes, modes) {
 			t.Errorf("%s task modes = %v", d.ID, d.TaskModes)
 		}

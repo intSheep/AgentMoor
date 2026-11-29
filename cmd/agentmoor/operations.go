@@ -165,14 +165,16 @@ func platformCommand(ctx context.Context, args []string, out io.Writer, registry
 		}
 		enabled := map[string]bool{}
 		files := map[string]bool{}
+		codes := map[string]bool{}
 		for _, a := range registry.All() {
 			_, enabled[a.Descriptor().ID] = a.(task.Executor)
 			_, files[a.Descriptor().ID] = a.(task.FileExecutor)
+			_, codes[a.Descriptor().ID] = a.(task.CodeExecutor)
 		}
 		if (*cert == "") != (*keyFile == "") {
 			return errors.New("TLS requires certificate and key")
 		}
-		api := platform.API{Catalog: catalog, Secret: key, AuthPolicy: *authPolicy, Temp: incoming, TaskAdapters: enabled, FileTaskAdapters: files}
+		api := platform.API{Catalog: catalog, Secret: key, AuthPolicy: *authPolicy, Temp: incoming, TaskAdapters: enabled, FileTaskAdapters: files, CodeTaskAdapters: codes}
 		var sandbox *sandboxRuntime
 		if *sandboxFile != "" {
 			sandbox, err = newSandboxRuntime(ctx, *sandboxFile, *addr, registry, catalog)

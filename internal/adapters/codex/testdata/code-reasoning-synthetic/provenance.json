@@ -1,0 +1,48 @@
+{
+  "scope": "Synthetic complete graphs derived from completed r13 native reasoning/commentary shapes. NOT original restore bytes or native execution evidence. Native built-in prose removed; production always uses fixed native hashes, never this test profile.",
+  "source_capture": "trusted local fixed Codex 0.171.0-alpha.13 synthetic TLS model, three restored turns; not gVisor",
+  "derivation": [
+    "Replace all native bundled base/developer/catalog prose with the four short synthetic parser-test strings.",
+    "Replace private temporary allocation and Python paths with fixed synthetic paths.",
+    "Retain observed reasoning summaries/encrypted placeholders, message phases, identities, complete event order and stable logical workspace history.",
+    "Re-encode JSONL consistently; original private restore bytes are never modified."
+  ],
+  "profile": {
+    "Base": "3ed86c9cf0caabf2ef169e9c35eee9cda18bfdf0a1063289fce22141e2b55fd2",
+    "HostSkills": "fc1e6b5a6d8e781a817cf97c08a82d4e0585c073099c84058db155061e7441b7",
+    "SkillInstructions": "ad441ce584bf91db9ccfe242a4870d5917149e10810bba01ffc3a280f9415bfc",
+    "Permissions": "15368645a155ec82dbd616fb02d0d95cdd7508336ca0ff59a3150a9ab82f33b6"
+  },
+  "files": {
+    "round-0.jsonl": {
+      "source_file": "round-0-session.jsonl",
+      "original_sha256": "2240ab6548ff4cfcff06bb0198aad0b680e36a52f8803943daeae5be0d9add42",
+      "derived_sha256": "f44dfd2cc99bc7519287acc7a0fb575e92de3a67aba7387777858a15eb280d38"
+    },
+    "round-0.stdout.jsonl": {
+      "source_file": "home-0-stdout.jsonl",
+      "original_sha256": "3f18061b4b3ebc578a2cfdd6675d2ebcaf0309f400a5297ead072e94184732e2",
+      "derived_sha256": "034b35b2545fc664f12b2feddbcef6caccfadef4da9e13a0cae37a13e47e7eaf"
+    },
+    "round-1.jsonl": {
+      "source_file": "round-1-session.jsonl",
+      "original_sha256": "1c616d3d1fbe0d47cc1b4eb5b226adb619809914f28d96e1d056e5cf265849fb",
+      "derived_sha256": "2992e6ab74dd2a3f8cb368f010e9f46f6cf3175790a6c7d6c0f7a63b2fc74c90"
+    },
+    "round-1.stdout.jsonl": {
+      "source_file": "home-1-stdout.jsonl",
+      "original_sha256": "ec2376228d26ea607fe209130ed9164627111607b0c96e9ba0c9b979e25c8301",
+      "derived_sha256": "a1e53fcfd0457d64a9db883ed3ed96852842ac3bbd6a592704e9c607705789ab"
+    },
+    "round-2.jsonl": {
+      "source_file": "round-2-session.jsonl",
+      "original_sha256": "1f0807c4bd05dc6d130672d7b17a9ebd5797f10001ced8ec821dc7ca77949d88",
+      "derived_sha256": "ae999b761a6cd89ded9ac5426f95676daf5ee246a30afbd1b8c4c853243d5ff8"
+    },
+    "round-2.stdout.jsonl": {
+      "source_file": "home-2-stdout.jsonl",
+      "original_sha256": "9cbe3addfe9076fa74a88bd441897af22c0aa3d5f8bd65225f0638281df5a6f6",
+      "derived_sha256": "b65f0ea2823067c593ee1233879978a07d69a62ef86624ce5ceaef897e57318a"
+    }
+  }
+}

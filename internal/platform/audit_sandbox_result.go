@@ -41,7 +41,7 @@ func currentSandboxFinishProfile(ctx context.Context, scope asset.Scope) (Sandbo
 
 func checkSandboxSuccessRun(a taskAddress, slot taskSlot, r SandboxRun, p SandboxExecutionProfile) error {
 	address := SandboxAddress{Scope: a.Scope, TurnID: a.turn, Attempt: slot.attempt}
-	if !address.valid() || slot.ID != a.Runtime || slot.TurnID != a.turn || slot.State != task.Running || slot.ExecutionPolicy != task.ExecutionUntrustedIsolated ||
+	if !address.valid() || slot.ID != a.Runtime || slot.TurnID != a.turn || slot.State != task.Running || slot.ExecutionPolicy != task.ExecutionUntrustedIsolated || (slot.Spec.Mode == task.CodeTurn && !p.CodeEnabled) ||
 		r.Address() != address || r.ID != sandboxIdentity(address) || r.Source.State != task.Running || r.Source.ExecutionPolicy != task.ExecutionUntrustedIsolated ||
 		r.Source.ID != slot.ID || r.Source.TurnID != slot.TurnID || !r.Deadline.Equal(slot.Deadline) || !time.Now().Before(slot.Deadline) ||
 		r.State != SandboxReady || r.Collected || r.ErrorCode != "" || r.ProfileFingerprint != p.Fingerprint ||

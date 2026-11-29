@@ -28,6 +28,7 @@ const ReplyFile = "reply.txt"
 const TextTurn = "text-turn.v1"
 const ContinueTurn = "continue-turn.v1"
 const FileTurn = "file-turn.v1"
+const CodeTurn = "code-turn.v1"
 
 const (
 	ExecutionTrustedLocal      = "trusted-local.v1"
@@ -82,10 +83,20 @@ type Spec struct {
 	Instruction string `json:"instruction"`
 	Input       string `json:"input"`
 	Output      string `json:"output"`
+	// InitialWorkspace pins uploaded bytes for the first code turn only.
+	// Continuations use their successful Parent instead. The comparable value
+	// and omitted zero preserve existing task identities and JSON bytes.
+	InitialWorkspace Ref `json:"initial_workspace,omitzero"`
 }
 
 func (s Spec) Valid() bool {
-	return (s.Mode == "" || s.Mode == TextTurn || s.Mode == FileTurn) && strings.TrimSpace(s.Instruction) != "" && len(s.Instruction) <= 8192 && len(s.Input) <= 65536 && asset.SafePath(s.Output) && path.Base(s.Output) == s.Output && len(s.Output) <= 128
+	if s.Mode != CodeTurn && s.InitialWorkspace != (Ref{}) {
+		return false
+	}
+	if s.InitialWorkspace != (Ref{}) && !s.InitialWorkspace.ValidWorkspace() {
+		return false
+	}
+	return (s.Mode == "" || s.Mode == TextTurn || s.Mode == FileTurn || s.Mode == CodeTurn) && strings.TrimSpace(s.Instruction) != "" && len(s.Instruction) <= 8192 && len(s.Input) <= 65536 && asset.SafePath(s.Output) && path.Base(s.Output) == s.Output && len(s.Output) <= 128
 }
 
 // Executor implements one non-interactive text turn and reports its native history.
@@ -104,6 +115,9 @@ type Environment struct {
 	// Model is fixed by the trusted guest launcher, never by a task payload.
 	// Nil retains the adapter's trusted development configuration.
 	Model *ModelConfig
+	// Code is fixed by a verified isolated launcher. It is never decoded from
+	// the task, a restored project, or native history.
+	Code *CodeConfig
 }
 
 // LoadedSkill points at a verified, privately restored native manifest.
@@ -169,6 +183,9 @@ type Record struct {
 	Assets          []Ref       `json:"assets,omitempty"`
 	Skills          []SkillPin  `json:"skills,omitempty"`
 	Error           string      `json:"error,omitempty"`
+	// Diagnostics is a failed code turn's sealed log bundle. It cannot become
+	// successful Assets or a continuation checkpoint.
+	Diagnostics Ref `json:"diagnostics,omitzero"`
 }
 type Claim struct {
 	ExecutionPolicy string     `json:"execution_policy,omitempty"`
@@ -181,5 +198,6 @@ type Finish struct {
 	Error     string `json:"error,omitempty"`
 	// Artifacts pins the complete delivery directory for this successful turn.
 	// An omitted list retains the original single-output worker protocol.
-	Artifacts []Ref `json:"artifacts,omitempty"`
+	Artifacts   []Ref `json:"artifacts,omitempty"`
+	Diagnostics Ref   `json:"diagnostics,omitzero"`
 }

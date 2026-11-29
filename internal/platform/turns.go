@@ -55,8 +55,8 @@ func (c *Catalog) submitTurn(ctx context.Context, a taskAddress, q task.Question
 		return task.Record{}, err
 	}
 	spec := task.Spec{Instruction: q.Message, Output: task.ReplyFile}
-	if parentTask.Spec.Mode == task.FileTurn {
-		spec.Mode, spec.Output = task.FileTurn, parentTask.Spec.Output
+	if parentTask.Spec.Mode == task.FileTurn || parentTask.Spec.Mode == task.CodeTurn {
+		spec.Mode, spec.Output = parentTask.Spec.Mode, parentTask.Spec.Output
 	}
 	rec := task.Record{
 		ID: a.Runtime, TurnID: a.turn, State: task.Queued,

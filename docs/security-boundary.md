@@ -73,3 +73,5 @@ Qwen adapter 0.1.0 / CLI 0.29.0、Node 24.22.3 在 `da3bb9b` 完成 14 个真实
 | [INT-90](https://linear.app/intsheep/issue/INT-90) | [节点失联停止证明与 finalizer](node-loss-cleanup.md)：旧实现 API404 后真实 child 仍运行的反例已保留；修复后真实终态或从未调度精确 CAS 才释放对象，PhaseFailed/NodeReady 不造证明。故障窗口 direct TCP 与 count/pods 正反例通过，旧无证明记录保护操作拒绝；不等于硬件 fence、跨节点 HA 或所有宿主资源释放。 |
 
 各项完成时更新对应实际源码、命令、镜像和结果。真实模型按用户安排后补；不以本机沙箱成功宣称生产 HA、所有系统调用兼容或硬件侧信道防护。
+
+Codex 代码模式在 `471a979` 完成真实 gVisor 7 native + 4 独立 oracle 验收。客户项目的原生 exec/patch 与最终检查都在已验证 guest，Worker 只交接和发布数据；固定内层 `danger-full-access` 不替代外层隔离。失败诊断不推进成功 CP；取消后核 guest/CRI/runsc 停止再用最近成功版本恢复。独立 oracle 不挂模型/平台/I/O 凭据，实际拒绝三类控制面连接。原测试与额外合成断言不是任意客户代码正确性的通用证明。原生失败与普通容器定位各保来源，见[代码边界和结果](code-workflow.md)及[公开索引](evidence/codex-code-workflow-2026-11-29.json)。

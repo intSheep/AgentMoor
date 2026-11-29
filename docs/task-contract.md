@@ -160,3 +160,11 @@ Copilot 使用同一套公开任务/追问/下载接口，不新增供SaaS选择
 ### Qwen 的稳定控制路径
 
 Qwen 使用同一套公开 HTTP 提交、追问、取消和固定版本下载接口。`control_dir`、HOME、原生命令、模型和工具路径都由受信部署决定，不能放进 SaaS 请求。Qwen 0.29.0 只支持相同逻辑控制路径的新实例恢复；原 JSONL 和 UUID 不改写。普通单 Qwen 文本 4/2 来自 `563ee0e`；实际 gVisor 文件/Skill/文本三轮、取消、guest 丢失恢复与缺 pin 失败共 14 guest 来自 `da3bb9b`。文件和 Skill 使用部署固定的报告 MCP/原生 extension，工具失败不会被最终 `done` 掩盖。[部署要求与实际范围](qwen-adapter.md)
+
+## 代码任务与独立失败诊断
+
+Codex `0.6.0` 新增可选 `code-turn.v1`，使用同一套提交、追问、取消和下载 HTTP 接口。首轮 `initial_workspace` 固定同作用域已上传的 workspace Ref（kind、id、version、SHA、content_path），不随资产 head 前进。追问沿最近成功 checkpoint 恢复，不重新传初始项目；当前 Question 格式不增加原生命令或权限字段。
+
+仅部署方配置的 verified gVisor code profile 可接收该模式；没有配置时拒绝，没有本地/runc 降级。检查命令、模型、镜像和网络固定在受信配置。成功产物 `delivery.tar` 为 patch、tests.json、stdout/stderr 四槽；完整业务失败的可选 `diagnostics` Ref 指向独立五槽 `code-diagnostics-tar.v1`，不进入 `assets` 或成功 CP，使用原作用域 Read 权限按固定版本下载。取消/超时未完成封包时可缺省，客户端不得据模型最终回答推断成功。
+
+`471a979` 的代码 7+4、旧 Codex ALL 14 及八 Agent 普通文本 32/16 通过；具体源码、字段和限制见[代码任务](code-workflow.md)。新模式当前只注册 Codex，不将八种 CLI 的文本或报告能力泛称为代码编辑支持。

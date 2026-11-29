@@ -35,6 +35,10 @@ func ValidateDescriptor(a adapter.Adapter) error {
 			if _, ok := a.(task.FileExecutor); !ok {
 				return fmt.Errorf("adapter %q declares %q without task.FileExecutor", d.ID, mode)
 			}
+		case task.CodeTurn:
+			if _, ok := a.(task.CodeExecutor); !ok {
+				return fmt.Errorf("adapter %q declares %q without task.CodeExecutor", d.ID, mode)
+			}
 		default:
 			return fmt.Errorf("adapter %q task mode %q is unsupported by this conformance helper", d.ID, mode)
 		}

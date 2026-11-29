@@ -1,0 +1,47 @@
+{
+  "scope": "Synthetic protocol graphs derived from completed native shapes; NOT original restore bytes or runtime acceptance. Bundled native prose omitted. Production always uses fixed native hashes, never this profile.",
+  "derivation": [
+    "Replace temporary HOME/workspace/Python paths with synthetic paths.",
+    "Replace native base/developer/host-skill prose with four short synthetic strings and use a private test-only hash profile.",
+    "Re-encode JSONL consistently. All production restore paths still use unchanged private original bytes.",
+    "Synthetic catalog strings retain the assigned HOME root so current allocation binding is tested."
+  ],
+  "profile": {
+    "Base": "3ed86c9cf0caabf2ef169e9c35eee9cda18bfdf0a1063289fce22141e2b55fd2",
+    "HostSkills": "fc1e6b5a6d8e781a817cf97c08a82d4e0585c073099c84058db155061e7441b7",
+    "SkillInstructions": "ad441ce584bf91db9ccfe242a4870d5917149e10810bba01ffc3a280f9415bfc",
+    "Permissions": "15368645a155ec82dbd616fb02d0d95cdd7508336ca0ff59a3150a9ab82f33b6"
+  },
+  "files": {
+    "round-0.jsonl": {
+      "source_file": "round-0-session.jsonl",
+      "original_sha256": "49cfcf8b114a5b5acd2be22a98776569c122098b31ff8a2143836b4f09160957",
+      "derived_sha256": "0280e70817e08d7be6e338c4feaea62c8eb88c857ec6ac8b6ac7a16d2a1d5e5b"
+    },
+    "round-0.stdout.jsonl": {
+      "source_file": "home-0-stdout.jsonl",
+      "original_sha256": "7d701f3e49e9fdf56ee65f4980111fcfff2fa9c780d0afd33e3b78564683a5de",
+      "derived_sha256": "0a6e42db8fef966a972839fe9b8c63dd499f0f43e28ed55f715ec0cb46d57b88"
+    },
+    "round-1.jsonl": {
+      "source_file": "round-1-session.jsonl",
+      "original_sha256": "1375c1798d9ade66a6071e5bb5e6f9e85e8af37d99425f761faa4fe40ed42c51",
+      "derived_sha256": "79c46d77f35471d3a470e0a3ec02fddc7e69fe5e6e8f9f4ee9a69c936ce0da6f"
+    },
+    "round-1.stdout.jsonl": {
+      "source_file": "home-1-stdout.jsonl",
+      "original_sha256": "5a4ba06d8de836da2417085a7dc3aefb5678da68322b75f621df054f3b0dcccd",
+      "derived_sha256": "1a9008b3e28e5a24a9a7c94a142ea378f6fa663b2d14515453544b972942034c"
+    },
+    "round-2.jsonl": {
+      "source_file": "round-2-session.jsonl",
+      "original_sha256": "745caac47c497aaf9f0002c2c926a3baa1fe402711e9346b0e3979640dad6a37",
+      "derived_sha256": "bee817a4e9adb088a3b368f1a7d8ff806e20fa9e3bfd4ec4975f86e50adc0b46"
+    },
+    "round-2.stdout.jsonl": {
+      "source_file": "home-2-stdout.jsonl",
+      "original_sha256": "78f0c291f85ef9c6286799eb0da1849002532d0f2891d95798e499614cfdc69e",
+      "derived_sha256": "dcda3cabf5c38fa243b0d9bb7ff361ef4aa79ff6b5513c6d0add91cf13d9f831"
+    }
+  }
+}

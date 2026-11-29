@@ -1,0 +1,28 @@
+{
+  "scope": "Synthetic complete graph derived from actual r15 cmd-only/same-workspace native shapes; NOT original restore bytes or native execution evidence. Bundled prose removed and only private test profile changed.",
+  "derivation": [
+    "Replace all native bundled base/developer/catalog prose with the four short synthetic parser-test strings.",
+    "Replace private temporary allocation and Python paths with fixed synthetic paths.",
+    "Retain observed reasoning summaries/encrypted placeholders, message phases, identities, complete event order and stable logical workspace history.",
+    "Re-encode JSONL consistently; original private restore bytes are never modified."
+  ],
+  "profile": {
+    "Base": "3ed86c9cf0caabf2ef169e9c35eee9cda18bfdf0a1063289fce22141e2b55fd2",
+    "HostSkills": "fc1e6b5a6d8e781a817cf97c08a82d4e0585c073099c84058db155061e7441b7",
+    "SkillInstructions": "ad441ce584bf91db9ccfe242a4870d5917149e10810bba01ffc3a280f9415bfc",
+    "Permissions": "15368645a155ec82dbd616fb02d0d95cdd7508336ca0ff59a3150a9ab82f33b6"
+  },
+  "source_capture": "trusted local fixed Codex0.171.0-alpha.13; observed default /bin/zsh -lc on Mac, Linux default requires separate formal acceptance",
+  "files": {
+    "round-0.jsonl": {
+      "source_file": "round-0-session.jsonl",
+      "original_sha256": "44fa868614e1af807a93fb1d5b069eec856fb8af3d44ca74ab6234091e620b64",
+      "derived_sha256": "c7d6ee70195a59328abfe13bcdfbd79db7de6080e16cac8801ba1e4747ce25e1"
+    },
+    "round-0.stdout.jsonl": {
+      "source_file": "home-0-stdout.jsonl",
+      "original_sha256": "38b6ff66db99a7574f5185eb579a2a7584db82748322c177714cdc26bd0f4a02",
+      "derived_sha256": "61b2f7dde98dceef1f1546b8fa401debbab5c0a01068398cfc26507ab1687a40"
+    }
+  }
+}

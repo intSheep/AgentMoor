@@ -246,3 +246,9 @@ make test-k8s-sandbox-provider PROVIDER_AGENT=qwen-code PROVIDER_SCENARIO=all
 前者验证受信合成文本；已完成的 4 检查/2 次新 Pod 追问来自 `563ee0e`，保留该来源。后者在 `da3bb9b` 完成 14 个 gVisor guest，覆盖报告、原生 Skill、文本各三轮、取消约 0.629 秒、丢失恢复和缺 pin 失败。当前默认八 CLI `make test-k8s` 使用单独的 `f351c01`，32 检查/16 次新 Pod 追问与全部取消通过；其余 774 份受验输入保持。
 
 Qwen 安装使用独立 Dockerfile/installer，保留其余七 CLI 的原安装层。最终独立核对 4 专属集群、15 临时标签、日志识别的 76 个自有 legacy 构建容器均不存在，原 3 节点及 12 个公共缓存镜像 ID 未变；两份固定 Qwen 公共依赖缓存保留，不含本轮 CA/密钥。Linux 实跑仅 ARM64，x64 来源核验和真实模型密钥另列范围。失败阶段、原件 SHA 与有限公开投影见 [Qwen 验收记录](qwen-adapter.md#验收来源)。
+
+### 上传项目并修改代码
+
+按[独立代码部署指南](code-workflow.md)使用同一套 `CODE_TASK_*` 变量初始化 issuer、TLS、固定镜像、五份代码配置和三类同 scope 凭据，不先部署 reports 示例。公开 SaaS 客户端只上传/提交/查询/下载，测试与项目都不在 SaaS 或可信 Worker 执行。真实模型凭据由部署者配置；本轮验收仍使用脚本模型。
+
+复验代码路径使用 `make test-k8s-code CODE_OUTPUT=/tmp/code-acceptance.json`，输出必须是新绝对路径。旁边的 `.json.private` 目录含原生会话/上游请求/诊断，只保存在本地，公开分享使用有限证据索引。`471a979` 的代码 7+4 已通过，取消诊断缺省属预期；旧 Codex ALL 与默认八 CLI 矩阵也分别通过。新增代码接口仍是源码预览，SDK 固定旧标签不原位升级。

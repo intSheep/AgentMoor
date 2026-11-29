@@ -18,6 +18,16 @@ Worker 的受信部署配置另可指定 `control_dir`，仅在明确的 `execut
 
 这些名称尚未进入 `alpha.2`。发布后另记确切版本、来源提交、校验和和仓库外接入结果；本页不提前声明外部用户验收完成。
 
+## 代码任务接口（实现中）
+
+新增可选 `CodeExecutor` / `CodeTurn`，与现有报告文件接口分别声明。`Environment.Code *CodeConfig` 只接受受信部署固定的最终检查命令和输出上限；客户代码必须经已验证的 gVisor 提供方执行，声明接口或配置本身不授予本地执行权限。
+
+`Spec.InitialWorkspace` 使用可比较的 `AssetRef` 值，首次代码任务固定上传项目的版本与摘要，续轮从成功 checkpoint 恢复。`AssetKey` 和 `AssetRef` 别名允许 SDK 接入方构造该值。旧模式不接受初始项目；零值不增加旧 JSON 字段。初始化 `Spec` 时也须使用具名字段。
+
+`CodeFailure` 保留固定错误码及有界诊断数据。完整失败包通过独立的 HTTP `diagnostics` 引用下载，不进入成功资产或下一轮 checkpoint；取消或期限内未完成封包时可以没有诊断引用。
+
+`RunCLIWithOutput` / `CommandOutput` 捕获真实进程退出码、时间和有界 stdout/stderr；`RunCLIWithOutputBudget` 另共用两流的总字节预算。它们只使用明确传入的环境，并在取消或输出超界时停止所分配的进程组；原生工具另建进程组时，完整 guest 停止仍由外层提供方确认。它们与已有 `RunCLIInput` 一样不提供隔离；旧函数的行为保持。上述接口尚未发布，正式执行范围以对应固定版本的实际验收为准。
+
 ## 原生版本输出
 
 新增可选 `RuntimeVersionNormalizer` 接口，方法为 `NormalizeRuntimeVersion(string) (string, bool)`。输入是私有版本探针获得并去除首尾空白的原生 stdout；仅映射已验证的完整输出形状并返回 true，未知输出原样返回 false。`Inspect` 要求形状已识别且规范版本与 `Descriptor.TestedRuntime` 精确匹配，不实现该接口的旧适配器行为保持。

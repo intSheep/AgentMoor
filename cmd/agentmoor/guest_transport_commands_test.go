@@ -44,7 +44,7 @@ func TestGuestRunCLIRejectsInvalidHandoffBeforeNativeAndRestoresEnvironment(t *t
 	for _, field := range []string{"AGENTMOOR_TOKEN", "AGENTMOOR_TOKEN_FILE", "AGENTMOOR_POSTGRES_DSN", "AGENTMOOR_S3_ENDPOINT", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"} {
 		t.Setenv(field, "")
 	}
-	for _, condition := range []string{"bad-digest", "bad-envelope", "wrong-adapter", "missing-model"} {
+	for _, condition := range []string{"bad-digest", "bad-envelope", "wrong-adapter", "missing-model", "code-relative-check", "code-unknown-field", "code-duplicate", "code-oversized"} {
 		t.Run(condition, func(t *testing.T) {
 			base := t.TempDir()
 			capDir := filepath.Join(base, "capabilities")
@@ -91,6 +91,16 @@ func TestGuestRunCLIRejectsInvalidHandoffBeforeNativeAndRestoresEnvironment(t *t
 			args := []string{"guest-run", "--adapter", id, "--model", model, "--runtime-cli", executable, "--root", root,
 				"--gateway", srv.URL, "--ca-file", ca, "--capabilities", capDir, "--input-sha256", digest,
 				"--input-size", strconv.Itoa(len(packet)), "--deadline", time.Now().Add(time.Minute).UTC().Format(time.RFC3339Nano)}
+			switch condition {
+			case "code-relative-check":
+				args = append(args, "--code-config", `{"check_argv":["python3"],"max_output_bytes":1024}`)
+			case "code-unknown-field":
+				args = append(args, "--code-config", `{"check_argv":["/usr/bin/python3"],"max_output_bytes":1024,"shell":true}`)
+			case "code-duplicate":
+				args = append(args, "--code-config", `{"check_argv":["/usr/bin/python3"],"max_output_bytes":1024,"max_output_bytes":2048}`)
+			case "code-oversized":
+				args = append(args, "--code-config", strings.Repeat(" ", task.MaxCodeConfigBytes+1))
+			}
 			registry, err := adapter.NewRegistry(codex.New())
 			if err != nil {
 				t.Fatal(err)
@@ -105,7 +115,7 @@ func TestGuestRunCLIRejectsInvalidHandoffBeforeNativeAndRestoresEnvironment(t *t
 				t.Fatal("invalid handoff retained a guest root", err)
 			}
 			want := int32(1)
-			if condition == "wrong-adapter" || condition == "missing-model" {
+			if condition == "wrong-adapter" || condition == "missing-model" || strings.HasPrefix(condition, "code-") {
 				want = 0
 			}
 			if requests.Load() != want {

@@ -27,7 +27,7 @@ type taskSlot struct {
 	// Present only after finishTask validates the successful receipt. Never
 	// persisted in the task or inferred from an arbitrary asset ID/path.
 	linkedSessionID string
-	acceptedSandbox *SandboxRun // ephemeral verified source; never stored in Record
+	acceptedSandbox *SandboxRun // ephemeral verified sealed outcome; never stored in Record
 }
 
 // Each logical runtime is one allocation. A claim token is never exposed by
@@ -88,11 +88,12 @@ func (c *Catalog) changeTask(ctx context.Context, s taskAddress, create bool, ch
 	if err != nil {
 		return task.Record{}, err
 	}
-	// A first successful Finish must commit within the allocation's original
+	// A first success or sealed code failure must commit within the original
 	// deadline, including time spent waiting on state/audit SQL. Completed
-	// acknowledgement replays and failure/cancellation keep their semantics.
+	// acknowledgement replays and ordinary failure/cancellation keep their semantics.
 	newSuccess := before.State == task.Running && slot.State == task.Succeeded
-	if newSuccess {
+	newCodeFailure := before.State == task.Running && slot.State == task.Failed && slot.Diagnostics != (task.Ref{})
+	if newSuccess || newCodeFailure {
 		if slot.ExecutionPolicy == task.ExecutionUntrustedIsolated && slot.acceptedSandbox == nil {
 			return task.Record{}, ErrConflict
 		}
@@ -131,14 +132,30 @@ func (c *Catalog) changeTask(ctx context.Context, s taskAddress, create bool, ch
 				return task.Record{}, err
 			}
 		}
+		if newCodeFailure {
+			if slot.acceptedSandbox == nil {
+				return task.Record{}, ErrConflict
+			}
+			if err = appendCodeDiagnosticsAccepted(ctx, tx, s, slot, *slot.acceptedSandbox); err != nil {
+				return task.Record{}, err
+			}
+		}
 	}
-	if newSuccess && !time.Now().Before(before.Deadline) {
+	if (newSuccess || newCodeFailure) && !time.Now().Before(before.Deadline) {
 		return task.Record{}, ErrConflict
 	}
 	return slot.Record, tx.Commit()
 }
 
 func (c *Catalog) submitTask(ctx context.Context, s taskAddress, spec task.Spec) (task.Record, error) {
+	if spec.Mode == task.CodeTurn {
+		if !spec.Valid() {
+			return task.Record{}, errBadRequest
+		}
+		if err := c.initialCodeWorkspace(ctx, s.Scope, spec.InitialWorkspace); err != nil {
+			return task.Record{}, err
+		}
+	}
 	return c.changeTask(ctx, s, true, func(slot *taskSlot) error {
 		if slot.State == "" {
 			slot.Record = task.Record{ID: s.Runtime, State: task.Queued, Spec: spec}
@@ -162,6 +179,9 @@ func (c *Catalog) claimTask(ctx context.Context, s taskAddress, claim task.Claim
 		return task.Record{}, errBadRequest
 	}
 	return c.changeTask(ctx, s, false, func(slot *taskSlot) error {
+		if slot.Spec.Mode == task.CodeTurn && policy != task.ExecutionUntrustedIsolated {
+			return errUnsupported
+		}
 		if slot.State == task.Running && slot.attempt == claim.Attempt {
 			previous := slot.ExecutionPolicy
 			if previous == "" {
@@ -221,16 +241,25 @@ func (c *Catalog) cancelTask(ctx context.Context, s taskAddress) (task.Record, e
 	})
 }
 func (c *Catalog) finishTask(ctx context.Context, s taskAddress, finish task.Finish) (task.Record, error) {
-	if (finish.Error == "") == (finish.SessionID == "") || len(finish.Error) > 256 || len(finish.Artifacts) > task.MaxArtifacts || (finish.Error != "" && len(finish.Artifacts) != 0) {
+	if (finish.Error == "") == (finish.SessionID == "") || len(finish.Error) > 256 || len(finish.Artifacts) > task.MaxArtifacts || (finish.Error != "" && len(finish.Artifacts) != 0) || finish.Diagnostics != (task.Ref{}) && !task.ValidCodeFailure(finish.Error) {
 		return task.Record{}, errBadRequest
 	}
 	evidence, err := c.prepareSandboxSuccess(ctx, s, finish)
 	if err != nil {
 		return task.Record{}, err
 	}
+	failureEvidence, err := c.prepareSandboxFailure(ctx, s, finish)
+	if err != nil {
+		return task.Record{}, err
+	}
 	if evidence != nil {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithDeadline(ctx, evidence.run.Deadline)
+		defer cancel()
+	}
+	if failureEvidence != nil {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithDeadline(ctx, failureEvidence.transport.run.Deadline)
 		defer cancel()
 	}
 	return c.changeTask(ctx, s, false, func(slot *taskSlot) error {
@@ -242,7 +271,7 @@ func (c *Catalog) finishTask(ctx context.Context, s taskAddress, finish task.Fin
 			slot.State = task.Cancelled
 			return nil
 		case task.Failed:
-			if slot.Error == finish.Error {
+			if slot.Error == finish.Error && slot.Diagnostics == finish.Diagnostics {
 				return nil
 			}
 			return ErrConflict
@@ -258,6 +287,14 @@ func (c *Catalog) finishTask(ctx context.Context, s taskAddress, finish task.Fin
 			return ErrConflict
 		}
 		if finish.Error != "" {
+			if finish.Diagnostics != (task.Ref{}) {
+				var err error
+				slot.acceptedSandbox, err = c.recheckSandboxFailure(ctx, s, *slot, finish.Diagnostics, failureEvidence)
+				if err != nil {
+					return err
+				}
+				slot.Diagnostics = finish.Diagnostics
+			}
 			slot.State = task.Failed
 			slot.Error = finish.Error
 			return nil

@@ -23,6 +23,7 @@ type API struct {
 	AuthPolicy       string
 	TaskAdapters     map[string]bool
 	FileTaskAdapters map[string]bool
+	CodeTaskAdapters map[string]bool
 	TurnEnabled      func(asset.Scope) bool
 	Temp             string
 	SandboxProfiles  func(asset.Scope) (SandboxExecutionProfile, bool)
