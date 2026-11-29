@@ -38,3 +38,7 @@ endpoint、task、原始内容、追问 UUID 和父版本来自目录里的原�
 ## 验证范围
 
 `make test-client-resume` 用本机真实 HTTPS、合成数据和纯 HTTP 服务器注入丢回包、下载/收据间中断、错误 CA、冲突与日志损坏，不执行下载项目、Agent 或模型。fixture 的接收计数是不同逻辑请求的数量，不冒称真实 Worker 执行。真实平台 HTTP/Catalog 测试另验证完整父版本竞争返回 409 且零插入/调度。正式仓库、存储服务和八 Agent 矩阵结果随对应 PR 记录；真实模型和真实独立用户反馈仍分别保留门槛。
+
+`0332a34` 已完成 `make fmt`、`make check`、`make demo` 和 `make test-services`；检查包含最终源码的 23 项真实本机 HTTPS 故障方法、29 项代码工作流控制及真实平台 API 三轮正控。PG/S3 的实际 `TestPostgresAndS3` 含同一完整父版本竞争检查，整套通过；日志并未单列每个内嵌检查的时间。默认八 Agent 普通文本矩阵另通过 32 检查、16 次新 Pod 追问及八个活跃取消。
+
+[本轮源码、范围和清理证据](evidence/client-resume-2026-11-29.json)不包含私有日志正文。HTTP 故障 fixture 的逻辑接受计数不等同于真实 Worker 执行；已有 `471a979` 代码 gVisor 验收仍保留原执行来源，不重标为本轮结果。
