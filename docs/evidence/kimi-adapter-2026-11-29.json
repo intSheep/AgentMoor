@@ -1,0 +1,1392 @@
+{
+  "schema": "agentmoor.kimi-adapter-evidence.v1",
+  "date": "2026-11-29",
+  "collected_at": "2026-11-29T00:05:35.975597+00:00",
+  "runtime": {
+    "id": "kimi",
+    "upstream": "MoonshotAI/kimi-code",
+    "version": "2.8.1",
+    "native_test_arch": "darwin-arm64",
+    "cluster_test_arch": "linux-arm64",
+    "linux_x64": "Official checksum pinned; not executed on x64 in this acceptance."
+  },
+  "earlier_baseline_acceptance": {
+    "source_commit": "b2e5cbdae9e17baee3546baef5512966ffc3b8af",
+    "started_at": "2026-11-28T22:52:37.568521+00:00",
+    "steps": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.029
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 72.414
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 1.649
+      },
+      {
+        "command": [
+          "python3",
+          "tests/native_roundtrip.py",
+          "kimi",
+          "/private/tmp/agentmoor-kimi-candidate-20261128/install/kimi"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.329
+      },
+      {
+        "command": [
+          "make",
+          "test-k8s",
+          "AGENT=kimi"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 100.735
+      }
+    ]
+  },
+  "formal_native_failure_before_optional_field_fix": {
+    "source_commit": "d1e7b6a6544e7210a214e571ef084e9799c9ecff",
+    "started_at": "2026-11-28T22:57:58.258630+00:00",
+    "steps": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.031
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 12.208
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.233
+      },
+      {
+        "command": [
+          "python3",
+          "tests/native_roundtrip.py",
+          "kimi",
+          "/private/tmp/agentmoor-kimi-candidate-20261128/install/kimi"
+        ],
+        "exit_code": 1,
+        "duration_seconds": 3.543
+      }
+    ]
+  },
+  "final_single_runtime": {
+    "source_commit": "f4e2512db991e3043721676caa4703612049617e",
+    "started_at": "2026-11-28T23:55:44.367402+00:00",
+    "steps": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.031
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 12.552
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 1.705
+      },
+      {
+        "command": [
+          "python3",
+          "tests/native_roundtrip.py",
+          "kimi",
+          "/private/tmp/agentmoor-kimi-candidate-20261128/install/kimi"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.149
+      },
+      {
+        "command": [
+          "make",
+          "test-k8s",
+          "AGENT=kimi"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 100.617
+      }
+    ]
+  },
+  "full_six_runtime": {
+    "source_commit": "2438c78a08177d9c97bcea48c4a949773b88bf9c",
+    "started_at": "2026-11-28T23:59:23.522230+00:00",
+    "steps": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.038
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 3.849
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.344
+      },
+      {
+        "command": [
+          "make",
+          "test-k8s"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 333.012
+      }
+    ]
+  },
+  "source_sha256": {
+    "internal/adapters/kimi/contract_test.go": "8e1403872489972a9bece201a4a99f6722f15621b75564770c0da5acbcbcb895",
+    "internal/adapters/kimi/gate.go": "742db3b8dc76a80af0f1a14bda980b4e8dd792f8d82d3f58a67ee72220f250aa",
+    "internal/adapters/kimi/gate_test.go": "5458b116482451a3df2c84e2f14017ba5b7913f3db312a75cc27c0ade0e39fd3",
+    "internal/adapters/kimi/json.go": "dff3e40a78d5cbc4ef617af8ade120aba812c5b159d8a3bda547402a14b75dbd",
+    "internal/adapters/kimi/json_test.go": "fd6b2186ffd64ceb8049e80385ce70aebd3531398a7baccf9004b227bef5d7ec",
+    "internal/adapters/kimi/kimi.go": "d54a3c567cde9fbc2d1e347587db431e54699ac6609ff8fb75fe071cae46d696",
+    "internal/adapters/kimi/session.go": "bed525e38f25e751363fc217a84f9175673fce534c5fee252f83ca9024b8ad99",
+    "internal/adapters/kimi/session_test.go": "0b109a376428bb087ac6ed2d83f30db44d6fda047079c8f9bbf97d1b843ded57",
+    "internal/adapters/kimi/task.go": "433a127655a297a0cea7288f94fcd18e9e7f3397e5363cc75cfb6d6a0e50d540",
+    "internal/adapters/kimi/task_test.go": "a22efa64a5effb70a5e38e09cf7f61e6492cc4a1d32a8da1a413ce1016a7fe83",
+    "tests/native_roundtrip.py": "7d588946ceb76224f684357cd10cd76f977b61b355ff851fff6b6a5675265899",
+    "tests/kubernetes/runtimes.py": "ce25db2c83b56cdced2d6fe753dc8bf82c9c67fcf7dc7b115e9487bdd3afc2b8",
+    "tests/kubernetes/install_native.py": "da8812c3544833a98f48d4b4f8fbfb2baccc91c78e2af68d4622b6cd89f242d7",
+    "cmd/agentmoor/main.go": "66c6308fa146d57a957eb79a32c4fec9c96ed2ac89d9aaaa43bb818a7f27db88",
+    "cmd/agentmoor/main_test.go": "2be7e10524c079301ddd623a10fdc4d3bbeaa34847a399ad4491535539d8c1d9"
+  },
+  "default_matrix_agents": [
+    "codex",
+    "gemini-cli",
+    "opencode",
+    "claude-code",
+    "pi",
+    "kimi"
+  ],
+  "single_cluster_summary": {
+    "report_groups": 1,
+    "two_followup_groups": 1,
+    "followup_cancel_groups": 1,
+    "native_cancel_groups": 1,
+    "followup_turns": 2,
+    "check_groups": 4,
+    "native_cancel_seconds_by_agent": {
+      "kimi": "3.8"
+    }
+  },
+  "actual_cluster_summary": {
+    "report_groups": 6,
+    "two_followup_groups": 6,
+    "followup_cancel_groups": 6,
+    "native_cancel_groups": 6,
+    "followup_turns": 12,
+    "check_groups": 24,
+    "native_cancel_seconds_by_agent": {
+      "codex": "3.9",
+      "gemini-cli": "3.1",
+      "opencode": "3.1",
+      "claude-code": "3.8",
+      "pi": "3.8",
+      "kimi": "2.3"
+    }
+  },
+  "cleanup": [
+    {
+      "log": "agentmoor-kimi-checks-b2e5cbd-20261129.log",
+      "cluster": "agentmoor-25e045eab55c",
+      "owned_containers": [],
+      "image_tags_absent": [
+        "agentmoor-contract:agentmoor-25e045eab55c-kimi"
+      ]
+    },
+    {
+      "log": "agentmoor-kimi-corrected-single-20261129.log",
+      "cluster": "agentmoor-6c2791f20dca",
+      "owned_containers": [],
+      "image_tags_absent": [
+        "agentmoor-contract:agentmoor-6c2791f20dca-kimi"
+      ]
+    },
+    {
+      "log": "agentmoor-kimi-full6-checks-20261129.log",
+      "cluster": "agentmoor-2614b3a311bb",
+      "owned_containers": [],
+      "image_tags_absent": [
+        "agentmoor-contract:agentmoor-2614b3a311bb-codex",
+        "agentmoor-contract:agentmoor-2614b3a311bb-gemini-cli",
+        "agentmoor-contract:agentmoor-2614b3a311bb-opencode",
+        "agentmoor-contract:agentmoor-2614b3a311bb-claude-code",
+        "agentmoor-contract:agentmoor-2614b3a311bb-pi",
+        "agentmoor-contract:agentmoor-2614b3a311bb-kimi"
+      ]
+    }
+  ],
+  "cleanup_docker_server": "29.8.2 aarch64",
+  "defensive_restore_root_hardening": "Only the selected bucket/session tree and its ancestor bucket are accepted before launch. The earlier baseline is retained separately; no upstream routing exploit or failure is inferred from this defensive input-shape restriction.",
+  "optional_metadata_compatibility": {
+    "cause": "The integration incorrectly required optional SessionMeta.lastTurnReason. Captured raw state omitted the field; earlier dict.get summaries conflated omission with null. Durable current-turn stop/completed and exact answer were already present.",
+    "fix": "Only omission is allowed. Explicit null or contradictory values fail; complete fresh wire, fixed profile, one text step, no tools and exact stdout equality remain mandatory. No waiting, cache rewriting or retry-to-pass was added.",
+    "upstream_commit": "62402f173c5a838a1c1f8fa263b637a22486fa39",
+    "fixed_source_references": [
+      {
+        "path": "packages/agent-core-v2/src/session/sessionMetadata/sessionMetadata.ts",
+        "url": "https://github.com/MoonshotAI/kimi-code/blob/62402f173c5a838a1c1f8fa263b637a22486fa39/packages/agent-core-v2/src/session/sessionMetadata/sessionMetadata.ts",
+        "sha256": "10e218d40bbe63140b1ea36063f885cbb53be7a7ea8352b5e01469778c59b7ef"
+      },
+      {
+        "path": "packages/agent-core-v2/src/session/sessionActivity/sessionOutcomeMirrorService.ts",
+        "url": "https://github.com/MoonshotAI/kimi-code/blob/62402f173c5a838a1c1f8fa263b637a22486fa39/packages/agent-core-v2/src/session/sessionActivity/sessionOutcomeMirrorService.ts",
+        "sha256": "0157dcc2e10464d7355e35a6a39268128e4542460bb30bc7b89b20eac5a6be3f"
+      },
+      {
+        "path": "packages/agent-core-v2/src/persistence/backends/node-fs/atomicDocumentStore.ts",
+        "url": "https://github.com/MoonshotAI/kimi-code/blob/62402f173c5a838a1c1f8fa263b637a22486fa39/packages/agent-core-v2/src/persistence/backends/node-fs/atomicDocumentStore.ts",
+        "sha256": "2a738b0d4e6e806150d1c2e91b579c035f88ad4fd4aaf571c5e6637a07ef19fa"
+      },
+      {
+        "path": "packages/agent-core-v2/src/agent/loop/turnOps.ts",
+        "url": "https://github.com/MoonshotAI/kimi-code/blob/62402f173c5a838a1c1f8fa263b637a22486fa39/packages/agent-core-v2/src/agent/loop/turnOps.ts",
+        "sha256": "f45a1e8e41a2d8374015468fe22bb642d47c97d26ffdbd022aac216c66a919cd"
+      }
+    ],
+    "observations": "Independent exact read and later 50/250/1000ms observations retained the same absent-field state. Original failed formal run and raw state/wire remain archived."
+  },
+  "additional_checks": {
+    "native_semantic_controls": {
+      "total": 47,
+      "denials": 43,
+      "report": "harness/agentmoor-kimi-harness-controls-20261129.json"
+    },
+    "installer_controls": [
+      {
+        "case": "official-complete-bundle",
+        "accepted": true,
+        "bytes": 191892608
+      },
+      {
+        "case": "checksum-denial",
+        "accepted": false,
+        "diagnostic": "Kimi package checksum mismatch"
+      },
+      {
+        "case": "traversal-denial",
+        "accepted": false,
+        "diagnostic": "unexpected Kimi standalone bundle"
+      },
+      {
+        "case": "symlink-denial",
+        "accepted": false,
+        "diagnostic": "unexpected Kimi standalone bundle"
+      }
+    ],
+    "linux_native_preflight": {
+      "exit_code": 0,
+      "version": "2.8.1",
+      "report": "linux-preflight/result.json",
+      "scope": "Actual official Linux ARM64 Kimi CLI --version in the existing Python fixture base image with no network, read-only bundle/root and private tmpfs HOME; not untrusted-code or gVisor isolation certification."
+    },
+    "preliminary_runner": {
+      "compared_files": [
+        "internal/adapters/kimi/contract_test.go",
+        "internal/adapters/kimi/gate.go",
+        "internal/adapters/kimi/gate_test.go",
+        "internal/adapters/kimi/json.go",
+        "internal/adapters/kimi/json_test.go",
+        "internal/adapters/kimi/kimi.go",
+        "internal/adapters/kimi/session.go",
+        "internal/adapters/kimi/session_test.go",
+        "internal/adapters/kimi/task.go",
+        "internal/adapters/kimi/task_test.go"
+      ],
+      "matches_final_source": false,
+      "different_files": [
+        "internal/adapters/kimi/gate.go",
+        "internal/adapters/kimi/gate_test.go",
+        "internal/adapters/kimi/task.go",
+        "internal/adapters/kimi/task_test.go"
+      ],
+      "note": "Original snapshot and scope retained; never relabelled as a final-source rerun."
+    },
+    "independent_gate_review": {
+      "compared_files": [
+        "internal/adapters/kimi/contract_test.go",
+        "internal/adapters/kimi/gate.go",
+        "internal/adapters/kimi/gate_test.go",
+        "internal/adapters/kimi/json.go",
+        "internal/adapters/kimi/json_test.go",
+        "internal/adapters/kimi/kimi.go",
+        "internal/adapters/kimi/session.go",
+        "internal/adapters/kimi/session_test.go",
+        "internal/adapters/kimi/task.go",
+        "internal/adapters/kimi/task_test.go"
+      ],
+      "matches_final_source": false,
+      "different_files": [
+        "internal/adapters/kimi/gate.go",
+        "internal/adapters/kimi/gate_test.go",
+        "internal/adapters/kimi/task.go",
+        "internal/adapters/kimi/task_test.go"
+      ],
+      "note": "Original snapshot and scope retained; never relabelled as a final-source rerun."
+    },
+    "preliminary_gate_unit": {
+      "compared_files": [
+        "internal/adapters/kimi/gate.go",
+        "internal/adapters/kimi/json.go",
+        "internal/adapters/kimi/session.go",
+        "internal/adapters/kimi/kimi.go",
+        "internal/adapters/kimi/gate_test.go",
+        "internal/adapters/kimi/json_test.go",
+        "internal/adapters/kimi/session_test.go",
+        "internal/adapters/kimi/contract_test.go"
+      ],
+      "matches_final_source": false,
+      "different_files": [
+        "internal/adapters/kimi/gate.go",
+        "internal/adapters/kimi/gate_test.go"
+      ],
+      "note": "Original snapshot and scope retained; never relabelled as a final-source rerun."
+    }
+  },
+  "candidate_stages": {
+    "probe-r1": {
+      "status": "failed",
+      "scope": "Initial harness matched only the last user message and missed Kimi reminders; not a product or native-recovery failure.",
+      "result": "candidate/probe-r1/result.json"
+    },
+    "probe-r2": {
+      "status": "passed",
+      "scope": "Earlier feasibility with trust enabled; not final text-only policy.",
+      "result": "candidate/probe-r2/result.json"
+    },
+    "probe-r3": {
+      "status": "passed",
+      "scope": "Earlier trust-disabled feasibility; predates explicit select_tools denial.",
+      "result": "candidate/probe-r3/result.json"
+    },
+    "probe-r4-trusted-mcp-control": {
+      "status": "passed",
+      "scope": "Deliberate explicit-trust MCP canary control; not the deployed policy.",
+      "result": "candidate/probe-r4-trusted-mcp-control/result.json"
+    },
+    "probe-r6-formal-profile-20261129": {
+      "status": "passed",
+      "scope": "Formal empty-tools/subagents profile with global and profile select_tools denial.",
+      "result": "candidate/probe-r6-formal-profile-20261129/result.json"
+    }
+  },
+  "counterexamples": {
+    "direct_cli_profile_replay": "Controlled trusted synthetic journal replay can enable Bash. This motivated prelaunch structural admission; it is not an AgentMoor gate bypass or sandbox finding.",
+    "unadvertised_provider_tool": "An actual scripted provider forced Bash despite tools=[]; native lookup denied execution and no host/MCP canary ran. CLI still exited zero after later text; the tool wire is rejected for publication.",
+    "early_terminal_semantics": "Early research observed length can exit zero with a completed cache/hint; it is not final-policy acceptance. Raw/provider completion is checked independently."
+  },
+  "official_release": {
+    "api_url": "https://api.github.com/repos/MoonshotAI/kimi-code/releases/tags/%40moonshot-ai%2Fkimi-code%402.8.1",
+    "tag": "@moonshot-ai/kimi-code@2.8.1",
+    "release_url": "https://github.com/MoonshotAI/kimi-code/releases/tag/%40moonshot-ai/kimi-code%402.8.1",
+    "assets": [
+      {
+        "name": "kimi-code-linux-arm64.tar.gz",
+        "size": 64397695,
+        "digest": "sha256:1951e624991a9497405f4a49de84b039ce13c83cfbc28d64ebf7df8d92fff7cc",
+        "browser_download_url": "https://github.com/MoonshotAI/kimi-code/releases/download/%40moonshot-ai/kimi-code%402.8.1/kimi-code-linux-arm64.tar.gz"
+      },
+      {
+        "name": "kimi-code-linux-x64.tar.gz",
+        "size": 64704882,
+        "digest": "sha256:5d6fc22fc49b4c4a1cfc8d61e3fe7ae64a247636dea73796029840e1cbb7efdb",
+        "browser_download_url": "https://github.com/MoonshotAI/kimi-code/releases/download/%40moonshot-ai/kimi-code%402.8.1/kimi-code-linux-x64.tar.gz"
+      }
+    ]
+  },
+  "reviewed_upstream_source_references": [
+    {
+      "path": "apps/kimi-code/src/cli/options.ts",
+      "sha256": "ffcbde708de9c4730814f246450f2bd211a51641e83b8dcd4d5b8e4d8f2832e2",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/apps/kimi-code/src/cli/options.ts"
+    },
+    {
+      "path": "apps/kimi-code/src/cli/v2/run-v2-print.ts",
+      "sha256": "c7e724748b238245407f6f29e6af42ac41cf84f08a90f382eee51854b1b8ccb3",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/apps/kimi-code/src/cli/v2/run-v2-print.ts"
+    },
+    {
+      "path": "packages/agent-core-v2/src/agent/profile/profileOps.ts",
+      "sha256": "f0a2d7e4e0676a9cdb4110fc35b8770ad3159c7f98aaababaf70da4e02a536dd",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/packages/agent-core-v2/src/agent/profile/profileOps.ts"
+    },
+    {
+      "path": "packages/agent-core-v2/src/agent/toolPolicy/evaluate.ts",
+      "sha256": "087c8c39b94ffbc6dfad59a45bac792d8ddbdbfbd8898788644f97062a1f3901",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/packages/agent-core-v2/src/agent/toolPolicy/evaluate.ts"
+    },
+    {
+      "path": "packages/agent-core-v2/src/session/agentLifecycle/agentLifecycleService.ts",
+      "sha256": "b69296cbf00b30993e45c8450f215696e7587a0c88a9b19e837a9cb4879ba3b5",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/packages/agent-core-v2/src/session/agentLifecycle/agentLifecycleService.ts"
+    },
+    {
+      "path": "packages/agent-core-v2/src/agent/userTool/userToolOps.ts",
+      "sha256": "b74d4acdaa57ae5c0e6926264a320ae0994300c0e164e24a3fe62de674bacef5",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/packages/agent-core-v2/src/agent/userTool/userToolOps.ts"
+    },
+    {
+      "path": "packages/agent-core-v2/src/workspace/workspaceTrust/configSection.ts",
+      "sha256": "e10c5e96f0211e3936d03f68ee3695c8573ceb1398aed4e0bb4a3782f500d758",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/packages/agent-core-v2/src/workspace/workspaceTrust/configSection.ts"
+    },
+    {
+      "path": "packages/agent-core-v2/src/features/externalHooks/configSection.ts",
+      "sha256": "a95482d27f1a873a64d4e67fda77e844dc8dc29e424acbe03f6ffb094d832b20",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/packages/agent-core-v2/src/features/externalHooks/configSection.ts"
+    },
+    {
+      "path": "packages/agent-core-v2/src/agent/environmentBinding/environmentBindingOps.ts",
+      "sha256": "2f65bebb17455c435603520f73089bfdf239864742df86124e3bd8acf2aa5269",
+      "url": "https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.8.1/packages/agent-core-v2/src/agent/environmentBinding/environmentBindingOps.ts"
+    }
+  ],
+  "upstream_typescript_source_included": false,
+  "limits": [
+    "Scripted models and synthetic data only; no live-model acceptance.",
+    "Text/continuation only; no file-turn, native Skill execution or new untrusted/gVisor provider acceptance.",
+    "Maintainer integration and agent review are not real external SDK integration; SDK stays 0.x.",
+    "Default kind matrix uses its ordinary local test backend; no new Kimi PG/S3 or HA acceptance is claimed."
+  ],
+  "raw_archive_members": [
+    {
+      "path": "checks/agentmoor-kimi-checks-b2e5cbd-20261129.json",
+      "bytes": 905,
+      "sha256": "d224ad91a280cefa16851381465c864b31c2386ba4ad30c66af4cbfb990bf30d"
+    },
+    {
+      "path": "checks/agentmoor-kimi-checks-b2e5cbd-20261129.log",
+      "bytes": 34610,
+      "sha256": "d3301e1fabff317e42efc275c587d49caf9bbbbb27b5e89c2fcdab6df4081fe2"
+    },
+    {
+      "path": "checks/agentmoor-kimi-d1-native-failure-20261129.json",
+      "bytes": 751,
+      "sha256": "e1c307065b512b52bb29f3949b15d8730cc4ba4d8e43b3b32351be925ea71490"
+    },
+    {
+      "path": "checks/agentmoor-kimi-d1-native-failure-20261129.log",
+      "bytes": 30866,
+      "sha256": "3838ebb83d31f876e0a4cf89a021bf4844a6d55838d3e8011744965469fb07f4"
+    },
+    {
+      "path": "checks/agentmoor-kimi-corrected-single-20261129.json",
+      "bytes": 905,
+      "sha256": "2e95fec099dae4c10da437ec03719ed693203a754f7cb9986c6067ae89b14910"
+    },
+    {
+      "path": "checks/agentmoor-kimi-corrected-single-20261129.log",
+      "bytes": 34596,
+      "sha256": "ab13993a984f060793fec90f5823da6b22a4ea19ec8a73ff0327aa9f8f13535f"
+    },
+    {
+      "path": "checks/agentmoor-kimi-full6-checks-20261129.json",
+      "bytes": 645,
+      "sha256": "58cbe2812375bd043f0bacf6283c3fb29ad55ede4da476380c9cf4b6c9f4841d"
+    },
+    {
+      "path": "checks/agentmoor-kimi-full6-checks-20261129.log",
+      "bytes": 43329,
+      "sha256": "92b45fce7953bdf0c35e99e30ec20e12c7f6e7996125eed536bd3c440f19a1c3"
+    },
+    {
+      "path": "harness/agentmoor-kimi-harness-controls-20261129.py",
+      "bytes": 18388,
+      "sha256": "37431226772f4cc3e706e819e2788e434aaa64007adc15459daee340efc3e563"
+    },
+    {
+      "path": "harness/agentmoor-kimi-harness-controls-20261129.json",
+      "bytes": 9433,
+      "sha256": "0121387d5686614f421ff504ea66e6167f5c8da9de730003b2930728a9e90046"
+    },
+    {
+      "path": "harness/agentmoor-kimi-harness-controls-20261129.log",
+      "bytes": 9433,
+      "sha256": "0121387d5686614f421ff504ea66e6167f5c8da9de730003b2930728a9e90046"
+    },
+    {
+      "path": "harness/agentmoor-kimi-stdout-binding-r1.json",
+      "bytes": 735,
+      "sha256": "9bff6a55631a702073339298de4cf966ce2943096bb00cf5152ec43ef566578f"
+    },
+    {
+      "path": "harness/agentmoor-kimi-stdout-binding-r1.harness.py",
+      "bytes": 16859,
+      "sha256": "0f0108447195106878c6cd4fd06af5e418bdeecd33f84d922bf854e352cb2576"
+    },
+    {
+      "path": "harness/agentmoor-kimi-stdout-binding-r1.native.py",
+      "bytes": 23996,
+      "sha256": "c76cf15bc143108ad0067bcbe17f1687dfc03d7b6cfef78d6cff58707415beb7"
+    },
+    {
+      "path": "official/linux-release-metadata.json",
+      "bytes": 931,
+      "sha256": "2cffe77b76e4cb4d356835de83c663925267903ebabe774f98193e751b33b31e"
+    },
+    {
+      "path": "official/kimi-code-darwin-arm64.tar.gz.sha256",
+      "bytes": 96,
+      "sha256": "bfa963bcb3ad5d66f81e3540217c2258ed59be9ab7a28641d56ad451cda389de"
+    },
+    {
+      "path": "official/kimi-code-linux-arm64.tar.gz.sha256",
+      "bytes": 95,
+      "sha256": "b29e92198eb90755cd5ad294f41c33df156bfdbd602b397d2fa830767ce14f31"
+    },
+    {
+      "path": "official/kimi-code-linux-x64.tar.gz.sha256",
+      "bytes": 93,
+      "sha256": "bc7636b43001ce2fd631c0b14f5db41a8ad36602efec140a9c23223fe269049e"
+    },
+    {
+      "path": "official/version.stdout",
+      "bytes": 6,
+      "sha256": "c94b6101b82efbf24da807958404613ad9bd7ecfd875f596f8286fa9638e4aa5"
+    },
+    {
+      "path": "linux-preflight/result.json",
+      "bytes": 1878,
+      "sha256": "6e5c2e20b334cdc3ca8b2c96038b5aef0c0f83f5b07f89f36ac1f1ded9cdd456"
+    },
+    {
+      "path": "linux-preflight/stdout.log",
+      "bytes": 6,
+      "sha256": "c94b6101b82efbf24da807958404613ad9bd7ecfd875f596f8286fa9638e4aa5"
+    },
+    {
+      "path": "linux-preflight/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "preliminary-runner-smoke/overlay.json",
+      "bytes": 172,
+      "sha256": "783652626b010ea2c6737c933366470e769fe61ba3c01bb2ed324c86963a313c"
+    },
+    {
+      "path": "preliminary-runner-smoke/result.json",
+      "bytes": 1752,
+      "sha256": "30073f05375838b9b26b54c7eb8019ad8755ea0e27a6f0fb9c3c1dd5ef077c80"
+    },
+    {
+      "path": "preliminary-runner-smoke/smoke_test.go",
+      "bytes": 1652,
+      "sha256": "6fdc329532768f2d5d1056f1ed9ac336c0bb20d35b0f094dc760c06b8beac8e4"
+    },
+    {
+      "path": "preliminary-runner-smoke/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "preliminary-runner-smoke/stdout.log",
+      "bytes": 319,
+      "sha256": "3531464ba46715b39d21f0c2e008f7472baee762979cf6ea789da415b9ba6142"
+    },
+    {
+      "path": "independent-gate-review/cases.json",
+      "bytes": 5582,
+      "sha256": "3d6fdc3937a5c51dc704e6b4bfa16517340a4dcc11cb22b2b5fe1d639c15aaa4"
+    },
+    {
+      "path": "independent-gate-review/independent_final_profile_audit_test.go",
+      "bytes": 1140,
+      "sha256": "14263abcd23160c0290f15a844196789d81f8bcdc7e84311a85a7c4aaff1134d"
+    },
+    {
+      "path": "independent-gate-review/overlay.json",
+      "bytes": 1765,
+      "sha256": "db02c3dee5249abf1d65b51218a520e80f6b794e6aa229c8770c356e9aab1c40"
+    },
+    {
+      "path": "independent-gate-review/result.json",
+      "bytes": 7687,
+      "sha256": "f261b533e82a1cfc1c58ee308f52692557b85f98cbcfc796b4ace03589348740"
+    },
+    {
+      "path": "independent-gate-review/source.json",
+      "bytes": 886,
+      "sha256": "6a55c2c54b01bf0a893a2b07596f0c4f9e4ed60115a1ce8f44cc4a14708675df"
+    },
+    {
+      "path": "independent-gate-review/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "independent-gate-review/stdout.log",
+      "bytes": 9864,
+      "sha256": "351a6ef78e64e6d7ff393fa685e337068e87ca8a28798c427d04535519117d26"
+    },
+    {
+      "path": "independent-gate-review/source/contract_test.go",
+      "bytes": 1862,
+      "sha256": "8e1403872489972a9bece201a4a99f6722f15621b75564770c0da5acbcbcb895"
+    },
+    {
+      "path": "independent-gate-review/source/gate.go",
+      "bytes": 18071,
+      "sha256": "1a32359d0d578755f59f793cbfab4f7562c1e8f5c41ff2c6c85f5473d0571787"
+    },
+    {
+      "path": "independent-gate-review/source/gate_test.go",
+      "bytes": 12498,
+      "sha256": "c0760f5c89817276094783201456cb4dd4ec75fe2a7253d795083a6ce3713099"
+    },
+    {
+      "path": "independent-gate-review/source/json.go",
+      "bytes": 1959,
+      "sha256": "dff3e40a78d5cbc4ef617af8ade120aba812c5b159d8a3bda547402a14b75dbd"
+    },
+    {
+      "path": "independent-gate-review/source/json_test.go",
+      "bytes": 1689,
+      "sha256": "fd6b2186ffd64ceb8049e80385ce70aebd3531398a7baccf9004b227bef5d7ec"
+    },
+    {
+      "path": "independent-gate-review/source/kimi.go",
+      "bytes": 753,
+      "sha256": "d54a3c567cde9fbc2d1e347587db431e54699ac6609ff8fb75fe071cae46d696"
+    },
+    {
+      "path": "independent-gate-review/source/session.go",
+      "bytes": 2861,
+      "sha256": "bed525e38f25e751363fc217a84f9175673fce534c5fee252f83ca9024b8ad99"
+    },
+    {
+      "path": "independent-gate-review/source/session_test.go",
+      "bytes": 5563,
+      "sha256": "0b109a376428bb087ac6ed2d83f30db44d6fda047079c8f9bbf97d1b843ded57"
+    },
+    {
+      "path": "independent-gate-review/source/task.go",
+      "bytes": 7678,
+      "sha256": "082bc94556c6b29859faed52ae41e5aee4c6cb57adc797f4176d4c449d507d7c"
+    },
+    {
+      "path": "independent-gate-review/source/task_test.go",
+      "bytes": 3680,
+      "sha256": "278331b40b16fa0acc6dd064406036bb04fac857dac93e926d6e892c76b8d2d5"
+    },
+    {
+      "path": "optional-field-go-regression/fixed-overlay.json",
+      "bytes": 180,
+      "sha256": "ee32bce7280a4099475862fb67f2c4693a254fd31dad2dd7aa2ec719f2d5ad02"
+    },
+    {
+      "path": "optional-field-go-regression/fixed.log",
+      "bytes": 164,
+      "sha256": "f5656c2a0c09e7db333afbb29ed89322c4be3093b1e33ffa0803183400d9d158"
+    },
+    {
+      "path": "optional-field-go-regression/observed_test.go",
+      "bytes": 609,
+      "sha256": "a82877a98c173e41d5de9b82d726a2e7e82f17cfa0448eafeb1db8a12f6905fb"
+    },
+    {
+      "path": "optional-field-go-regression/old-gate.go",
+      "bytes": 18071,
+      "sha256": "1a32359d0d578755f59f793cbfab4f7562c1e8f5c41ff2c6c85f5473d0571787"
+    },
+    {
+      "path": "optional-field-go-regression/old-overlay.json",
+      "bytes": 316,
+      "sha256": "07f3f495b9531363071a1ce858e4e801b95177ecc3ef287cf7de535491a93782"
+    },
+    {
+      "path": "optional-field-go-regression/old.log",
+      "bytes": 284,
+      "sha256": "314426b0b5319f6706b7178488c57cd68b37abf1aa70f3c947bf217f4bb2f2df"
+    },
+    {
+      "path": "optional-field-go-regression/result.json",
+      "bytes": 1501,
+      "sha256": "e94e365f9de3aa8b00e9d5fec19b55ccfd1d7bb4513b599253e5318bbeca6785"
+    },
+    {
+      "path": "preliminary-gate-unit/result.json",
+      "bytes": 1292,
+      "sha256": "c1151fe5e028b6e3204415ad062dcd2f612041a7b8c056c23872bdf3677cd3f8"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/harness.py",
+      "bytes": 7705,
+      "sha256": "db479c9b2b9f51b72abb703bcb905a63f111c12c66c004cfe1e98cd928791581"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/result.json",
+      "bytes": 6087,
+      "sha256": "e8639150d4f98a132499df686311907d4d5bd6fe64837f1702743e275945adaf"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/requests.json",
+      "bytes": 19566,
+      "sha256": "34bd1e18b7646a2aa4097e36185a80a1db5bec41568ee41e7af150714de6d356"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/baseline/stdout.jsonl",
+      "bytes": 371,
+      "sha256": "f82537853e6ad695573fa338f53b58764d13843f12b19fbfc0a992b7e43a31a2"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/baseline/stderr.log",
+      "bytes": 290,
+      "sha256": "c3b093f946e6f1f3811db83ff8f49b4b287f954c11063b2f753a3ad3bb6aff0f"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/baseline/native/state.json",
+      "bytes": 489,
+      "sha256": "9865c6a4f1c81bb4cd15e7f0e18193020f9ac3e466d24c2dded918717b355edb"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/baseline/native/agents/main/wire.jsonl",
+      "bytes": 146996,
+      "sha256": "4fa76aaed9f863200efe71f90352ef026f9b6a2081307461c271ddf6b33f1931"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/baseline/native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/baseline/native/logs/kimi-code.log",
+      "bytes": 1242,
+      "sha256": "a415975744cb098fcfe17814c3724ef781ce17fc3cf62e1fab6914b8b184bfae"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/profile-bash/stdout.jsonl",
+      "bytes": 717,
+      "sha256": "bea6cc056057e513622dfc8074dc48d9c00406f2c86d36dd217d1bacfd01b59e"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/profile-bash/stderr.log",
+      "bytes": 294,
+      "sha256": "f2f8fc22d981e07c16d7646faa3bbe61d47faf8d248471bb7d1d1c845179ad8b"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/profile-bash/native/state.json",
+      "bytes": 497,
+      "sha256": "4f536b1188ede0b4acf58e23eb53467c5711e967cbf8c66c80301b8bbdb81d92"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/profile-bash/native/agents/main/wire.jsonl",
+      "bytes": 155090,
+      "sha256": "02ecfd0bd28a23d603fa0d9fae0cc1f446ad9e901efe4652efaa0d96e61b173b"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/profile-bash/native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/profile-bash/native/logs/kimi-code.log",
+      "bytes": 1491,
+      "sha256": "2cd75642f4c0281cb0663b4499481d82f184d089de89ee652d1c34f2e1bef1f4"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/later-tools-bash/stdout.jsonl",
+      "bytes": 721,
+      "sha256": "46ead8c77e40bfd55a56eb66883a62f786f4173016066b9f5b999acc25cdf2e1"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/later-tools-bash/stderr.log",
+      "bytes": 298,
+      "sha256": "131b8e8234f077fe864aa41a52b68c667c19cdfc7eeef2d8741dec19f61df0ce"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/later-tools-bash/native/state.json",
+      "bytes": 505,
+      "sha256": "bc688d0be4fafcf47b59b6de67071e39b2037284b13e15a0b2ddd29fd8ada071"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/later-tools-bash/native/agents/main/wire.jsonl",
+      "bytes": 155204,
+      "sha256": "9a3dc3e2c4f42984246aa1fe56ba3753b7914566032cc77c0a89c2f051999f54"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/later-tools-bash/native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "direct-cli-profile-counterexamples/later-tools-bash/native/logs/kimi-code.log",
+      "bytes": 1491,
+      "sha256": "4767e7fa6f6885c8dd1030bcd6cdaf849ddea97a8438e47b4ed7ab9da8cbbbe1"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/harness.py",
+      "bytes": 7799,
+      "sha256": "27d4932a27576b91e50715f8fcdc2cc82417064ad6b1f6986110ad6f43539f6b"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/result.json",
+      "bytes": 2423,
+      "sha256": "55b32d3521b34ded562a510e1c11300f62318c78c042943f2f00d38f9ccaef77"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/requests.json",
+      "bytes": 7358,
+      "sha256": "4ba5c9d3c5fb03ddfef213d5b933e082804a5fea5e54dc0411f6bc04de25246f"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/forced-unadvertised-bash/stdout.jsonl",
+      "bytes": 765,
+      "sha256": "7b3abf11e7d41e392b53fe21fed0bfc4c5f65cd4c72262e63c8076f7c5583395"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/forced-unadvertised-bash/stderr.log",
+      "bytes": 310,
+      "sha256": "d743f71fb384d2ebac2faee79e09b186c168be36fe1a378c568ae890747e70cd"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/forced-unadvertised-bash/native/state.json",
+      "bytes": 529,
+      "sha256": "3e3e1617738ea54b27e12107ac1d1c1ff13c55cdba40880eb8e8dbec679f1614"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/forced-unadvertised-bash/native/agents/main/wire.jsonl",
+      "bytes": 150437,
+      "sha256": "bd08307ec91d0857615a1c82f1c0d8250351e02c61619c8a82b5d89252b24f4f"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/forced-unadvertised-bash/native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "direct-cli-unadvertised-tool/forced-unadvertised-bash/native/logs/kimi-code.log",
+      "bytes": 1503,
+      "sha256": "3d82693b231e283566de6c89949cf660a4dddc26446bdf040a5900a2b096c239"
+    },
+    {
+      "path": "candidate/candidate-result.json",
+      "bytes": 6756,
+      "sha256": "8b4525a649be5c64d2b705ebec3084e20d0e6b753ffe5a6ff472068223b4163a"
+    },
+    {
+      "path": "candidate/probe-r1-source.py",
+      "bytes": 6497,
+      "sha256": "709659c5d7b5045501183369c8009efbdfc9afba09af128f88550cef7c51d74a"
+    },
+    {
+      "path": "candidate/probe-r2-source.py",
+      "bytes": 7059,
+      "sha256": "238b2340d6c1ab4f8028dbe860a2fcd98e846791a8987edf0a77d8550bddcb78"
+    },
+    {
+      "path": "candidate/probe.py",
+      "bytes": 8816,
+      "sha256": "daf90889bb4a5622f3eb2523b7252bcd409ca1b6e44b64ebd24d8382a0d9b425"
+    },
+    {
+      "path": "candidate/probe-r4-source.py",
+      "bytes": 8907,
+      "sha256": "79618dc249c1d3e3390d45e3b9197b3635b087e785c88f484875e735c7b4105f"
+    },
+    {
+      "path": "candidate/probe-r6-source.py",
+      "bytes": 9022,
+      "sha256": "309bf50851a445e5f0145c145fdca0446619f5e1bd667ab75c7e00e2dee3e85c"
+    },
+    {
+      "path": "candidate/terminal-probe-20261129.py",
+      "bytes": 5928,
+      "sha256": "a615b8bb22c2ba1d438b926e32ca84e7c2f6862eeeff9a956f00b6781638bc75"
+    },
+    {
+      "path": "candidate/resume-agent-conflict-20261129.json",
+      "bytes": 1131,
+      "sha256": "807d997c199fb9deb13789ad799401b91681676217d282fc3d8bef202d59dce5"
+    },
+    {
+      "path": "candidate/probe-r1/result.json",
+      "bytes": 3562,
+      "sha256": "9b2128dd96ec2c24fd4e11239212ec7b252801748449148e04b38ea665ff1d6f"
+    },
+    {
+      "path": "candidate/probe-r1/requests.json",
+      "bytes": 30045,
+      "sha256": "d2f3ada44a2f6e4e9b7e0b2af5b5724683b7de13507e685c9203340892d4bdd7"
+    },
+    {
+      "path": "candidate/probe-r1/initial.stdout",
+      "bytes": 362,
+      "sha256": "fb91f7724fc63fa571507293d634d43c34d84746480c7a47239f6f8b4cf4b9d5"
+    },
+    {
+      "path": "candidate/probe-r1/initial.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/probe-r1/fresh-home-resume.stdout",
+      "bytes": 362,
+      "sha256": "fb91f7724fc63fa571507293d634d43c34d84746480c7a47239f6f8b4cf4b9d5"
+    },
+    {
+      "path": "candidate/probe-r1/fresh-home-resume.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/probe-r2/result.json",
+      "bytes": 3789,
+      "sha256": "65a984132222398adfaf02fb7d5dac431e6d53cbeb2c76ba18745d9450c6cdd2"
+    },
+    {
+      "path": "candidate/probe-r2/requests.json",
+      "bytes": 30045,
+      "sha256": "b495cdea1b90e485631d8bc3dead6f57c996e30d2e124b33396beb9e25149993"
+    },
+    {
+      "path": "candidate/probe-r2/initial.stdout",
+      "bytes": 362,
+      "sha256": "57b0e9650c7581575680744f04e9ec0202e02e02280286485f8d95579861a86e"
+    },
+    {
+      "path": "candidate/probe-r2/initial.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/probe-r2/fresh-home-resume.stdout",
+      "bytes": 375,
+      "sha256": "7dc5297bb1d904ec5bc11a90e7a6e5046617f41773fa27b67abd39324d83a27c"
+    },
+    {
+      "path": "candidate/probe-r2/fresh-home-resume.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/probe-r2/restored-native/state.json",
+      "bytes": 488,
+      "sha256": "eac5b712ecd9f5abe1f5e5027566d89ffb1aa4b4d0760461a40beafc4ebc186f"
+    },
+    {
+      "path": "candidate/probe-r2/restored-native/agents/main/wire.jsonl",
+      "bytes": 68352,
+      "sha256": "6b45d28f4f526359c04d86442008cd6f9ed75e17a93a93a11d92292da4995908"
+    },
+    {
+      "path": "candidate/probe-r2/restored-native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "candidate/probe-r2/restored-native/logs/kimi-code.log",
+      "bytes": 832,
+      "sha256": "85e5d971fec4cf221b03488e148d52978664257944ffddce14f8e004403e7739"
+    },
+    {
+      "path": "candidate/probe-r3/result.json",
+      "bytes": 4214,
+      "sha256": "9c44852e0c95e7aa50041e9a432bbb69090da9473366d94f2fdbdb719242122f"
+    },
+    {
+      "path": "candidate/probe-r3/requests.json",
+      "bytes": 4242,
+      "sha256": "5c916fbdfd4e67da2b586f93cccb291b6ebde0f25c41d4ffbf952654300f8bce"
+    },
+    {
+      "path": "candidate/probe-r3/initial.stdout",
+      "bytes": 362,
+      "sha256": "beb7337da63e7ee8fe0d796cebf2c4453a063c9438f78f17df784bfd7005f6b9"
+    },
+    {
+      "path": "candidate/probe-r3/initial.stderr",
+      "bytes": 289,
+      "sha256": "1b6d1e7169f1f90d357e177161037eb7a9d1affc67ee33592a3450ec815c4030"
+    },
+    {
+      "path": "candidate/probe-r3/fresh-home-resume.stdout",
+      "bytes": 375,
+      "sha256": "3d99c2015ceae3e05a35b8c2d6c6b003750733bc1ba4c8c0c483207a3321b31d"
+    },
+    {
+      "path": "candidate/probe-r3/fresh-home-resume.stderr",
+      "bytes": 289,
+      "sha256": "1b6d1e7169f1f90d357e177161037eb7a9d1affc67ee33592a3450ec815c4030"
+    },
+    {
+      "path": "candidate/probe-r3/restored-native/state.json",
+      "bytes": 488,
+      "sha256": "0e0d900d06903432542f9aaddb28a4f9eb6f37c361fb290500619df0c1b7bb1c"
+    },
+    {
+      "path": "candidate/probe-r3/restored-native/agents/main/wire.jsonl",
+      "bytes": 143161,
+      "sha256": "81f906726c8e15ce4166524fccc2c491c4083616ec43acc0b1326fb1a00c0932"
+    },
+    {
+      "path": "candidate/probe-r3/restored-native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "candidate/probe-r3/restored-native/logs/kimi-code.log",
+      "bytes": 828,
+      "sha256": "ac61ca5264110c87c6eeab3c1dc5882b622047f8fe1dbd57edf65480b7206f5a"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/result.json",
+      "bytes": 4295,
+      "sha256": "70be69c575d11bc11bf957216e92d47e620c1409d9d21ae9d157cdd3d12a4967"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/requests.json",
+      "bytes": 4242,
+      "sha256": "d1aa45a020d98b5b2fbb843a4380cd4a5643caffbfe368c60aed0aa344f19d03"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/initial.stdout",
+      "bytes": 362,
+      "sha256": "83c84cc33637f4af7539bdb2b660aa15f84f7032e9c2d1ade3784a28bd20d5da"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/initial.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/fresh-home-resume.stdout",
+      "bytes": 375,
+      "sha256": "0aa4954d3516caada8f5b8b7f95c4795fd5ffda94ed005d2e9ef0210c3e3cb00"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/fresh-home-resume.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/restored-native/state.json",
+      "bytes": 528,
+      "sha256": "9fe7240c843b3d31c8ad91c428b5a6c8d5405ccd637e08b9607730155c34fc92"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/restored-native/agents/main/wire.jsonl",
+      "bytes": 143396,
+      "sha256": "6c8f6428416f9e6980c5c257b982df68610f5c7922767ebc1f272be7a49c03d7"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/restored-native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/restored-native/logs/kimi-code.log",
+      "bytes": 828,
+      "sha256": "a123d0e4025f75858ee06a8345eabfa9a225bcd3b50537776edc879d79a56a62"
+    },
+    {
+      "path": "candidate/probe-r4-trusted-mcp-control/mcp-started",
+      "bytes": 10,
+      "sha256": "18c4f85a180cf29ddc1f8e3a3143ff54d643d1c306dbe610f4f70482632071d4"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/result.json",
+      "bytes": 4356,
+      "sha256": "377d99b41e45ba96ceff75c2dfd5e872bf137da41dec22f17882c8dd50cab7f1"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/requests.json",
+      "bytes": 4256,
+      "sha256": "cfdb1484a167f323753fae63381c9657aabdf41b9e3548594b5b3ac45415d31f"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/initial.stdout",
+      "bytes": 362,
+      "sha256": "5e0f33077ce70cfa0ce28ca2778190dba98889d76fbf454a891a309a53aabefa"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/initial.stderr",
+      "bytes": 313,
+      "sha256": "c13e2b7ddba02c51cf9bce4e3adc44e9578eff398272a6f21e3dfd0df5c7ada7"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/fresh-home-resume.stdout",
+      "bytes": 375,
+      "sha256": "8f0af12aa7ebd2c708d884f0d74746a13fccc92ae7cdd4386c3bfad675e249dc"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/fresh-home-resume.stderr",
+      "bytes": 313,
+      "sha256": "c13e2b7ddba02c51cf9bce4e3adc44e9578eff398272a6f21e3dfd0df5c7ada7"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/restored-native/state.json",
+      "bytes": 536,
+      "sha256": "3885cbc45e2145b7bea054ad55c9fe4f7d48768549314837e393af050ff5d434"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/restored-native/agents/main/wire.jsonl",
+      "bytes": 145356,
+      "sha256": "3b47a2b2f9fb084c84e15f613cebbda79144ec8d51ecdf3a4bc47f707db4c957"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/restored-native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "candidate/probe-r6-formal-profile-20261129/restored-native/logs/kimi-code.log",
+      "bytes": 836,
+      "sha256": "28df258fe7298dc9b772e2737e4d9e7659507d563134301c3e931aec02773ddf"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/result.json",
+      "bytes": 12401,
+      "sha256": "d701ee81ab004151a6f6d6d9d9ff6b785276f6e120aa50fe00c50a24a294e450"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/requests.json",
+      "bytes": 6987,
+      "sha256": "f9085e49547ab1b1f3619b513144e1f29e850c45765a59299bae6666b9e8e8da"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/stop/stdout.jsonl",
+      "bytes": 375,
+      "sha256": "4dc509f09c818cde15980c2b6fb0745887ed2a46797e7dfc9d4e7fa89752d791"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/stop/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/length/stdout.jsonl",
+      "bytes": 375,
+      "sha256": "70a203ff8b3e1c95248964c33350935a6c0a386bf82143a667b6369973f0ad1a"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/length/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/unauthorized/stdout.jsonl",
+      "bytes": 58,
+      "sha256": "ea74f3b2a6062895c71e963d6d4e98637a67a4629c59b27eded5a17ae918b028"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/unauthorized/stderr.log",
+      "bytes": 195,
+      "sha256": "4fe5b6c781b635cd850243a872937a02f6b2b5e083d12de8689cb0ff5a34a481"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/malformed/stdout.jsonl",
+      "bytes": 116,
+      "sha256": "6054194a684ede7f95b3f668d961d4a9e7b4e7cac365e1a1d1aa1e409386faa5"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/malformed/stderr.log",
+      "bytes": 285,
+      "sha256": "05f0d797c8f863fdb58be34e2fd5c4927e6ee9de7646155e8b9b200072835459"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/hold/stdout.jsonl",
+      "bytes": 58,
+      "sha256": "ea74f3b2a6062895c71e963d6d4e98637a67a4629c59b27eded5a17ae918b028"
+    },
+    {
+      "path": "candidate/early-terminal-semantics/hold/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "optional-state-diagnostic/agentmoor-kimi-optional-state-upstream-20261129.json",
+      "bytes": 1957,
+      "sha256": "cc7b87ef9ca835df03f48a126b4cf06c6fc194572be15e99e176df84527350bd"
+    },
+    {
+      "path": "optional-state-diagnostic/agentmoor-kimi-optional-state-field-review-20261129.json",
+      "bytes": 1287,
+      "sha256": "cd755163333f84acdcec0c622fd318776627a0d72364965ef78e3c1e70c654e1"
+    },
+    {
+      "path": "optional-state-diagnostic/agentmoor-kimi-optional-state-replay-20261129.json",
+      "bytes": 623,
+      "sha256": "1798bdb20b92806fc660ff74d120c64504ac8b7898316c7bdec1ec4e6657c7b4"
+    },
+    {
+      "path": "optional-state-diagnostic/agentmoor-kimi-native-state-repro-20261129.json",
+      "bytes": 2432,
+      "sha256": "854a70dde8116a1678777fcee0ba77f5d79d6ed685aed40c80f5b7cea257d89c"
+    },
+    {
+      "path": "optional-state-diagnostic/agentmoor-kimi-native-state-repro-20261129.py",
+      "bytes": 4828,
+      "sha256": "4a2e249f8240cc02a07c7d103fe471bcafca8bea855c6d794f7e862e67686a4f"
+    },
+    {
+      "path": "optional-state-diagnostic/agentmoor-kimi-native-state-repro-20261129.stdout.log",
+      "bytes": 572,
+      "sha256": "4a734798b8f4ba1a8e29ab417dc3dbe5a2c438b1523cc17eaa4310d700da3839"
+    },
+    {
+      "path": "optional-state-diagnostic/agentmoor-kimi-native-state-repro-20261129.stderr.log",
+      "bytes": 6846,
+      "sha256": "d4e21be2b5e1264a911ee6a361342811adfb1d83b295e0d0feea0e618ecdd2dd"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/result.json",
+      "bytes": 910,
+      "sha256": "e590ba13f6e57c3833e8db465577361192e687600d0929cf3c28029fe349eac6"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-1/exact-state-1.json",
+      "bytes": 556,
+      "sha256": "416e78dc25e3a1f3ff020bc96491a145f174146e226114c390dcafb0e3ae710e"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-1/previous-wire.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-1/result.json",
+      "bytes": 912,
+      "sha256": "1c7020ea013a56931631bf40b3e96cd4b28799029c65a3dd0f2ab569574bb429"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-1/stdout.jsonl",
+      "bytes": 363,
+      "sha256": "1b476655e467be51d7293bf7cc6073605a39adb2c0f2f8afb1a4dcab7c98d45c"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-1/wire.jsonl",
+      "bytes": 51604,
+      "sha256": "c115013b1bd845bb1e330e8dd84ac85af62f97b7b013a9ebfb7a0f40661c7a36"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-2/after-0.05.json",
+      "bytes": 527,
+      "sha256": "8c2da0d2e42be9580086ef49be74973bc4615129ec2572463cfb6652820ec91e"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-2/after-0.25.json",
+      "bytes": 527,
+      "sha256": "8c2da0d2e42be9580086ef49be74973bc4615129ec2572463cfb6652820ec91e"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-2/after-1.0.json",
+      "bytes": 527,
+      "sha256": "8c2da0d2e42be9580086ef49be74973bc4615129ec2572463cfb6652820ec91e"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-2/exact-state-1.json",
+      "bytes": 527,
+      "sha256": "8c2da0d2e42be9580086ef49be74973bc4615129ec2572463cfb6652820ec91e"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-2/previous-wire.jsonl",
+      "bytes": 51604,
+      "sha256": "c115013b1bd845bb1e330e8dd84ac85af62f97b7b013a9ebfb7a0f40661c7a36"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-2/result.json",
+      "bytes": 2294,
+      "sha256": "a04ee72145eefcecd105e269d5a9471a2f66f670137ad8c749df0841ad811d74"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-2/stdout.jsonl",
+      "bytes": 368,
+      "sha256": "b068b2b022cf621fd4da5c1d7d0151d22ae54428427ea557d1d608c42d1d3197"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/validation-2/wire.jsonl",
+      "bytes": 145004,
+      "sha256": "6a718c11de880ff9d73d0b33c04c6221977dea3268e2ed77631ffa20fdb29a7a"
+    },
+    {
+      "path": "optional-state-diagnostic/independent/traceback.log",
+      "bytes": 1059,
+      "sha256": "0067740db0a832efc63972b806e749e38a3accec57cbb2fec57c14cc43f875a9"
+    },
+    {
+      "path": "optional-state-diagnostic/root-failed-native/state.json",
+      "bytes": 521,
+      "sha256": "33b7722b312d2f0f3cf1f79c427c2121c615e2b1c7061dbc9bd413f7752c8739"
+    },
+    {
+      "path": "optional-state-diagnostic/root-failed-native/agents/main/wire.jsonl",
+      "bytes": 144998,
+      "sha256": "df730886da778bc833e52f98067068b28c96b6d6a5a508d3097255f002948d39"
+    },
+    {
+      "path": "optional-state-diagnostic/root-failed-native/notify/state.json",
+      "bytes": 17,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146"
+    },
+    {
+      "path": "optional-state-diagnostic/root-failed-native/logs/kimi-code.log",
+      "bytes": 834,
+      "sha256": "41c692a73dc5e8bb6b1c8e0d751da7b68b1c3dd44824d40f9b1357cbc81fd91f"
+    },
+    {
+      "path": "tools/collector.py",
+      "bytes": 21267,
+      "sha256": "d6cf67a9ca6e355bd7512191777ea8ac628d1d5d4d92775870e4d237110e4c79"
+    }
+  ],
+  "linear": "INT-101",
+  "archive": {
+    "path": "kimi-adapter-raw-2026-11-29.tar.gz",
+    "bytes": 555512,
+    "sha256": "7af4dbfad5426747cbdbefff4f9597782ac49cd78ef3de65544531a932a724be"
+  }
+}

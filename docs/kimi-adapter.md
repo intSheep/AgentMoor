@@ -43,3 +43,11 @@ make test-k8s AGENT=kimi
 测试使用真实固定 CLI 与脚本模型，不需要真实模型密钥。原生往返会删除原运行目录再恢复；集群测试通过公开 HTTP 验证报告、执行中取消和两次新 Pod 原会话追问。单 CLI 验收通过后再加入默认完整矩阵，保留失败与修复的实际来源。
 
 固定上游来源：[CLI 2.8.1 发行](https://github.com/MoonshotAI/kimi-code/releases/tag/%40moonshot-ai/kimi-code%402.8.1) · [原生命令](https://github.com/MoonshotAI/kimi-code/blob/62402f173c5a838a1c1f8fa263b637a22486fa39/docs/en/reference/kimi-command.md) · [配置文件](https://github.com/MoonshotAI/kimi-code/blob/62402f173c5a838a1c1f8fa263b637a22486fa39/docs/en/configuration/config-files.md)。
+
+## 2026-11-29 实际验收
+
+`f4e2512` 通过常规检查、macOS ARM64 平台保存/销毁/恢复原生会话，以及 Linux ARM64 单 Kimi 集群验收。随后 `2438c78` 才把它加入默认矩阵并完成六个 CLI 的回归，24 组检查与 12 次新 Pod 追问通过。Linux x64 本轮只固定官方安装摘要，没有执行该架构的真实 CLI。
+
+保留一次原生复验失败：检查误将官方可选的 `lastTurnReason` 状态投影当作必有字段。现场中该键缺失，但本轮 wire、结束原因与回答完整；修正只允许省略该字段，显式 null、失败/取消、缺 wire 结束或不一致文本仍拒绝。没有等待缓存、改写原始数据或重试放行。固定源码中此字段属于可选摘要，最终成功仍由当前完整 durable 记录证明。
+
+原生工具启用、项目配置、强塞未广告工具调用、恢复根边界、权限/step/UUID/block/结束状态均有具名正反控制，关键数据和源码摘要归档。[完整证据及限制](evidence/kimi-adapter-2026-11-29.json)。这些是合成文本验收，执行沙箱与真实模型仍按独立范围验证。
