@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"unicode/utf8"
 
 	"github.com/intSheep/AgentMoor/internal/adapters/sessionfile"
@@ -240,29 +241,136 @@ func parseNativeTurn(raw []byte, expected string, file *fileTurn) (*turnTrace, e
 	return trace, nil
 }
 
-type nativeExport struct{ messages []json.RawMessage }
+type nativeExport struct {
+	id, directory string
+	raw           []byte
+	messages      []json.RawMessage
+}
+
+const maxNativeExportBytes = 32 << 20
 
 func readExport(path, id, workspace string) (nativeExport, error) {
-	raw, err := os.ReadFile(path)
+	native, err := readExportDocument(path)
 	if err != nil {
 		return nativeExport{}, err
 	}
-	if len(raw) > 32<<20 || !utf8.Valid(raw) {
-		return nativeExport{}, fmt.Errorf("OpenCode export exceeds native bound")
+	if native.id != id || native.directory != workspace {
+		return nativeExport{}, fmt.Errorf("OpenCode export identity or directory changed")
+	}
+	return native, nil
+}
+
+func readExportDocument(path string) (nativeExport, error) {
+	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nativeExport{}, err
+	}
+	defer file.Close()
+	stat, err := file.Stat()
+	if err != nil {
+		return nativeExport{}, err
+	}
+	if !stat.Mode().IsRegular() {
+		return nativeExport{}, fmt.Errorf("OpenCode native export must be a regular file")
+	}
+	if stat.Size() > maxNativeExportBytes {
+		return nativeExport{}, fmt.Errorf("OpenCode native export exceeds the 32 MiB limit")
+	}
+	raw, err := io.ReadAll(io.LimitReader(file, maxNativeExportBytes+1))
+	if err != nil {
+		return nativeExport{}, err
+	}
+	if len(raw) > maxNativeExportBytes {
+		return nativeExport{}, fmt.Errorf("OpenCode native export exceeds the 32 MiB limit")
+	}
+	if !utf8.Valid(raw) {
+		return nativeExport{}, fmt.Errorf("OpenCode native export is not valid UTF-8")
 	}
 	object, err := jsonObject(raw)
 	if err != nil {
 		return nativeExport{}, err
 	}
 	info, err := jsonObject(object["info"])
-	if err != nil || field(info, "id") != id || field(info, "directory") != workspace || field(info, "version") != "1.19.6" {
+	id, directory := field(info, "id"), field(info, "directory")
+	if err != nil || !sessionfile.OpenCodeID.MatchString(id) || !filepath.IsAbs(directory) || field(info, "version") != "1.19.6" {
 		return nativeExport{}, fmt.Errorf("OpenCode export identity, directory or version changed")
 	}
 	var messages []json.RawMessage
 	if err := json.Unmarshal(object["messages"], &messages); err != nil || messages == nil {
 		return nativeExport{}, fmt.Errorf("OpenCode export lacks native messages")
 	}
-	return nativeExport{messages: messages}, nil
+	if err := validateMessageIdentities(messages, id); err != nil {
+		return nativeExport{}, err
+	}
+	return nativeExport{id: id, directory: directory, raw: raw, messages: messages}, nil
+}
+
+// Native import uses INSERT ON CONFLICT DO NOTHING. Validate the original
+// rows before invoking it, so duplicate IDs cannot silently become a new baseline.
+func validateMessageIdentities(messages []json.RawMessage, session string) error {
+	fail := func() error { return fmt.Errorf("OpenCode export has duplicate or foreign native history identities") }
+	messageIDs, partIDs, callIDs := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	roles, parents := map[string]string{}, map[string]string{}
+	for _, raw := range messages {
+		message, err := jsonObject(raw)
+		if err != nil {
+			return fail()
+		}
+		info, err := jsonObject(message["info"])
+		if err != nil {
+			return fail()
+		}
+		mid := field(info, "id")
+		role := field(info, "role")
+		if !nativeIdentity(mid, "msg_") || messageIDs[mid] || field(info, "sessionID") != session || (role != "user" && role != "assistant") {
+			return fail()
+		}
+		messageIDs[mid] = true
+		roles[mid], parents[mid] = role, field(info, "parentID")
+		if role == "assistant" && !nativeIdentity(parents[mid], "msg_") {
+			return fail()
+		}
+		var parts []json.RawMessage
+		if json.Unmarshal(message["parts"], &parts) != nil || parts == nil {
+			return fail()
+		}
+		for _, raw := range parts {
+			part, err := jsonObject(raw)
+			if err != nil {
+				return fail()
+			}
+			pid := field(part, "id")
+			if !nativeIdentity(pid, "prt_") || partIDs[pid] || field(part, "sessionID") != session || field(part, "messageID") != mid || field(part, "type") == "" {
+				return fail()
+			}
+			partIDs[pid] = true
+			if field(part, "type") == "tool" {
+				call := field(part, "callID")
+				if role != "assistant" || !nativeIdentity(call, "") || callIDs[call] || field(part, "tool") == "" {
+					return fail()
+				}
+				callIDs[call] = true
+			}
+		}
+	}
+	for mid, parent := range parents {
+		if parent != "" && (!messageIDs[parent] || (roles[mid] == "assistant" && roles[parent] != "user")) {
+			return fail()
+		}
+	}
+	return nil
+}
+
+func sameMessages(left, right nativeExport) bool {
+	if len(left.messages) != len(right.messages) {
+		return false
+	}
+	for i, message := range left.messages {
+		if !sameJSON(message, right.messages[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 // Compare the emitted native parts with the raw export and preserve every
@@ -277,43 +385,8 @@ func verifyExport(current, previous nativeExport, trace *turnTrace, prompt []byt
 			return fail()
 		}
 	}
-	messageIDs, partIDs, callIDs := map[string]bool{}, map[string]bool{}, map[string]bool{}
-	for _, raw := range current.messages {
-		message, err := jsonObject(raw)
-		if err != nil {
-			return fail()
-		}
-		info, err := jsonObject(message["info"])
-		if err != nil {
-			return fail()
-		}
-		mid := field(info, "id")
-		if !nativeIdentity(mid, "msg_") || messageIDs[mid] || field(info, "sessionID") != trace.id {
-			return fail()
-		}
-		messageIDs[mid] = true
-		var parts []json.RawMessage
-		if json.Unmarshal(message["parts"], &parts) != nil || parts == nil {
-			return fail()
-		}
-		for _, raw := range parts {
-			part, err := jsonObject(raw)
-			if err != nil {
-				return fail()
-			}
-			pid := field(part, "id")
-			if !nativeIdentity(pid, "prt_") || partIDs[pid] || field(part, "sessionID") != trace.id || field(part, "messageID") != mid {
-				return fail()
-			}
-			partIDs[pid] = true
-			if field(part, "type") == "tool" {
-				call := field(part, "callID")
-				if call == "" || callIDs[call] {
-					return fail()
-				}
-				callIDs[call] = true
-			}
-		}
+	if err := validateMessageIdentities(current.messages, trace.id); err != nil {
+		return err
 	}
 	user, _ := jsonObject(current.messages[len(previous.messages)])
 	userInfo, _ := jsonObject(user["info"])

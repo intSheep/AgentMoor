@@ -70,24 +70,37 @@ func TestImportUsesDisposablePrivateHomeAndDoesNotInheritCredentials(t *testing.
 	exe := filepath.Join(dir, "native")
 	state := filepath.Join(dir, "fresh")
 	script := `#!/bin/sh
-[ "$1" = import ] && [ "$4" = --pure ] || exit 2
+[ "$3" = --pure ] || exit 2
 [ "$XDG_CONFIG_HOME" = "$HOME/config" ] || exit 4
 [ "$XDG_STATE_HOME" = "$HOME/state" ] || exit 5
 [ "$XDG_CACHE_HOME" = "$HOME/cache" ] || exit 6
 [ -z "${OPENAI_API_KEY:-}" ] && [ -z "${AGENTMOOR_TOKEN:-}" ] || exit 7
 [ "$OPENCODE_DISABLE_PROJECT_CONFIG" = 1 ] && [ "$npm_config_offline" = true ] || exit 8
-mkdir -p "$XDG_DATA_HOME"
-printf '%s' "$HOME" > "$XDG_DATA_HOME/import-home"
+case "$1" in
+  import) mkdir -p "$XDG_DATA_HOME"
+          printf '%s' "$HOME" > "$XDG_DATA_HOME/import-home"
+          cp "$2" "$XDG_DATA_HOME/source.json" ;;
+  export) [ "$(cat "$XDG_DATA_HOME/import-home")" = "$HOME" ] || exit 9
+          cat "$XDG_DATA_HOME/source.json" ;;
+  *) exit 10 ;;
+esac
 `
-	// Import takes file as $2 and --pure as $3.
-	script = strings.ReplaceAll(script, `"$4"`, `"$3"`)
 	if err := os.WriteFile(exe, []byte(script), 0700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("OPENAI_API_KEY", "host-synthetic-key")
 	t.Setenv("AGENTMOOR_TOKEN", "host-synthetic-platform-token")
-	if err := New().ImportNative(t.Context(), exe, dir, filepath.Join(dir, "session.json"), state); err != nil {
+	source := filepath.Join(dir, "session.json")
+	canonicalWork, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := strings.ReplaceAll(string(fixture(t, "file-0-export.json")), "/synthetic/opencode/file-0/work", canonicalWork)
+	if err := os.WriteFile(source, []byte(raw), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := New().ImportNative(t.Context(), exe, dir, source, state); err != nil {
 		t.Fatal(err)
 	}
 	home, err := os.ReadFile(filepath.Join(state, "import-home"))
@@ -99,5 +112,8 @@ printf '%s' "$HOME" > "$XDG_DATA_HOME/import-home"
 	}
 	if _, err := os.Stat(string(home)); !os.IsNotExist(err) {
 		t.Fatal("temporary import HOME remains")
+	}
+	if original, err := os.ReadFile(source); err != nil || string(original) != raw {
+		t.Fatal("import rewrote original source bytes")
 	}
 }
