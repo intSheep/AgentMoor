@@ -202,11 +202,10 @@ func safeState(root *os.Root, id, cwd string) error {
 	return nil
 }
 
-func inspectTextSession(ctx context.Context, directory, id, cwd string) (wireProof, error) {
-	var proof wireProof
+func readSessionWire(ctx context.Context, directory, id, cwd string) ([]byte, error) {
 	root, err := os.OpenRoot(directory)
 	if err != nil {
-		return proof, err
+		return nil, err
 	}
 	defer root.Close()
 	count := 0
@@ -231,28 +230,32 @@ func inspectTextSession(ctx context.Context, directory, id, cwd string) (wirePro
 		return fmt.Errorf("unsupported file in Kimi text session")
 	})
 	if err != nil {
-		return proof, err
+		return nil, err
 	}
 	if err := safeState(root, id, cwd); err != nil {
-		return proof, err
+		return nil, err
 	}
 	if _, err := root.Lstat("notify/state.json"); err == nil {
 		raw, err := readFile(root, "notify/state.json", 4096)
 		if err != nil {
-			return proof, err
+			return nil, err
 		}
 		notify, err := object(raw)
 		if err != nil || onlyKeys(notify, "enabled") != nil || !bytes.Equal(bytes.TrimSpace(notify["enabled"]), []byte("false")) {
-			return proof, fmt.Errorf("Kimi notifications are unsupported for text sessions")
+			return nil, fmt.Errorf("Kimi notifications are unsupported for text sessions")
 		}
 	} else if !os.IsNotExist(err) {
-		return proof, err
+		return nil, err
 	}
-	raw, err := readFile(root, "agents/main/wire.jsonl", maxWire)
+	return readFile(root, "agents/main/wire.jsonl", maxWire)
+}
+
+func inspectTextSession(ctx context.Context, directory, id, cwd string) (wireProof, error) {
+	raw, err := readSessionWire(ctx, directory, id, cwd)
 	if err != nil {
-		return proof, err
+		return wireProof{}, err
 	}
-	proof, err = inspectWire(ctx, raw, cwd)
+	proof, err := inspectWire(ctx, raw, cwd)
 	proof.Raw = raw
 	return proof, err
 }

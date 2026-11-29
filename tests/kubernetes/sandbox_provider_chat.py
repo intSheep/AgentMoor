@@ -4,6 +4,7 @@ The model reads only its request, including native read results. It cannot read
 the Skill package, report input or workspace on the fixture server filesystem.
 """
 import json
+import html
 import re
 import uuid
 
@@ -20,6 +21,8 @@ def content(value):
 
 
 def reply(handler, body):
+    if handler.server.adapter == "kimi":
+        return kimi_reply(handler, body)
     runtime = ISOLATED[handler.server.adapter]
     render_name, skill_name = runtime["render"], runtime["skill"]
     messages = body["messages"]
@@ -65,6 +68,121 @@ def reply(handler, body):
             policies = re.findall(r"SKILL_POLICY=([a-z0-9-]+)", read_results[-1])
             args["policy"] = policies[-1] if policies else "missing-native-skill"
     return emit(handler, body["model"], call_id=call, name=render_name, arguments=args)
+
+
+KIMI_OPERATIONS = (("Hold the report tool", "hold"), ("Audit the saved report", "audit"),
+                   ("Revise the saved report", "revise"), ("Missing input report", "missing_input"),
+                   ("Simulate missing restored workspace", "lost_workspace"), ("Produce the file report", "produce"))
+KIMI_ACTIVATION = "Skill tool loaded instructions for this request. Follow them.\n\n<skill-loaded "
+
+
+def kimi_operation(question):
+    try:
+        spec = json.loads(question)
+    except ValueError:
+        spec = None
+    if isinstance(spec, dict) and isinstance(spec.get("instruction"), str):
+        question = spec["instruction"]
+    for phrase, operation in KIMI_OPERATIONS:
+        if phrase in question:
+            return operation
+    # The fixed native research probe used this explicit synthetic operation
+    # marker. Keep that actual-wire replay separate from SaaS report wording.
+    match = re.search(r"(?:^|\s)operation=(produce|revise|audit)(?:\s|$)", question)
+    return match[1] if match else None
+
+
+def kimi_reply(handler, body):
+    """Fixed 2.8.1 native Skill adds a user context, not a tool-result manifest."""
+    try:
+        return _kimi_reply(handler, body)
+    except (AssertionError, ValueError, TypeError, KeyError, AttributeError):
+        return handler.send_error(400, "unsupported native Kimi request")
+
+
+def _kimi_reply(handler, body):
+    assert set(body) <= {"model", "messages", "tools", "prompt_cache_key", "max_tokens", "stream", "stream_options", "store"}
+    assert body["model"] == ISOLATED["kimi"]["model"] and body["max_tokens"] == 2048 and body["stream"] is True
+    assert body["stream_options"] == {"include_usage": True} and body.get("store", False) is False
+    # Actual fixed typed-text capture omits tools entirely; absence declares
+    # zero functions, just as an empty array does, and cannot authorize calls.
+    declared = body.get("tools", [])
+    assert isinstance(declared, list) and all(tool["type"] == "function" for tool in declared)
+    functions = {tool["function"]["name"]: tool["function"] for tool in declared}
+    assert len(functions) == len(declared), "duplicate native Kimi tools"
+    messages = body["messages"]
+    users = [(index, content(message.get("content", ""))) for index, message in enumerate(messages) if message["role"] == "user"]
+    if not functions:
+        originals = []
+        for _, value in users:
+            try:
+                spec = json.loads(value)
+            except ValueError:
+                continue
+            if isinstance(spec, dict) and isinstance(spec.get("input"), str):
+                originals.append(spec["input"])
+        assert any(value.startswith("region,amount_cents\n") for value in originals), "original text CSV missing"
+        assert not any(message.get("tool_calls") or message["role"] == "tool" for message in messages)
+        print("TEXT_MODEL written", flush=True)
+        return emit(handler, body["model"], text=ReportModel.answer_for(handler, body))
+    assert set(functions) in ({"mcp__report__render"}, {"mcp__report__render", "Skill"})
+    assert "workspace-only-" not in json.dumps(body)
+    # Native date/permission reminders and Skill activation are also role=user.
+    # The last actual business question, not the last user/context message,
+    # identifies the current turn and its operation.
+    business = [(index, value) for index, value in users if not value.startswith(("<system-reminder>", KIMI_ACTIVATION))
+                and kimi_operation(value) is not None]
+    assert business and kimi_operation(business[0][1]) == "produce"
+    start, question = business[-1]
+    operation = kimi_operation(question)
+    # A report tool may advertise an optional policy even in file mode. The
+    # actual native loader in the closed tool set distinguishes Skill mode.
+    skill = "Skill" in functions
+    assert not skill or "policy" in functions["mcp__report__render"]["parameters"].get("properties", {})
+    calls, returned = {}, {}
+    for position, message in enumerate(messages[start:], start):
+        for call in message.get("tool_calls", []):
+            assert message["role"] == "assistant" and call["id"] not in calls and call["function"]["name"] in functions
+            calls[call["id"]] = {"name": call["function"]["name"], "args": json.loads(call["function"]["arguments"]), "position": position}
+        if message["role"] == "tool":
+            identity = message["tool_call_id"]
+            assert identity in calls and identity not in returned and calls[identity]["position"] < position
+            returned[identity] = {"text": content(message["content"]), "position": position}
+    renders = [(identity, call) for identity, call in calls.items() if call["name"] == "mcp__report__render"]
+    assert len(renders) <= 1
+    args = {"operation": operation}
+    if skill:
+        loaders = [(identity, call) for identity, call in calls.items() if call["name"] == "Skill"]
+        assert len(loaders) <= 1
+        if not loaders:
+            assert not renders, "report ran before the current native Skill loader"
+            return emit(handler, body["model"], call_id="call_skill_" + uuid.uuid4().hex, name="Skill",
+                        arguments={"skill": "pinned-report", "args": question})
+        identity, call = loaders[0]
+        assert call["args"] == {"skill": "pinned-report", "args": question} and identity in returned
+        activated = [(position, value) for position, value in users if position > returned[identity]["position"] and value.startswith(KIMI_ACTIVATION)]
+        assert len(activated) <= 1, "duplicate current native Skill activation"
+        args["policy"] = "missing-native-skill"
+        if activated:
+            assert not renders or activated[0][0] < renders[0][1]["position"], "Skill activation followed report execution"
+            loaded = activated[0][1]
+            head = loaded.split(">", 1)[0]
+            attributes = {key: html.unescape(value) for key, value in re.findall(r'([A-Za-z]+)="([^"]*)"', head)}
+            assert attributes["name"] == "pinned-report" and attributes["trigger"] == "model-tool" and attributes["source"] == "user"
+            assert attributes["args"] == question and attributes["dir"].endswith("/.kimi-code/skills/pinned-report")
+            policies = re.findall(r"SKILL_POLICY=([a-z0-9-]+)", loaded)
+            assert len(policies) == 1
+            args["policy"] = policies[0]
+    if renders:
+        identity, call = renders[0]
+        assert call["args"] == args and identity in returned
+        value = returned[identity]["text"].strip()
+        written = value == "written" or re.fullmatch(r"Wall time: [0-9.]+ seconds\nwritten", value) is not None
+        print(("SKILL_MODEL " if skill else "FILE_MODEL ") + operation + (" written" if written else " failed"), flush=True)
+        # Keep the real negative: native may say done after a durable tool error.
+        # The adapter plus independent Session oracle must still reject it.
+        return emit(handler, body["model"], text="done")
+    return emit(handler, body["model"], call_id="call_report_" + uuid.uuid4().hex, name="mcp__report__render", arguments=args)
 
 
 def emit(handler, model, text=None, call_id=None, name=None, arguments=None):

@@ -22,12 +22,18 @@ func (a Adapter) ExecuteTask(ctx context.Context, env task.Environment, spec tas
 	if spec.Mode != "" && spec.Mode != task.TextTurn {
 		return task.Execution{}, fmt.Errorf("Kimi only implements text turns")
 	}
+	if env.Model != nil {
+		return runTurn(ctx, env, "", string(spec.Prompt()), nil, nil)
+	}
 	return runText(ctx, env, "", string(spec.Prompt()), nil)
 }
 
 func (a Adapter) ContinueTask(ctx context.Context, env task.Environment, id, message string, restore task.RestoreHistory) (task.Execution, error) {
 	if !nativeID(id) || restore == nil {
 		return task.Execution{}, fmt.Errorf("Kimi continuation needs an original ID and pinned history")
+	}
+	if env.Model != nil {
+		return runTurn(ctx, env, id, message, restore, nil)
 	}
 	return runText(ctx, env, id, message, restore)
 }

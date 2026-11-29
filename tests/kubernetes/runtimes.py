@@ -4,6 +4,7 @@ import json
 import tarfile
 
 from gemini_journal import current_turn as gemini_current_turn, file_turn as gemini_file_turn
+from kimi_journal import current_turn as kimi_current_turn, file_turn as kimi_file_turn
 
 ENDPOINT = "http://model:8080"
 BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi", "kimi": "kimi"}
@@ -21,12 +22,17 @@ ISOLATED = {
                    "model": "gemini-2.5-flash", "task_prefix": ["--skip-trust"], "task_exclude_args": ["--list-sessions"],
                    "counter_workspace": "/run/guest/run/workspace", "cache": "provider-gemini-0.70.0",
                    "render": "mcp_report_render", "skill": "activate_skill"},
+    "kimi": {"protocol": "chat-completions.v1", "model_path": "/v1/chat/completions", "model": "gpt-4.1",
+             "task_prefix": ["--skills-dir"], "task_required_args": ["-p"], "task_exclude_args": ["--version", "-V"],
+             "counter_workspace": "/run/guest/run/workspace",
+             "cache": "provider-kimi-2.8.1", "render": "mcp__report__render", "skill": "Skill"},
 }
 
 
 def is_native_task(runtime, arguments):
     prefix = runtime["task_prefix"]
-    return arguments[:len(prefix)] == prefix and not any(arg in arguments for arg in runtime.get("task_exclude_args", []))
+    return (arguments[:len(prefix)] == prefix and all(arg in arguments for arg in runtime.get("task_required_args", []))
+            and not any(arg in arguments for arg in runtime.get("task_exclude_args", [])))
 
 
 def native_file_check(agent):
@@ -41,10 +47,15 @@ def native_file_check(agent):
         return claude_file_session
     if agent == "gemini-cli":
         return gemini_file_session
+    if agent == "kimi":
+        return kimi_file_turn
     raise ValueError("unverified file runtime: " + agent)
 
 
 def native_text_check(agent, raw, session):
+    if agent == "kimi":
+        kimi_current_turn(raw, session)
+        return
     if agent == "opencode":
         native = opencode_session(raw, session)
         last = native["messages"][-1]["info"]

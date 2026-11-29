@@ -244,7 +244,7 @@ func TestChatSSEAcceptsCompleteTextAndSplitToolArguments(t *testing.T) {
 	for _, wire := range []string{chatTextStream("ordinary text"), chatToolStream(), parallel, strings.Replace(chatTextStream("text"), "data: [DONE]", usage+"data: [DONE]", 1)} {
 		recorder := httptest.NewRecorder()
 		op := &operation{controller: http.NewResponseController(recorder)}
-		if err := forwardChatSSE(recorder, op, strings.NewReader(wire), Profile{Model: "gpt-5", PerRequestOutputBytes: 64 << 10}, chatToolBody(false), syntheticProviderKey, "synthetic-capability"); err != nil {
+		if err := forwardChatSSE(recorder, op, strings.NewReader(wire), Profile{Model: "gpt-5", MaxOutputTokens: 1024, PerRequestOutputBytes: 64 << 10}, chatToolBody(false), syntheticProviderKey, "synthetic-capability"); err != nil {
 			t.Fatal(err)
 		}
 		if !strings.HasSuffix(recorder.Body.String(), "data: [DONE]\n\n") {
@@ -278,7 +278,7 @@ func TestChatSSERejectsTruncationErrorsAndSecretsBeforeCompletion(t *testing.T) 
 		t.Run(name, func(t *testing.T) {
 			recorder := httptest.NewRecorder()
 			op := &operation{controller: http.NewResponseController(recorder)}
-			err := forwardChatSSE(recorder, op, strings.NewReader(wire), Profile{Model: "gpt-5", PerRequestOutputBytes: 64 << 10}, chatToolBody(false), syntheticProviderKey, "synthetic-capability")
+			err := forwardChatSSE(recorder, op, strings.NewReader(wire), Profile{Model: "gpt-5", MaxOutputTokens: 1024, PerRequestOutputBytes: 64 << 10}, chatToolBody(false), syntheticProviderKey, "synthetic-capability")
 			if err == nil || strings.Contains(recorder.Body.String(), "data: [DONE]") || strings.Contains(recorder.Body.String(), syntheticProviderKey) {
 				t.Fatal("invalid chat stream completed or exposed a secret", err)
 			}
