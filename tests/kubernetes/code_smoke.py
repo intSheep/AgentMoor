@@ -25,7 +25,7 @@ from code_contract import CodeClient,pack,strict_json
 from codex_code_journal import validate as validate_journal
 from code_capture import CaptureStore,import_export,MAX_TOTAL
 
-CODE_FILES=['tests/code_contract.py','examples/code-task/client.py','examples/code-task/configure.py',
+CODE_FILES=['tests/code_contract.py','examples/code-task/client.py','examples/code-task/configure.py','examples/client_state.py',
     'tests/kubernetes/code_smoke.py','tests/kubernetes/code_model.py','tests/kubernetes/code_native.py',
     'tests/kubernetes/code_oracle.py','tests/kubernetes/codex_code_journal.py','tests/kubernetes/code_capture.py','tests/kubernetes/code_workflow_test.py',
     'tests/kubernetes/Dockerfile.code','tests/kubernetes/install_native.py','Makefile','.dockerignore']
@@ -75,7 +75,7 @@ def code_copy_sources(ignore_text=None):
             paths=[source]+[p.as_posix() for p in Path(source).parents if p.as_posix()!='.']
             require(all(included(path) for path in paths),'code COPY source excluded by .dockerignore: '+source)
             sources.append(source)
-    require('tests/code_contract.py' in sources and 'examples/code-task/client.py' in sources,'code Dockerfile omitted public client/contract')
+    require(all(name in sources for name in ('tests/code_contract.py','examples/code-task/client.py','examples/client_state.py')),'code Dockerfile omitted public client/contract/state helper')
     return sources
 
 

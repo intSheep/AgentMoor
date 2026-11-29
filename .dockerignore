@@ -11,6 +11,7 @@
 !tests/kubernetes
 !tests/kubernetes/*.py
 !examples
+!examples/client_state.py
 !examples/file-report
 !examples/file-report/summarize.py
 !examples/code-task

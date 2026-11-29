@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -54,6 +56,7 @@ func TestFirstTaskHTTPExample(t *testing.T) {
 	handler := api.Handler()
 	allocations := make(chan string, 3)
 	var requests []string
+	var questions []task.Question
 	var mu sync.Mutex
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		isConsumer := r.Header.Get("Authorization") == "Bearer "+submit
@@ -61,6 +64,16 @@ func TestFirstTaskHTTPExample(t *testing.T) {
 			mu.Lock()
 			requests = append(requests, r.Method+" "+r.URL.Path)
 			mu.Unlock()
+			if r.Method == http.MethodPut && strings.Contains(r.URL.Path, "/turns/") {
+				raw, readErr := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+				var question task.Question
+				if readErr == nil && json.Unmarshal(raw, &question) == nil {
+					mu.Lock()
+					questions = append(questions, question)
+					mu.Unlock()
+				}
+				r.Body = io.NopCloser(bytes.NewReader(raw))
+			}
 		}
 		handler.ServeHTTP(w, r)
 		if isConsumer && r.Method == http.MethodPut {
@@ -135,9 +148,10 @@ func TestFirstTaskHTTPExample(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(output, "receipts.json"))
 	check(err)
 	var receipts []struct {
-		TurnID    string   `json:"turn_id"`
-		SessionID string   `json:"session_id"`
-		Artifact  task.Ref `json:"artifact"`
+		TurnID     string          `json:"turn_id"`
+		SessionID  string          `json:"session_id"`
+		Artifact   task.Ref        `json:"artifact"`
+		Checkpoint task.Checkpoint `json:"checkpoint"`
 	}
 	check(json.Unmarshal(data, &receipts))
 	if len(receipts) != 3 || receipts[0].TurnID != "" || receipts[1].TurnID == receipts[2].TurnID {
@@ -155,13 +169,14 @@ func TestFirstTaskHTTPExample(t *testing.T) {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	var puts, checkpoints, downloads int
+	var puts, contexts, downloads int
 	for _, request := range requests {
 		switch {
 		case request == "GET /v1/content":
 			downloads++
 		case request == "GET /v1/tasks/report-job/checkpoint":
-			checkpoints++
+		case request == "GET /v1/context":
+			contexts++
 		case strings.HasPrefix(request, "PUT /v1/tasks/report-job"):
 			puts++
 		case strings.HasPrefix(request, "GET /v1/tasks/report-job"):
@@ -169,7 +184,15 @@ func TestFirstTaskHTTPExample(t *testing.T) {
 			t.Fatalf("SaaS client used a non-consumer route: %s", request)
 		}
 	}
-	if puts != 3 || checkpoints != 3 || downloads != 3 {
+	if puts != 3 || contexts < 1 || downloads != 3 || len(questions) != 2 {
 		t.Fatalf("missing public flow requests: %v", requests)
+	}
+	for index, question := range questions {
+		want := receipts[index].Checkpoint
+		if question.ExpectedParent == nil || !question.ExpectedParent.Valid() ||
+			question.ExpectedParent.SessionID != want.SessionID || question.ExpectedParent.Session != want.Session ||
+			question.ExpectedParent.Workspace != want.Workspace || len(question.ExpectedParent.Skills) != 0 {
+			t.Fatalf("follow-up did not bind its complete prior receipt checkpoint: %+v", question.ExpectedParent)
+		}
 	}
 }

@@ -202,7 +202,7 @@ python3 examples/first-task/client.py \
 
 首轮输入为 `east,105`、`west,31`、`east,-7`，期望模型说明 east 为 98、west 为 31；两次追问分别要求解释原计算和合计 129。**客户端校验的是交付字节和会话身份，答案正确性仍需要业务检查。** 它不会运行下载内容，也不会调用 Worker 的 claim/finish、模型端点或 kubectl。
 
-成功后有三个 `NN-reply.txt` 和 `receipts.json`。三条收据中的 `session_id` 应相同，后两轮 `turn_id` 不同。每轮回复的版本、SHA-256、下载路径和 checkpoint 都保留在收据里。`requests.json` 在首次发送前保存准确首轮内容和两条 UUID，便于诊断网络中断；它不是自动恢复器。
+成功后有三个 `NN-reply.txt` 和 `receipts.json`。三条收据中的 `session_id` 应相同，后两轮 `turn_id` 不同。每轮回复的版本、SHA-256、下载路径和 checkpoint 都保留在收据里。`requests.json` 保留首轮内容和两条 UUID；新客户端还保存不可变 `intent.json` 与 `run.json`，支持显式 `--resume` 沿原请求补齐下载。独立复制脚本时把同版本 `examples/client_state.py` 放在客户端旁。见[断线恢复用法](client-resume.md)。
 
 ## 5. 确认新 Pod 与处理失败
 
@@ -223,7 +223,7 @@ kubectl -n agentmoor-sandboxes get pods -o wide
 - `succeeded`：才读取 checkpoint 和成功收据。首轮尚未成功时直接读 checkpoint 可能返回 409；先读任务状态，不能把任意 409 当作“继续等待”或“已有 checkpoint”。
 - `failed`、`cancelled`、`interrupted`：读取任务记录中的错误，由部署者检查模型/TLS、镜像、权限、节点、资源和网络。首轮失败需修好部署后分配**新的 runtime / scope**；不是原请求自动重跑。
 - HTTP 401/403：检查作用域、权限和有效期；422：检查对应执行或追问 profile；409：检查不可变请求、父 checkpoint、进行中的回合或资产冲突。不要给 SaaS 增加 Execute 权限来修错。
-- 网络中断或客户端超时不会自动取消服务端任务。先使用保存的任务/UUID读取状态；相同 UUID 只可重投完全相同的请求。不要重新运行本例生成另一组追问。需要取消时，用 Submit 凭据调用该任务或追问的 `POST .../cancel`，再等待终态。
+- 网络中断或客户端超时不会自动取消服务端任务。使用 `--resume "$FIRST_TASK_DIR/downloads"` 及原作用域 token/CA，先读取原 UUID 再补齐结果；不要重开新目录生成另一组追问。旧格式目录不能自动导入。需要取消时，用 Submit 凭据调用该任务或追问的 `POST .../cancel`，再等待终态。
 
 若一轮失败，平台仍可保留先前成功 checkpoint。它表示可继续的旧成功状态，不能当作失败回合的新成果。追问失败后按[任务契约](task-contract.md)检查状态并显式分配新的追问 UUID。重复演练需要新 runtime，并在 profile、Worker 配置与凭据中一致替换。
 

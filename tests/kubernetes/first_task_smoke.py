@@ -39,7 +39,7 @@ UPSTREAM = "https://" + MODEL_NAME + ":8443/v1/responses"
 SCOPE = {"tenant": "example", "project": "reports", "runtime": "report-job", "adapter": "codex"}
 EXPECTED = ["east=98; west=31. east: 105 + (-7) = 98; west: 31 = 31.",
             "east: 105 + (-7) = 98.", "east + west: 98 + 31 = 129."]
-RELEVANT = ["cmd", "internal", "go.mod", "go.sum", "examples/first-task", "deploy/kubernetes",
+RELEVANT = ["cmd", "internal", "go.mod", "go.sum", "examples/first-task", "examples/client_state.py", "deploy/kubernetes",
             "docs/first-task.md", "tests/kubernetes/first_task_smoke.py", "tests/kubernetes/first_task_model.py",
             "tests/kubernetes/install_native.py", "tests/kubernetes/gvisor_probe.py", "tests/kubernetes/gvisor_security_probe.py"]
 

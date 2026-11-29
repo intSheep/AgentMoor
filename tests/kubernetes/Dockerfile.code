@@ -13,6 +13,7 @@ RUN python3 /opt/test/install_native.py "$AGENT"
 COPY --from=build /agentmoor /usr/local/bin/agentmoor
 COPY tests/code_contract.py /opt/test/code_contract.py
 COPY examples/code-task/client.py /opt/test/code_http_client.py
+COPY examples/client_state.py /opt/test/client_state.py
 COPY tests/kubernetes/code_model.py tests/kubernetes/code_oracle.py tests/kubernetes/codex_code_journal.py tests/kubernetes/code_native.py tests/kubernetes/code_capture.py /opt/test/
 RUN chmod 755 /opt/test/code_native.py
 ENV PYTHONDONTWRITEBYTECODE=1

@@ -15,11 +15,15 @@ import (
 // The acceptance record is also the durable dispatch intent. All state changes
 // are serialized by the catalog's existing exclusive writer lease and mutex.
 func (c *Catalog) submitTurn(ctx context.Context, a taskAddress, q task.Question) (task.Record, error) {
+	if q.ExpectedParent != nil && !q.ExpectedParent.Valid() {
+		return task.Record{}, errBadRequest
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	existing, err := c.readTask(ctx, a)
 	if err == nil {
-		if existing.Parent.SessionID != q.SessionID || existing.Spec.Instruction != q.Message {
+		if existing.Parent.SessionID != q.SessionID || existing.Spec.Instruction != q.Message ||
+			q.ExpectedParent != nil && !sameCheckpoint(*existing.Parent, *q.ExpectedParent) {
 			return task.Record{}, ErrConflict
 		}
 		return existing.Record, nil
@@ -46,6 +50,9 @@ func (c *Catalog) submitTurn(ctx context.Context, a taskAddress, q task.Question
 	cp, err := c.latestCheckpoint(ctx, a.Scope)
 	if err != nil {
 		return task.Record{}, err
+	}
+	if q.ExpectedParent != nil && !sameCheckpoint(cp, *q.ExpectedParent) {
+		return task.Record{}, ErrConflict
 	}
 	if q.SessionID != cp.SessionID {
 		return task.Record{}, ErrMissing
@@ -81,6 +88,12 @@ func (c *Catalog) submitTurn(ctx context.Context, a taskAddress, q task.Question
 		return task.Record{}, err
 	}
 	return rec, tx.Commit()
+}
+
+func sameCheckpoint(a, b task.Checkpoint) bool {
+	// slices.Equal deliberately treats omitted and empty Skill lists alike.
+	return a.SessionID == b.SessionID && a.Session == b.Session &&
+		a.Workspace == b.Workspace && slices.Equal(a.Skills, b.Skills)
 }
 
 // Ensure must identify the Job by (scope, turn), even after an ambiguous create.
