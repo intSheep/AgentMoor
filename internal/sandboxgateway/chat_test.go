@@ -93,6 +93,25 @@ func TestSchemaAcceptsFixedPiNativeReadAndMCPWire(t *testing.T) {
 	}
 }
 
+func TestSchemaAcceptsFixedOpenCodeNativeSkillAndMCPWire(t *testing.T) {
+	raw, err := os.ReadFile("testdata/opencode-wire.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var capture struct {
+		RuntimeVersion string            `json:"runtime_version"`
+		Requests       []json.RawMessage `json:"requests"`
+	}
+	if err = json.Unmarshal(raw, &capture); err != nil || capture.RuntimeVersion != "1.19.6" || len(capture.Requests) != 15 {
+		t.Fatal("fixed native OpenCode capture is incomplete", err)
+	}
+	for i, request := range capture.Requests {
+		if _, err = validateChatRequest(request, Profile{Model: "agentmoor-test", MaxOutputTokens: 2048}, "synthetic-per-run-cache"); err != nil {
+			t.Fatalf("captured native OpenCode request %d rejected: %v", i, err)
+		}
+	}
+}
+
 func TestChatGatewayForwardsFunctionCallsWithoutProtocolConversion(t *testing.T) {
 	f := setupProtocol(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")

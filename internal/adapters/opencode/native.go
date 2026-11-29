@@ -17,7 +17,8 @@ import (
 
 func (a Adapter) ExportNative(ctx context.Context, exe, workspace, dir string) error {
 	var list bytes.Buffer
-	if err := adapter.RunCLI(ctx, exe, workspace, nil, &list, 16<<20, "session", "list", "--format", "json", "--pure"); err != nil {
+	vars := nativeSafetyEnvironment()
+	if err := adapter.RunCLI(ctx, exe, workspace, vars, &list, 16<<20, "session", "list", "--format", "json", "--pure"); err != nil {
 		return err
 	}
 	if len(bytes.TrimSpace(list.Bytes())) == 0 {
@@ -45,7 +46,7 @@ func (a Adapter) ExportNative(ctx context.Context, exe, workspace, dir string) e
 		if resolved != cwd {
 			continue
 		}
-		if err := exportSession(ctx, exe, cwd, nil, dir, r.ID); err != nil {
+		if err := exportSession(ctx, exe, cwd, vars, dir, r.ID); err != nil {
 			return err
 		}
 	}
@@ -70,5 +71,19 @@ func exportSession(ctx context.Context, exe, workspace string, vars []string, di
 }
 
 func (a Adapter) ImportNative(ctx context.Context, exe, workspace, file, freshState string) error {
-	return adapter.RunCLI(ctx, exe, workspace, []string{"XDG_DATA_HOME=" + freshState}, io.Discard, 1<<20, "import", file, "--pure")
+	if !filepath.IsAbs(freshState) || !filepath.IsAbs(workspace) || !filepath.IsAbs(file) {
+		return fmt.Errorf("OpenCode import requires private absolute paths")
+	}
+	// Startup also creates config/state/cache/bin. Importing into a fresh data
+	// directory must never borrow the trusted Worker's HOME for those writes.
+	home, err := os.MkdirTemp(filepath.Dir(freshState), ".opencode-import-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(home)
+	vars, err := configurationEnvironment(nativeEnvironment(home, freshState), map[string]any{"permission": "deny"})
+	if err != nil {
+		return err
+	}
+	return adapter.RunCLI(ctx, exe, workspace, vars, io.Discard, 1<<20, "import", file, "--pure")
 }

@@ -9,10 +9,13 @@ import sys
 import time
 import uuid
 
+from runtimes import ISOLATED, BINARIES
+
 adapter = json.loads(Path("/opt/test/native-runtime.json").read_text())["adapter"]
-if adapter not in ("codex", "pi"):
+if adapter not in ISOLATED:
     raise SystemExit("unverified native fixture runtime")
-is_task = sys.argv[1:2] == ["exec"] if adapter == "codex" else sys.argv[1:3] == ["--mode", "json"]
+prefix = ISOLATED[adapter]["task_prefix"]
+is_task = sys.argv[1:1 + len(prefix)] == prefix
 if is_task:
     path = Path(".agentmoor-native-count.json")
     pod = socket.gethostname()
@@ -28,4 +31,5 @@ if is_task:
     # Give the trusted observer time to record the real running CRI/Sentry.
     # The native command, its arguments and task deadline are unchanged.
     time.sleep(3)
-os.execv("/usr/local/bin/" + adapter, [adapter, *sys.argv[1:]])
+executable = BINARIES[adapter]
+os.execv("/usr/local/bin/" + executable, [executable, *sys.argv[1:]])

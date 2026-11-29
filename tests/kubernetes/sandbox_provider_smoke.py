@@ -31,7 +31,7 @@ from saas_contract import ReportClient
 from skill_report_contract import SkillCatalog, SkillReportClient
 from sandbox_provider_skill import IsolatedSkillCatalog, PROOF_PATH
 from sandbox_provider_quota import PrivateKubernetesAPI
-from runtimes import native_file_check
+from runtimes import native_file_check, native_text_check, ISOLATED
 
 
 def now():
@@ -56,7 +56,7 @@ class ProviderSmoke:
 
     @property
     def dependency_cache(self):
-        return DEPENDENCY_CACHE if self.adapter_id == "codex" else "agentmoor-validation-cache:provider-pi-1.7.0"
+        return "agentmoor-validation-cache:" + ISOLATED[self.adapter_id]["cache"]
 
     def __init__(self, probe):
         self.p = probe
@@ -117,7 +117,7 @@ class ProviderSmoke:
                     "tests/kubernetes/sandbox_provider_chat.py",
                     "tests/kubernetes/sandbox_provider_skill.py", "tests/kubernetes/sandbox_provider_quota.py",
                     "tests/kubernetes/runtimes.py", "tests/saas_file_contract.py", "tests/kubernetes/contract.py",
-                    "tests/kubernetes/skill_report_contract.py", "tests/kubernetes/Dockerfile", "tests/kubernetes/install_native.py",
+                    "tests/kubernetes/skill_report_contract.py", "tests/kubernetes/Dockerfile", "tests/kubernetes/install_native.py", "tests/kubernetes/install_rg.py",
                     "tests/kubernetes/gvisor_security_probe.py", "tests/kubernetes/gvisor_probe.py"]
         require(not self.p.run("git", "-C", ROOT, "status", "--short", "--", *relevant).strip(),
                 "commit implementation and provider fixtures before acceptance")
@@ -129,14 +129,14 @@ class ProviderSmoke:
         context = self.p.directory / "provider-public-build"
         context.mkdir()
         shutil.copyfile(self.ca, context / "ca.crt")
-        for name in ("sandbox_provider_native.py", "sandbox_provider_model.py", "sandbox_provider_chat.py"):
+        for name in ("sandbox_provider_native.py", "sandbox_provider_model.py", "sandbox_provider_chat.py", "runtimes.py"):
             shutil.copyfile(ROOT / "tests/kubernetes" / name, context / name)
         (context / "native-runtime.json").write_text(json.dumps({"adapter": self.adapter_id}))
         dockerfile = "\n".join(["FROM " + self.base_image, "USER 0:0",
             "COPY ca.crt /usr/local/share/ca-certificates/agentmoor-provider.crt",
             "COPY ca.crt /etc/agentmoor/gateway-ca.pem", "RUN update-ca-certificates",
             "RUN printf 'owned-readonly-sentinel\\n' > /etc/agentmoor/readonly-sentinel && chmod 666 /etc/agentmoor/readonly-sentinel",
-            "COPY sandbox_provider_native.py sandbox_provider_model.py sandbox_provider_chat.py native-runtime.json /opt/test/",
+            "COPY sandbox_provider_native.py sandbox_provider_model.py sandbox_provider_chat.py runtimes.py native-runtime.json /opt/test/",
             "RUN chmod 755 /opt/test/sandbox_provider_native.py", "USER 65532:65532", ""])
         (context / "Dockerfile").write_text(dockerfile)
         build_log = self.p.directory / "provider-image-build.log"
@@ -243,10 +243,10 @@ class ProviderSmoke:
             jobs.append({"scope": scope, "pod_spec": self.worker_spec(scenario)})
             allocations.append({"execution": {"scope": scope, "namespace": GUEST_NS, "image": self.pinned_image,
                 "runtime_class": "agentmoor-gvisor", "gateway_url": "https://" + self.origin + ":7443", "gateway_ip": self.gateway_ip,
-                "gateway_ca_path": "/etc/agentmoor/gateway-ca.pem", "runtime_executable": "/opt/test/sandbox_provider_native.py", "model": "gpt-5",
+                "gateway_ca_path": "/etc/agentmoor/gateway-ca.pem", "runtime_executable": "/opt/test/sandbox_provider_native.py", "model": ISOLATED[self.adapter_id]["model"],
                 "file_tool": "" if scenario == "text" else "/opt/test/report_tool.py" if scenario == "file" else "/opt/test/skill_tool.py",
                 "filesystem_class": "gvisor-overlay2-memory.v1", "cpu_millis": 1000, "memory_mib": 1024, "workspace_mib": 512, "temp_mib": 128},
-                "model": {"upstream_url": "https://" + self.model_origin + ":8443/v1/" + ("responses" if self.adapter_id == "codex" else "chat/completions"), "api_key_file": "/model-auth/key", "ca_file": "/tls/ca.pem", "max_requests": 32, "max_input_bytes": 8388608, "max_output_bytes": 8388608, "per_request_output_bytes": 524288, "concurrency": 1, "max_output_tokens": 2048}})
+                "model": {"upstream_url": "https://" + self.model_origin + ":8443" + ISOLATED[self.adapter_id]["model_path"], "api_key_file": "/model-auth/key", "ca_file": "/tls/ca.pem", "max_requests": 32, "max_input_bytes": 8388608, "max_output_bytes": 8388608, "per_request_output_bytes": 524288, "concurrency": 1, "max_output_tokens": 2048}})
         self.configmap("provider-config", {"sandbox.json": json.dumps({"version": "sandbox-deployment.v1", "network_policy": "gateway-only.v1", "gateway_listen": "0.0.0.0:7443", "kubernetes": {}, "profiles": allocations}), "profiles.json": json.dumps(jobs)})
         security = {"runAsNonRoot": True, "runAsUser": 65532, "runAsGroup": 65532, "fsGroup": 65532}
         self.apply({"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "provider-model", "namespace": CONTROL_NS, "labels": {"app": "provider-model"}}, "spec": {"automountServiceAccountToken": False, "restartPolicy": "Never", "securityContext": security,
@@ -462,12 +462,7 @@ class ProviderSmoke:
             require(json.loads(assets.download(refs["artifact"])) == answer, "text report failed independent business verification")
             archive = assets.archive(refs["workspace"])
             counter = json.loads(archive[".agentmoor-native-count.json"])
-            histories = assets.archive(refs["session"])
-            rollouts = [raw for name, raw in histories.items() if name.endswith(".jsonl")]
-            require(len(rollouts) == 1, "text execution published multiple native sessions")
-            native = [json.loads(line) for line in rollouts[0].splitlines()]
-            require((native[0]["type"] == "session_meta" and native[0]["payload"]["id"] == session) if self.adapter_id == "codex" else (native[0]["type"] == "session" and native[0]["version"] == 3 and native[0]["id"] == session),
-                    "text continuation changed the original native Session ID")
+            native_text_check(self.adapter_id, assets.download(refs["session"]), session)
             rounds.append({"operation": operation, "task_id": row["id"], "turn_id": row.get("turn_id", ""),
                            "execution_policy": row.get("execution_policy"), "assets": row["assets"], "answer": answer,
                            "native_session_sha256": sha(session.encode()), **self.deleted(counter)})
@@ -680,7 +675,7 @@ class ProviderSmoke:
 def main(smoke_factory=ProviderSmoke, scenario_choices=("file", "skill", "both", "text", "all"), default_scenario="file"):
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--agent", choices=("codex", "pi"), default="codex")
+    parser.add_argument("--agent", choices=ISOLATED, default="codex")
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--calico-manifest", type=Path)
     parser.add_argument("--containerd-cache", type=Path, default=os.environ.get("GVISOR_SECURITY_CONTAINERD_CACHE"))

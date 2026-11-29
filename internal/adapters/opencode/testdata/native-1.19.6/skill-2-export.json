@@ -1,0 +1,829 @@
+{
+  "info": {
+    "id": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+    "slug": "nimble-wolf",
+    "projectID": "global",
+    "directory": "/synthetic/opencode/skill-2/work",
+    "path": "private/tmp/agentmoor-opencode-file-wire-qzx6uwuk/skill-2/work",
+    "title": "Synthetic report",
+    "agent": "build",
+    "model": {
+      "id": "allocated",
+      "providerID": "agentmoor",
+      "variant": "default"
+    },
+    "version": "1.19.6",
+    "summary": {
+      "additions": 0,
+      "deletions": 0,
+      "files": 0
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 900,
+      "output": 180,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "permission": [
+      {
+        "permission": "question",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_enter",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_exit",
+        "pattern": "*",
+        "action": "deny"
+      }
+    ],
+    "time": {
+      "created": 1795929832316,
+      "updated": 1795929835975
+    }
+  },
+  "messages": [
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1795929832326
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "agentmoor",
+          "modelID": "allocated"
+        },
+        "id": "msg_225c27b86001aeznBsuKH7wIKA",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "Run produce synthetic report using skill-native pinned-report and then report_render.",
+          "id": "prt_225c27b880017q642Swvq72MYq",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27b86001aeznBsuKH7wIKA"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929832563,
+          "completed": 1795929832733
+        },
+        "parentID": "msg_225c27b86001aeznBsuKH7wIKA",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-0/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c27c73001WPGiRJgIqf53dN",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c27d0d0018bNfXv27lla8D4",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27c73001WPGiRJgIqf53dN"
+        },
+        {
+          "type": "tool",
+          "callID": "call_f1347f26550545b9a98aab0e8a693d26",
+          "tool": "skill",
+          "state": {
+            "status": "completed",
+            "input": {
+              "name": "pinned-report"
+            },
+            "output": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=synthetic-policy-v1\nUse report_render with this policy.\n\nBase directory for this skill: /synthetic/opencode/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>",
+            "title": "Loaded skill: pinned-report",
+            "metadata": {
+              "name": "pinned-report",
+              "dir": "/synthetic/opencode/skill-0/home/pins/pinned-report",
+              "truncated": false
+            },
+            "time": {
+              "start": 1795929832721,
+              "end": 1795929832730
+            }
+          },
+          "id": "prt_225c27d0e001w2Vnm9hFKZwKLq",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27c73001WPGiRJgIqf53dN"
+        },
+        {
+          "type": "step-finish",
+          "reason": "tool-calls",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c27d1c001Rg1YZlRtH1In2q",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27c73001WPGiRJgIqf53dN"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929832734,
+          "completed": 1795929832751
+        },
+        "parentID": "msg_225c27b86001aeznBsuKH7wIKA",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-0/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c27d1e001aEWAEh1O2wjKc3",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c27d230014rSeUDvTEZXc9W",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27d1e001aEWAEh1O2wjKc3"
+        },
+        {
+          "type": "tool",
+          "callID": "call_06e76e5067d94aec8233c261072ec252",
+          "tool": "report_render",
+          "state": {
+            "status": "completed",
+            "input": {
+              "operation": "produce",
+              "policy": "synthetic-policy-v1"
+            },
+            "output": "written",
+            "title": "",
+            "metadata": {
+              "truncated": false
+            },
+            "time": {
+              "start": 1795929832741,
+              "end": 1795929832749
+            }
+          },
+          "id": "prt_225c27d230022shkU15TlaqrlI",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27d1e001aEWAEh1O2wjKc3"
+        },
+        {
+          "type": "step-finish",
+          "reason": "tool-calls",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c27d2e001EpHEATIyqifHX8",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27d1e001aEWAEh1O2wjKc3"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929832752,
+          "completed": 1795929832759
+        },
+        "parentID": "msg_225c27b86001aeznBsuKH7wIKA",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-0/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "stop",
+        "id": "msg_225c27d30001QlSXQkmbeaNSn9",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c27d34001fXnR4JAH4BksZ8",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27d30001QlSXQkmbeaNSn9"
+        },
+        {
+          "type": "text",
+          "text": "done",
+          "time": {
+            "start": 1795929832757,
+            "end": 1795929832757
+          },
+          "id": "prt_225c27d35001kaqCGmmvuF9Cvp",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27d30001QlSXQkmbeaNSn9"
+        },
+        {
+          "type": "step-finish",
+          "reason": "stop",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c27d36001uuSqn3RBtY6vda",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c27d30001QlSXQkmbeaNSn9"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1795929833888
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "agentmoor",
+          "modelID": "allocated"
+        },
+        "id": "msg_225c281a0001jMMk39NwQEUZcu",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "Run revise synthetic report using skill-native pinned-report and then report_render.",
+          "id": "prt_225c281a1001wpFzT1BGTkVMCu",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c281a0001jMMk39NwQEUZcu"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929834125,
+          "completed": 1795929834311
+        },
+        "parentID": "msg_225c281a0001jMMk39NwQEUZcu",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-1/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c2828d001j2JPdx0qginqam",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c28332001HS9z52vEuJ4vuk",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c2828d001j2JPdx0qginqam"
+        },
+        {
+          "type": "tool",
+          "callID": "call_c271fc08bdf645178283b66cad32c6a9",
+          "tool": "skill",
+          "state": {
+            "status": "completed",
+            "input": {
+              "name": "pinned-report"
+            },
+            "output": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=synthetic-policy-v1\nUse report_render with this policy.\n\nBase directory for this skill: /synthetic/opencode/skill-1/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>",
+            "title": "Loaded skill: pinned-report",
+            "metadata": {
+              "name": "pinned-report",
+              "dir": "/synthetic/opencode/skill-1/home/pins/pinned-report",
+              "truncated": false
+            },
+            "time": {
+              "start": 1795929834294,
+              "end": 1795929834308
+            }
+          },
+          "id": "prt_225c28333001cCUb4LlmK4mK2b",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c2828d001j2JPdx0qginqam"
+        },
+        {
+          "type": "step-finish",
+          "reason": "tool-calls",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c28345001yAhgX3kszROOf5",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c2828d001j2JPdx0qginqam"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929834312,
+          "completed": 1795929834328
+        },
+        "parentID": "msg_225c281a0001jMMk39NwQEUZcu",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-1/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c28348001V5lX61Gsq623oD",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c2834d001CYYqJNf5axcGQa",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c28348001V5lX61Gsq623oD"
+        },
+        {
+          "type": "tool",
+          "callID": "call_bd014449f65d458a9f292fc09703d9fe",
+          "tool": "report_render",
+          "state": {
+            "status": "completed",
+            "input": {
+              "operation": "revise",
+              "policy": "synthetic-policy-v1"
+            },
+            "output": "written",
+            "title": "",
+            "metadata": {
+              "truncated": false
+            },
+            "time": {
+              "start": 1795929834320,
+              "end": 1795929834324
+            }
+          },
+          "id": "prt_225c2834e0017Wm4EN7bxUxQDY",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c28348001V5lX61Gsq623oD"
+        },
+        {
+          "type": "step-finish",
+          "reason": "tool-calls",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c28356001x8pNd2UJu2joo3",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c28348001V5lX61Gsq623oD"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929834329,
+          "completed": 1795929834336
+        },
+        "parentID": "msg_225c281a0001jMMk39NwQEUZcu",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-1/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "stop",
+        "id": "msg_225c28359001e7SDOcR2qjimXy",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c2835e001ItPsGWtP2gMzlB",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c28359001e7SDOcR2qjimXy"
+        },
+        {
+          "type": "text",
+          "text": "done",
+          "time": {
+            "start": 1795929834334,
+            "end": 1795929834335
+          },
+          "id": "prt_225c2835e002aXXpev7tVPo6VR",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c28359001e7SDOcR2qjimXy"
+        },
+        {
+          "type": "step-finish",
+          "reason": "stop",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c2835f00186mLjikBm0WWYu",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c28359001e7SDOcR2qjimXy"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1795929835418
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "agentmoor",
+          "modelID": "allocated"
+        },
+        "id": "msg_225c2879a0016THxMa4nxO17ST",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "Run audit synthetic report using skill-native pinned-report and then report_render.",
+          "id": "prt_225c2879b001xD1jrn3umv6Z0g",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c2879a0016THxMa4nxO17ST"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_225c2879a0016THxMa4nxO17ST",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-2/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "time": {
+          "created": 1795929835721,
+          "completed": 1795929835932
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c288c90014xX1tJdA2M1QoQ",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c28981001ftHzW9xrQ0Avn0",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c288c90014xX1tJdA2M1QoQ"
+        },
+        {
+          "type": "tool",
+          "tool": "skill",
+          "callID": "call_98e50ce3f5ce44de97d71b3e654ab21b",
+          "state": {
+            "status": "completed",
+            "input": {
+              "name": "pinned-report"
+            },
+            "output": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=synthetic-policy-v1\nUse report_render with this policy.\n\nBase directory for this skill: /synthetic/opencode/skill-2/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>",
+            "metadata": {
+              "name": "pinned-report",
+              "dir": "/synthetic/opencode/skill-2/home/pins/pinned-report",
+              "truncated": false
+            },
+            "title": "Loaded skill: pinned-report",
+            "time": {
+              "start": 1795929835912,
+              "end": 1795929835925
+            }
+          },
+          "id": "prt_225c28982001KdaMN4thrV2Yg3",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c288c90014xX1tJdA2M1QoQ"
+        },
+        {
+          "reason": "tool-calls",
+          "type": "step-finish",
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 0
+            }
+          },
+          "cost": 0,
+          "id": "prt_225c28998001IMZMNOsP4way0J",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c288c90014xX1tJdA2M1QoQ"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_225c2879a0016THxMa4nxO17ST",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-2/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "time": {
+          "created": 1795929835934,
+          "completed": 1795929835954
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c2899e001RQPizRprcp4FMw",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c289a7001MSl748c65AnTCg",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c2899e001RQPizRprcp4FMw"
+        },
+        {
+          "type": "tool",
+          "tool": "report_render",
+          "callID": "call_103604bc829348e7adfb236ca7d9c386",
+          "state": {
+            "status": "completed",
+            "input": {
+              "operation": "audit",
+              "policy": "synthetic-policy-v1"
+            },
+            "output": "written",
+            "metadata": {
+              "truncated": false
+            },
+            "title": "",
+            "time": {
+              "start": 1795929835946,
+              "end": 1795929835951
+            }
+          },
+          "id": "prt_225c289a80019QQsTwmmuecM9F",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c2899e001RQPizRprcp4FMw"
+        },
+        {
+          "reason": "tool-calls",
+          "type": "step-finish",
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 0
+            }
+          },
+          "cost": 0,
+          "id": "prt_225c289b0001HHBp1Ult8LOGl2",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c2899e001RQPizRprcp4FMw"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_225c2879a0016THxMa4nxO17ST",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/skill-2/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "time": {
+          "created": 1795929835955,
+          "completed": 1795929835968
+        },
+        "finish": "stop",
+        "id": "msg_225c289b300143s4CQnQQMhJ7v",
+        "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c289bb001yIvk1EUue5NtuU",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c289b300143s4CQnQQMhJ7v"
+        },
+        {
+          "type": "text",
+          "text": "done",
+          "time": {
+            "start": 1795929835964,
+            "end": 1795929835965
+          },
+          "id": "prt_225c289bc001XyEkOQ1H6k9jl5",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c289b300143s4CQnQQMhJ7v"
+        },
+        {
+          "reason": "stop",
+          "type": "step-finish",
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 0
+            }
+          },
+          "cost": 0,
+          "id": "prt_225c289be001FidPaW4sbGr9wt",
+          "sessionID": "ses_dda3d8483ffeegE6bn2F5a9cf5",
+          "messageID": "msg_225c289b300143s4CQnQQMhJ7v"
+        }
+      ]
+    }
+  ]
+}

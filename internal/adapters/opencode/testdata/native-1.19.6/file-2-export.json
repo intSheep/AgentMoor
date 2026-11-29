@@ -1,0 +1,577 @@
+{
+  "info": {
+    "id": "ses_dda3d990effe5fq0dqad4x40As",
+    "slug": "proud-falcon",
+    "projectID": "global",
+    "directory": "/synthetic/opencode/file-2/work",
+    "path": "private/tmp/agentmoor-opencode-file-wire-qzx6uwuk/file-2/work",
+    "title": "Synthetic report",
+    "agent": "build",
+    "model": {
+      "id": "allocated",
+      "providerID": "agentmoor",
+      "variant": "default"
+    },
+    "version": "1.19.6",
+    "summary": {
+      "additions": 0,
+      "deletions": 0,
+      "files": 0
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 600,
+      "output": 120,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "permission": [
+      {
+        "permission": "question",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_enter",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_exit",
+        "pattern": "*",
+        "action": "deny"
+      }
+    ],
+    "time": {
+      "created": 1795929827057,
+      "updated": 1795929831651
+    }
+  },
+  "messages": [
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1795929827067
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "agentmoor",
+          "modelID": "allocated"
+        },
+        "id": "msg_225c266fb001GjYQmpcIg1D1WX",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "Run produce synthetic report using report_render.",
+          "id": "prt_225c266fd001gpcd0VEjkXxiur",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c266fb001GjYQmpcIg1D1WX"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929827291,
+          "completed": 1795929828847
+        },
+        "parentID": "msg_225c266fb001GjYQmpcIg1D1WX",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/file-0/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c267db001U0iD7oC54Rb3gX",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c26ddd001zS14MWOwKc0n9d",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c267db001U0iD7oC54Rb3gX"
+        },
+        {
+          "type": "tool",
+          "callID": "call_b90f5707da154a5daa983cec02c3eb67",
+          "tool": "report_render",
+          "state": {
+            "status": "completed",
+            "input": {
+              "operation": "produce"
+            },
+            "output": "written",
+            "title": "",
+            "metadata": {
+              "truncated": false
+            },
+            "time": {
+              "start": 1795929828833,
+              "end": 1795929828841
+            }
+          },
+          "id": "prt_225c26dde001h58NO28A47O3hP",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c267db001U0iD7oC54Rb3gX"
+        },
+        {
+          "type": "step-finish",
+          "reason": "tool-calls",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c26deb001fRUrB6na4vd9ZU",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c267db001U0iD7oC54Rb3gX"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929828851,
+          "completed": 1795929828871
+        },
+        "parentID": "msg_225c266fb001GjYQmpcIg1D1WX",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/file-0/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "stop",
+        "id": "msg_225c26df3001AIHeLN1jnhq7YA",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c26dfb001aINjtkK7X9S8rH",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c26df3001AIHeLN1jnhq7YA"
+        },
+        {
+          "type": "text",
+          "text": "done",
+          "time": {
+            "start": 1795929828862,
+            "end": 1795929828863
+          },
+          "id": "prt_225c26dfe001mcNbMlrdQUDZnn",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c26df3001AIHeLN1jnhq7YA"
+        },
+        {
+          "type": "step-finish",
+          "reason": "stop",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c26e00001JaasLKOGXiyusI",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c26df3001AIHeLN1jnhq7YA"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1795929829835
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "agentmoor",
+          "modelID": "allocated"
+        },
+        "id": "msg_225c271cb001eKzOvNJkvLMAim",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "Run revise synthetic report using report_render.",
+          "id": "prt_225c271cc001IZn6emygRZ6lEI",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c271cb001eKzOvNJkvLMAim"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929830109,
+          "completed": 1795929830277
+        },
+        "parentID": "msg_225c271cb001eKzOvNJkvLMAim",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/file-1/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c272dc0010lrKXBwHpvuF90",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c2737b001JiFOcdwkorQRgZ",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c272dc0010lrKXBwHpvuF90"
+        },
+        {
+          "type": "tool",
+          "callID": "call_079c42a733d14fdcb35ede62ad0a41ad",
+          "tool": "report_render",
+          "state": {
+            "status": "completed",
+            "input": {
+              "operation": "revise"
+            },
+            "output": "written",
+            "title": "",
+            "metadata": {
+              "truncated": false
+            },
+            "time": {
+              "start": 1795929830271,
+              "end": 1795929830274
+            }
+          },
+          "id": "prt_225c2737c001ZqMumvzJhED74U",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c272dc0010lrKXBwHpvuF90"
+        },
+        {
+          "type": "step-finish",
+          "reason": "tool-calls",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c273830017pJ6f6d5W791iQ",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c272dc0010lrKXBwHpvuF90"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "assistant",
+        "time": {
+          "created": 1795929830278,
+          "completed": 1795929830285
+        },
+        "parentID": "msg_225c271cb001eKzOvNJkvLMAim",
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/file-1/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "finish": "stop",
+        "id": "msg_225c27386001icHqQjCobjoWIf",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c2738a001oVmcalKVewfoj7",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c27386001icHqQjCobjoWIf"
+        },
+        {
+          "type": "text",
+          "text": "done",
+          "time": {
+            "start": 1795929830283,
+            "end": 1795929830284
+          },
+          "id": "prt_225c2738b001atT7IXDV3Vmvta",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c27386001icHqQjCobjoWIf"
+        },
+        {
+          "type": "step-finish",
+          "reason": "stop",
+          "cost": 0,
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "id": "prt_225c2738c001goPWRIsVsSR7EZ",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c27386001icHqQjCobjoWIf"
+        }
+      ]
+    },
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1795929831254
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "agentmoor",
+          "modelID": "allocated"
+        },
+        "id": "msg_225c27756001W1Vz64oYDcdoub",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "Run audit synthetic report using report_render.",
+          "id": "prt_225c27757001Gusnej7tSmSXp7",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c27756001W1Vz64oYDcdoub"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_225c27756001W1Vz64oYDcdoub",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/file-2/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "time": {
+          "created": 1795929831482,
+          "completed": 1795929831636
+        },
+        "finish": "tool-calls",
+        "id": "msg_225c2783a001X1FfQV2fUoINbN",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c278c5001l3tTJcS2K90mXY",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c2783a001X1FfQV2fUoINbN"
+        },
+        {
+          "type": "tool",
+          "tool": "report_render",
+          "callID": "call_bbf0a677627448adbd474cb9b0356a22",
+          "state": {
+            "status": "completed",
+            "input": {
+              "operation": "audit"
+            },
+            "output": "written",
+            "metadata": {
+              "truncated": false
+            },
+            "title": "",
+            "time": {
+              "start": 1795929831624,
+              "end": 1795929831632
+            }
+          },
+          "id": "prt_225c278c6001qYq6VGpKIPAj07",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c2783a001X1FfQV2fUoINbN"
+        },
+        {
+          "reason": "tool-calls",
+          "type": "step-finish",
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 0
+            }
+          },
+          "cost": 0,
+          "id": "prt_225c278d20013nqvfFk1wtlKw0",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c2783a001X1FfQV2fUoINbN"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_225c27756001W1Vz64oYDcdoub",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/synthetic/opencode/file-2/work",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 120,
+          "input": 100,
+          "output": 20,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "modelID": "allocated",
+        "providerID": "agentmoor",
+        "time": {
+          "created": 1795929831637,
+          "completed": 1795929831644
+        },
+        "finish": "stop",
+        "id": "msg_225c278d5001Ch0dd6BJr0mpSz",
+        "sessionID": "ses_dda3d990effe5fq0dqad4x40As"
+      },
+      "parts": [
+        {
+          "type": "step-start",
+          "id": "prt_225c278d9001MFI5Bqrhebl4Wg",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c278d5001Ch0dd6BJr0mpSz"
+        },
+        {
+          "type": "text",
+          "text": "done",
+          "time": {
+            "start": 1795929831641,
+            "end": 1795929831642
+          },
+          "id": "prt_225c278d9002PvNMf7nZnsxhu9",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c278d5001Ch0dd6BJr0mpSz"
+        },
+        {
+          "reason": "stop",
+          "type": "step-finish",
+          "tokens": {
+            "total": 120,
+            "input": 100,
+            "output": 20,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 0
+            }
+          },
+          "cost": 0,
+          "id": "prt_225c278db0019gSWR9PP97qL8L",
+          "sessionID": "ses_dda3d990effe5fq0dqad4x40As",
+          "messageID": "msg_225c278d5001Ch0dd6BJr0mpSz"
+        }
+      ]
+    }
+  ]
+}

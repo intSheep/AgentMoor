@@ -16,59 +16,110 @@ import (
 )
 
 func (a Adapter) ExecuteTask(ctx context.Context, env task.Environment, spec task.Spec) (task.Execution, error) {
-	return runText(ctx, env, spec.Prompt(), "", nil)
+	if len(env.Skills) != 0 {
+		return task.Execution{}, fmt.Errorf("OpenCode text turns do not load skill pins")
+	}
+	return runTurn(ctx, env, spec.Prompt(), "", nil, nil)
 }
 
 func (a Adapter) ContinueTask(ctx context.Context, env task.Environment, id, message string, restore task.RestoreHistory) (task.Execution, error) {
-	return runText(ctx, env, []byte(message), id, restore)
+	if !sessionfile.OpenCodeID.MatchString(id) || restore == nil || len(env.Skills) != 0 {
+		return task.Execution{}, fmt.Errorf("OpenCode continuation requires pinned history and no text skill pins")
+	}
+	return runTurn(ctx, env, []byte(message), id, restore, nil)
 }
 
-func runText(ctx context.Context, env task.Environment, prompt []byte, id string, restore task.RestoreHistory) (task.Execution, error) {
-	// A task's private database and configuration must also be used by its exporter.
-	vars := []string{
-		"HOME=" + env.Home,
-		"XDG_DATA_HOME=" + filepath.Join(env.Home, "data"),
-		"XDG_CONFIG_HOME=" + filepath.Join(env.Home, "config"),
-		"XDG_CACHE_HOME=" + filepath.Join(env.Home, "cache"),
-		"XDG_STATE_HOME=" + filepath.Join(env.Home, "state"),
+func runTurn(ctx context.Context, env task.Environment, prompt []byte, id string, restore task.RestoreHistory, file *fileTurn) (task.Execution, error) {
+	if err := ctx.Err(); err != nil {
+		return task.Execution{}, err
 	}
-	cfg := map[string]any{"permission": "deny"}
-	if url := os.Getenv("OPENAI_BASE_URL"); url != "" {
-		cfg["provider"] = map[string]any{"openai": map[string]any{"options": map[string]string{"baseURL": url}}}
+	if !filepath.IsAbs(env.Home) || !filepath.IsAbs(env.Workspace) {
+		return task.Execution{}, fmt.Errorf("OpenCode requires private absolute allocation paths")
 	}
-	encoded, err := json.Marshal(cfg)
+	workspace, err := filepath.EvalSymlinks(env.Workspace)
 	if err != nil {
 		return task.Execution{}, err
 	}
-	vars = append(vars, "OPENCODE_CONFIG_CONTENT="+string(encoded))
-	if key := os.Getenv("OPENAI_API_KEY"); key != "" {
-		vars = append(vars, "OPENAI_API_KEY="+key)
+	home, err := filepath.EvalSymlinks(env.Home)
+	if err != nil {
+		return task.Execution{}, err
 	}
-	model := os.Getenv("OPENCODE_MODEL")
-	if model == "" {
-		model = "openai/gpt-4.1"
+	env.Home = home
+	// A task's private database and configuration must also be used by its exporter.
+	cfg, vars, model, err := modelConfiguration(env)
+	if err != nil {
+		return task.Execution{}, err
 	}
-	args := []string{"run", "--pure", "--model", model, "--format", "json"}
+	strict := file != nil || env.Model != nil
+	if strict {
+		for key, value := range map[string]any{"snapshot": false, "lsp": false, "formatter": false, "share": "disabled", "autoupdate": false} {
+			cfg[key] = value
+		}
+	}
+	if file != nil {
+		file.configure(cfg, workspace)
+	}
+	vars, err = configurationEnvironment(vars, cfg)
+	if err != nil {
+		return task.Execution{}, err
+	}
+	args := []string{"run", "--pure", "--model", model, "--format", "json", "--title", "AgentMoor task"}
+	var previous nativeExport
 	if restore != nil {
 		if err := restore.NativeDatabase(filepath.Join(env.Home, "data")); err != nil {
 			return task.Execution{}, err
 		}
 		args = append(args, "--session", id)
+		if strict {
+			dir, err := os.MkdirTemp(env.Home, ".previous-export-")
+			if err != nil {
+				return task.Execution{}, err
+			}
+			defer os.RemoveAll(dir)
+			if err := exportSession(ctx, env.Executable, workspace, vars, dir, id); err != nil {
+				return task.Execution{}, err
+			}
+			previous, err = readExport(filepath.Join(dir, id+".json"), id, workspace)
+			if err != nil {
+				return task.Execution{}, err
+			}
+		}
 	}
 	var out bytes.Buffer
-	if err := adapter.RunCLIInput(ctx, env.Executable, env.Workspace, vars, bytes.NewReader(prompt), &out, 2<<20, args...); err != nil {
+	if err := adapter.RunCLIInput(ctx, env.Executable, workspace, vars, bytes.NewReader(prompt), &out, 2<<20, args...); err != nil {
 		return task.Execution{}, err
 	}
-	result, err := decodeTurn(&out)
+	var result task.Execution
+	var trace *turnTrace
+	if strict {
+		trace, err = parseNativeTurn(out.Bytes(), id, file)
+		if err == nil {
+			result = task.Execution{SessionID: trace.id, Text: trace.text}
+		}
+	} else {
+		result, err = decodeTurn(&out)
+	}
 	if err != nil {
 		return task.Execution{}, err
+	}
+	if id != "" && result.SessionID != id {
+		return task.Execution{}, fmt.Errorf("OpenCode native session changed during continuation")
 	}
 	result.HistoryDir = filepath.Join(env.Home, "export")
 	if err = os.Mkdir(result.HistoryDir, 0700); err != nil {
 		return task.Execution{}, err
 	}
-	if err = exportSession(ctx, env.Executable, env.Workspace, vars, result.HistoryDir, result.SessionID); err != nil {
+	if err = exportSession(ctx, env.Executable, workspace, vars, result.HistoryDir, result.SessionID); err != nil {
 		return task.Execution{}, err
+	}
+	if strict {
+		current, err := readExport(filepath.Join(result.HistoryDir, result.SessionID+".json"), result.SessionID, workspace)
+		if err != nil {
+			return task.Execution{}, err
+		}
+		if err := verifyExport(current, previous, trace, prompt, workspace, env.Model != nil); err != nil {
+			return task.Execution{}, err
+		}
 	}
 	return result, nil
 }
