@@ -15,7 +15,7 @@
 .PHONY: test-first-task-model
 .PHONY: test-first-task-smoke-local
 
-check: test-file-report
+check: test-file-report test-code-local
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p native_roundtrip_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 examples/first-task/test_example.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p first_task_model_test.py -v
@@ -156,3 +156,14 @@ test-k8s-sandbox-audit:
 test-k8s-sandbox-persistent:
 	@test -n "$(PERSISTENT_OUTPUT)" || { echo "Set PERSISTENT_OUTPUT to a new evidence file path"; exit 2; }
 	python3 tests/kubernetes/sandbox_persistent_chain.py --output "$(PERSISTENT_OUTPUT)" $(if $(GVISOR_SECURITY_BUNDLE),--bundle "$(GVISOR_SECURITY_BUNDLE)") $(if $(GVISOR_SECURITY_CALICO_MANIFEST),--calico-manifest "$(GVISOR_SECURITY_CALICO_MANIFEST)")
+
+
+.PHONY: test-code-local test-k8s-code
+# Synthetic HTTP and pure data checks; never runs uploaded project code on host.
+test-code-local:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p code_workflow_test.py -v
+
+# Separate fixed Codex code path and new gVisor oracles; old report ALL/default8 unchanged.
+test-k8s-code:
+	@test -n "$(CODE_OUTPUT)" || { echo "Set CODE_OUTPUT to a new evidence file path"; exit 2; }
+	python3 tests/kubernetes/code_smoke.py --output "$(CODE_OUTPUT)" $(if $(GVISOR_SECURITY_BUNDLE),--bundle "$(GVISOR_SECURITY_BUNDLE)") $(if $(GVISOR_SECURITY_CALICO_MANIFEST),--calico-manifest "$(GVISOR_SECURITY_CALICO_MANIFEST)") $(if $(GVISOR_SECURITY_CONTAINERD_CACHE),--containerd-cache "$(GVISOR_SECURITY_CONTAINERD_CACHE)")

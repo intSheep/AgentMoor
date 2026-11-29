@@ -30,6 +30,7 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 	model := flags.String("model", "", "operator-assigned model")
 	modelTokens := flags.Int("model-max-tokens", 2048, "operator-assigned output token limit")
 	tool := flags.String("file-tool", "", "optional operator-assigned image tool")
+	codeJSON := flags.String("code-config", "", "optional operator-fixed code check configuration")
 	apiCanary := flags.String("deny-api-address", "", "fixed same-IP control API canary (production profiles require both canaries)")
 	kubeCanary := flags.String("deny-kube-address", "", "fixed Kubernetes Service canary")
 	inputLimit := flags.Int64("max-input-bytes", nativeguest.MaxBundleBytes, "bounded input envelope limit")
@@ -40,6 +41,16 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 	if flags.NArg() != 0 || !filepath.IsAbs(*executable) || !filepath.IsAbs(*root) || *modelTokens < 1 || *modelTokens > 16384 ||
 		(*tool != "" && !filepath.IsAbs(*tool)) || (*apiCanary == "") != (*kubeCanary == "") || !regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$`).MatchString(*model) {
 		return fmt.Errorf("guest-run requires a verified image profile, model and absolute paths")
+	}
+	var codeConfig *task.CodeConfig
+	if *codeJSON != "" {
+		if len(*codeJSON) > task.MaxCodeConfigBytes {
+			return fmt.Errorf("fixed code configuration exceeds its bound")
+		}
+		codeConfig = new(task.CodeConfig)
+		if err := sandboxConfigJSON([]byte(*codeJSON), codeConfig); err != nil || codeConfig.Validate() != nil {
+			return fmt.Errorf("invalid fixed code configuration")
+		}
 	}
 	until, err := time.Parse(time.RFC3339Nano, *deadline)
 	if err != nil {
@@ -58,6 +69,11 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 	if !verified || !runtime.IsolatedModelProtocol().Valid() {
 		return fmt.Errorf("guest adapter has no verified isolated runtime")
 	}
+	if codeConfig != nil {
+		if _, ok := a.(task.CodeExecutor); !ok {
+			return fmt.Errorf("guest adapter has no code execution capability")
+		}
+	}
 	modelCap, err := guesttransport.CapabilityFile(*caps, "model")
 	if err != nil {
 		return err
@@ -73,8 +89,8 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 				return err
 			}
 		}
-		return nativeguest.ExecuteWithModel(runCtx, a, *executable, *root, input, output,
-			nativeguest.Limits{MaxInputBytes: *inputLimit, MaxOutputBytes: *outputLimit}, modelConfig)
+		return nativeguest.ExecuteWithConfiguration(runCtx, a, *executable, *root, input, output,
+			nativeguest.Limits{MaxInputBytes: *inputLimit, MaxOutputBytes: *outputLimit}, modelConfig, codeConfig)
 	})
 }
 

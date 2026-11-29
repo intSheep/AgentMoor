@@ -59,6 +59,12 @@ func (e *Engine) executeIsolated(ctx context.Context, record task.Record, path, 
 	// the same private attempt; neither recovery nor cleanup allocates a new one.
 	defer func() {
 		if runErr != nil {
+			var codeFailure *isolatedCodeFailure
+			if errors.As(runErr, &codeFailure) {
+				// The stopped/deleted Ready guest already delivered a sealed
+				// business failure. Keep that identity for atomic failure Finish.
+				return
+			}
 			cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 			defer cancel()
 			if err := e.cleanupIsolated(cleanupCtx, path, attempt); err != nil {

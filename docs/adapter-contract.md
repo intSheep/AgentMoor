@@ -25,6 +25,7 @@
 | `task.Executor` | 声明 `text-turn.v1` 时所需的首轮文本执行。 |
 | `task.Continuation` | 声明 `continue-turn.v1` 时所需的原会话续聊；通过 `RestoreHistory` 恢复固定父历史。 |
 | `task.FileExecutor` | 声明 `file-turn.v1` 时所需的文件交付；输出路径由共用流程准备，原生参数和格式仍归适配器。 |
+| `task.CodeExecutor` | 声明 `code-turn.v1` 时所需的原生编辑/执行与交付；部署方固定检查配方，仅从已验证的 gVisor guest 分派。代码模式验收与资产 suite 分别进行。 |
 | `task.SkillInstaller` | 将已校验的固定 Skill 放进适配器的私有 HOME 布局。能同步 Skill 不代表已支持任务中的原生 Skill 加载；当前任务安装由 Codex 实现。 |
 
 `NativeSessions` 与 `SessionSource` 可以由同一个适配器实现。OpenCode 支持读取已有 JSON 导出，也支持调用 CLI 导出/导入数据库；验收必须说明实际走了哪条路径。任务和继续执行的完整状态约定见[任务契约](task-contract.md)。

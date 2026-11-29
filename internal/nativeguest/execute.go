@@ -28,6 +28,12 @@ func Execute(ctx context.Context, a adapter.Adapter, executable, root string, sr
 // ExecuteWithModel adds deployment-fixed delegated model access. It must only
 // be called by the trusted image launcher, not from the decoded request.
 func ExecuteWithModel(ctx context.Context, a adapter.Adapter, executable, root string, src io.Reader, dst io.Writer, limits Limits, model *task.ModelConfig) error {
+	return ExecuteWithConfiguration(ctx, a, executable, root, src, dst, limits, model, nil)
+}
+
+// ExecuteWithConfiguration receives only trusted image/deployment settings.
+// Neither the task nor restored state can supply the final check command.
+func ExecuteWithConfiguration(ctx context.Context, a adapter.Adapter, executable, root string, src io.Reader, dst io.Writer, limits Limits, model *task.ModelConfig, code *task.CodeConfig) error {
 	limits, err := limits.normalized()
 	if err != nil {
 		return err
@@ -66,6 +72,17 @@ func ExecuteWithModel(ctx context.Context, a adapter.Adapter, executable, root s
 	if descriptor.ID != request.AdapterID || descriptor.Version != request.AdapterVersion || descriptor.TestedRuntime != request.RuntimeVersion {
 		return fmt.Errorf("guest request differs from the assigned adapter or runtime")
 	}
+	if request.Spec.Mode == task.CodeTurn {
+		if _, ok := a.(task.CodeExecutor); !ok || code == nil {
+			return fmt.Errorf("assigned guest has no code execution configuration")
+		}
+		if err = code.Validate(); err != nil {
+			return err
+		}
+		cloned := *code
+		cloned.CheckArgv = append([]string(nil), code.CheckArgv...)
+		code = &cloned
+	}
 	work, capture := filepath.Join(root, "workspace"), filepath.Join(root, "capture")
 	if err = os.Mkdir(capture, 0700); err != nil {
 		return err
@@ -99,7 +116,7 @@ func ExecuteWithModel(ctx context.Context, a adapter.Adapter, executable, root s
 		return err
 	}
 	defer workspace.Close()
-	environment := task.Environment{Executable: executable, Workspace: work, Home: home, ControlDir: control, Model: model}
+	environment := task.Environment{Executable: executable, Workspace: work, Home: home, ControlDir: control, Model: model, Code: code}
 	environment.Skills, err = installSkills(ctx, a, environment, request.Skills, files.Skills)
 	if err != nil {
 		return err
@@ -117,16 +134,29 @@ func ExecuteWithModel(ctx context.Context, a adapter.Adapter, executable, root s
 			file: files.Session, meta: *request.Session, temporary: capture}
 	}
 	var execution task.Execution
-	if request.Spec.Mode == task.FileTurn {
-		fileExecutor, ok := a.(task.FileExecutor)
-		if !ok {
-			return fmt.Errorf("assigned guest adapter does not support file turns")
+	if request.Spec.Mode == task.FileTurn || request.Spec.Mode == task.CodeTurn {
+		var execute func(context.Context, task.Environment, task.Spec, string, string, task.RestoreHistory) (task.Execution, error)
+		if request.Spec.Mode == task.CodeTurn {
+			execute = a.(task.CodeExecutor).ExecuteCode
+			if err = workspace.Mkdir("out", 0700); err != nil && !errors.Is(err, os.ErrExist) {
+				return err
+			}
+			info, err := workspace.Lstat("out")
+			if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+				return fmt.Errorf("code delivery requires a real out directory")
+			}
+		} else {
+			fileExecutor, ok := a.(task.FileExecutor)
+			if !ok {
+				return fmt.Errorf("assigned guest adapter does not support file turns")
+			}
+			execute = fileExecutor.ExecuteFile
 		}
 		staged := ".result-" + uuid.NewString()
 		if _, err = workspace.Lstat(staged); !errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("guest file execution requires a fresh result path")
 		}
-		execution, err = fileExecutor.ExecuteFile(ctx, environment, request.Spec, staged, request.ParentSessionID, history)
+		execution, err = execute(ctx, environment, request.Spec, staged, request.ParentSessionID, history)
 		if err == nil {
 			var stat os.FileInfo
 			stat, err = workspace.Lstat(staged)
@@ -151,12 +181,21 @@ func ExecuteWithModel(ctx context.Context, a adapter.Adapter, executable, root s
 		execution, err = executor.ExecuteTask(ctx, environment, request.Spec)
 	}
 	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if request.Spec.Mode == task.CodeTurn && ctx.Err() == nil {
+			var failure *task.CodeFailure
+			if errors.As(err, &failure) {
+				return writeCodeFailure(ctx, dst, request, capture, failure, code, limits)
+			}
+		}
 		return err
 	}
 	if !sessionID(execution.SessionID) || len(execution.Text) > MaxTextBytes || (request.ParentSessionID != "" && execution.SessionID != request.ParentSessionID) {
 		return fmt.Errorf("guest execution returned an invalid session or result")
 	}
-	if request.Spec.Mode != task.FileTurn {
+	if request.Spec.Mode != task.FileTurn && request.Spec.Mode != task.CodeTurn {
 		if err = workspace.WriteFile(filepath.Join("out", request.Spec.Output), []byte(execution.Text), 0600); err != nil {
 			return err
 		}
@@ -190,12 +229,15 @@ func ExecuteWithModel(ctx context.Context, a adapter.Adapter, executable, root s
 	if err = result.Match(request); err != nil {
 		return err
 	}
+	return writeSealedResult(ctx, capture, dst, result, map[string]string{"workspace.tar": workBlob.Path, "session.blob": session.Path}, limits)
+}
+
+func writeSealedResult(ctx context.Context, capture string, dst io.Writer, result Result, paths map[string]string, limits Limits) error {
 	sealed, err := os.CreateTemp(capture, "result-*.tar")
 	if err != nil {
 		return err
 	}
 	defer sealed.Close()
-	paths := map[string]string{"workspace.tar": workBlob.Path, "session.blob": session.Path}
 	open := func(name string) (io.ReadCloser, error) {
 		file, ok := paths[name]
 		if !ok {

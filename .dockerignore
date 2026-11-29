@@ -7,9 +7,12 @@
 !internal/**
 !tests
 !tests/fixture_provider.py
+!tests/code_contract.py
 !tests/kubernetes
 !tests/kubernetes/*.py
 !examples
 !examples/file-report
 !examples/file-report/summarize.py
+!examples/code-task
+!examples/code-task/client.py
 **/*_test.go

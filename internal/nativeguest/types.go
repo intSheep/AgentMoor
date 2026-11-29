@@ -59,14 +59,16 @@ type Request struct {
 	Skills          []Skill   `json:"skills,omitempty"`
 }
 type Result struct {
-	Version        string   `json:"version"`
-	AdapterID      string   `json:"adapter_id"`
-	AdapterVersion string   `json:"adapter_version"`
-	RuntimeVersion string   `json:"runtime_version"`
-	SessionID      string   `json:"session_id"`
-	Text           string   `json:"text"`
-	Workspace      BlobMeta `json:"workspace"`
-	Session        BlobMeta `json:"session"`
+	Version        string    `json:"version"`
+	AdapterID      string    `json:"adapter_id"`
+	AdapterVersion string    `json:"adapter_version"`
+	RuntimeVersion string    `json:"runtime_version"`
+	SessionID      string    `json:"session_id"`
+	Text           string    `json:"text"`
+	Workspace      BlobMeta  `json:"workspace"`
+	Session        BlobMeta  `json:"session"`
+	Error          string    `json:"error,omitempty"`
+	Diagnostics    *BlobMeta `json:"diagnostics,omitempty"`
 }
 
 // Files contains only decoder-assigned local paths, never wire-supplied paths.
@@ -118,11 +120,18 @@ func (r Request) Validate() error {
 		return fmt.Errorf("invalid native guest request")
 	}
 	if r.ParentSessionID == "" {
-		if r.Workspace != nil || r.Session != nil {
+		if r.Spec.Mode == task.CodeTurn {
+			if !r.Spec.InitialWorkspace.ValidWorkspace() || r.Workspace == nil || r.Session != nil || r.Workspace.SHA256 != r.Spec.InitialWorkspace.SHA256 {
+				return fmt.Errorf("initial code task requires its assigned workspace only")
+			}
+			if err := r.Workspace.workspace(); err != nil {
+				return err
+			}
+		} else if r.Workspace != nil || r.Session != nil {
 			return fmt.Errorf("initial guest task cannot supply parent state")
 		}
 	} else {
-		if !sessionID(r.ParentSessionID) || r.Workspace == nil || r.Session == nil {
+		if !sessionID(r.ParentSessionID) || r.Workspace == nil || r.Session == nil || r.Spec.InitialWorkspace != (task.Ref{}) {
 			return fmt.Errorf("guest continuation requires workspace and session")
 		}
 		if err := r.Workspace.workspace(); err != nil {
@@ -151,8 +160,17 @@ func (r Request) Validate() error {
 	return nil
 }
 func (r Result) Validate() error {
-	if r.Version != Protocol || !identifier.MatchString(r.AdapterID) || !versionText(r.AdapterVersion) || !versionText(r.RuntimeVersion) || !sessionID(r.SessionID) || len(r.Text) > MaxTextBytes {
+	if r.Version != Protocol || !identifier.MatchString(r.AdapterID) || !versionText(r.AdapterVersion) || !versionText(r.RuntimeVersion) {
 		return fmt.Errorf("invalid native guest result")
+	}
+	if r.Error != "" {
+		if !task.ValidCodeFailure(r.Error) || r.SessionID != "" || r.Text != "" || r.Workspace != (BlobMeta{}) || r.Session != (BlobMeta{}) || r.Diagnostics == nil {
+			return fmt.Errorf("invalid code failure outcome")
+		}
+		return r.Diagnostics.diagnostics()
+	}
+	if r.Diagnostics != nil || !sessionID(r.SessionID) || len(r.Text) > MaxTextBytes {
+		return fmt.Errorf("invalid native guest success")
 	}
 	if err := r.Workspace.workspace(); err != nil {
 		return err
@@ -166,8 +184,17 @@ func (r Result) Match(expected Request) error {
 	if err := r.Validate(); err != nil {
 		return err
 	}
-	if r.AdapterID != expected.AdapterID || r.AdapterVersion != expected.AdapterVersion || r.RuntimeVersion != expected.RuntimeVersion || (expected.ParentSessionID != "" && r.SessionID != expected.ParentSessionID) {
+	if r.AdapterID != expected.AdapterID || r.AdapterVersion != expected.AdapterVersion || r.RuntimeVersion != expected.RuntimeVersion {
 		return fmt.Errorf("guest result differs from assigned request")
+	}
+	if r.Error != "" {
+		if expected.Spec.Mode != task.CodeTurn {
+			return fmt.Errorf("only code tasks support failure outcomes")
+		}
+		return nil
+	}
+	if expected.ParentSessionID != "" && r.SessionID != expected.ParentSessionID {
+		return fmt.Errorf("guest result changed original session")
 	}
 	if expected.ParentSessionID != "" && (r.Session.Format != expected.Session.Format || r.Session.MediaType != expected.Session.MediaType) {
 		return fmt.Errorf("guest continuation changed native session format")

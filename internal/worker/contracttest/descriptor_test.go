@@ -33,6 +33,9 @@ func (taskFixture) ContinueTask(context.Context, task.Environment, string, strin
 func (taskFixture) ExecuteFile(context.Context, task.Environment, task.Spec, string, string, task.RestoreHistory) (task.Execution, error) {
 	return task.Execution{}, nil
 }
+func (taskFixture) ExecuteCode(context.Context, task.Environment, task.Spec, string, string, task.RestoreHistory) (task.Execution, error) {
+	return task.Execution{}, nil
+}
 
 // Distinct single-method fixtures expose an incorrect interface match: a
 // text executor is not a file executor merely because both execute tasks.
@@ -45,6 +48,12 @@ func (textOnlyFixture) ExecuteTask(context.Context, task.Environment, task.Spec)
 type fileOnlyFixture struct{ discoveryFixture }
 
 func (fileOnlyFixture) ExecuteFile(context.Context, task.Environment, task.Spec, string, string, task.RestoreHistory) (task.Execution, error) {
+	return task.Execution{}, nil
+}
+
+type codeOnlyFixture struct{ discoveryFixture }
+
+func (codeOnlyFixture) ExecuteCode(context.Context, task.Environment, task.Spec, string, string, task.RestoreHistory) (task.Execution, error) {
 	return task.Execution{}, nil
 }
 
@@ -69,7 +78,7 @@ func TestValidateDescriptorExistingAdaptersAndDiscoveryOnly(t *testing.T) {
 }
 
 func TestValidateDescriptorTaskClaimNeedsItsImplementation(t *testing.T) {
-	for _, mode := range []string{task.TextTurn, task.ContinueTurn, task.FileTurn} {
+	for _, mode := range []string{task.TextTurn, task.ContinueTurn, task.FileTurn, task.CodeTurn} {
 		t.Run(mode, func(t *testing.T) {
 			declared := discoveryFixture{adapter.Descriptor{ID: "synthetic-task", Version: "fixture-build", TaskModes: []string{mode}}}
 			if err := contracttest.ValidateDescriptor(declared); err == nil {
@@ -91,6 +100,13 @@ func TestValidateDescriptorDoesNotSubstituteAnotherExecutionInterface(t *testing
 	}
 	if err := contracttest.ValidateDescriptor(fileOnlyFixture{d}); err != nil {
 		t.Fatal("the same file declaration with its exact implementation was rejected", err)
+	}
+	d.descriptor.TaskModes = []string{task.CodeTurn}
+	if err := contracttest.ValidateDescriptor(fileOnlyFixture{d}); err == nil {
+		t.Fatal("a report-only implementation falsely claimed code execution")
+	}
+	if err := contracttest.ValidateDescriptor(codeOnlyFixture{d}); err != nil {
+		t.Fatal("the code declaration with its exact implementation was rejected", err)
 	}
 }
 

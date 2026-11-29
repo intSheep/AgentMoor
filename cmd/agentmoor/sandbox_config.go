@@ -201,6 +201,11 @@ func newSandboxRuntime(ctx context.Context, path, apiListen string, registry *ad
 		if _, exists := runtime.selections[p.Scope]; exists || descriptor.TestedRuntime == "" || !verified || !guest.IsolatedModelProtocol().Valid() {
 			return nil, fmt.Errorf("duplicate or unverified sandbox allocation")
 		}
+		if p.Code != nil {
+			if _, ok := a.(task.CodeExecutor); !ok {
+				return nil, fmt.Errorf("sandbox code profile requires a code executor")
+			}
+		}
 		protocol := ""
 		if guest.IsolatedModelProtocol() != task.ModelResponses {
 			protocol = string(guest.IsolatedModelProtocol())
@@ -215,7 +220,7 @@ func newSandboxRuntime(ctx context.Context, path, apiListen string, registry *ad
 		if err != nil {
 			return nil, err
 		}
-		runtime.selections[p.Scope] = platform.SandboxExecutionProfile{Fingerprint: fingerprint, AdapterID: descriptor.ID, AdapterVersion: descriptor.Version, RuntimeVersion: descriptor.TestedRuntime}
+		runtime.selections[p.Scope] = platform.SandboxExecutionProfile{Fingerprint: fingerprint, AdapterID: descriptor.ID, AdapterVersion: descriptor.Version, RuntimeVersion: descriptor.TestedRuntime, CodeEnabled: p.Code != nil}
 		profiles = append(profiles, p)
 		m := allocation.Model
 		// The gateway enforces this deployment limit for every protocol, even

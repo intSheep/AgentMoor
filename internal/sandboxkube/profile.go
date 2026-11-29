@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/intSheep/AgentMoor/internal/asset"
+	"github.com/intSheep/AgentMoor/internal/task"
 )
 
 var ErrProfile = errors.New("invalid sandbox profile")
@@ -23,24 +24,25 @@ var ErrProfile = errors.New("invalid sandbox profile")
 // gateway CA and executables are preinstalled in the digest-pinned image.
 // Both writable volumes are memory backed and charged to the memory limit.
 type Profile struct {
-	Scope             asset.Scope `json:"scope"`
-	Namespace         string      `json:"namespace"`
-	Image             string      `json:"image"`
-	RuntimeClass      string      `json:"runtime_class"`
-	GatewayURL        string      `json:"gateway_url"`
-	GatewayIP         string      `json:"gateway_ip"`
-	GatewayCAPath     string      `json:"gateway_ca_path"`
-	RuntimeExecutable string      `json:"runtime_executable"`
-	Model             string      `json:"model"`
-	FileTool          string      `json:"file_tool,omitempty"`
-	ModelMaxTokens    int         `json:"model_max_tokens,omitempty"`
-	FilesystemClass   string      `json:"filesystem_class"`
-	CPUMillis         int64       `json:"cpu_millis"`
-	MemoryMiB         int64       `json:"memory_mib"`
-	WorkspaceMiB      int64       `json:"workspace_mib"`
-	TempMiB           int64       `json:"temp_mib"`
-	APIProbePort      int         `json:"api_probe_port,omitempty"`
-	KubeProbeAddress  string      `json:"kubernetes_probe_address,omitempty"`
+	Scope             asset.Scope      `json:"scope"`
+	Namespace         string           `json:"namespace"`
+	Image             string           `json:"image"`
+	RuntimeClass      string           `json:"runtime_class"`
+	GatewayURL        string           `json:"gateway_url"`
+	GatewayIP         string           `json:"gateway_ip"`
+	GatewayCAPath     string           `json:"gateway_ca_path"`
+	RuntimeExecutable string           `json:"runtime_executable"`
+	Model             string           `json:"model"`
+	FileTool          string           `json:"file_tool,omitempty"`
+	Code              *task.CodeConfig `json:"code,omitempty"`
+	ModelMaxTokens    int              `json:"model_max_tokens,omitempty"`
+	FilesystemClass   string           `json:"filesystem_class"`
+	CPUMillis         int64            `json:"cpu_millis"`
+	MemoryMiB         int64            `json:"memory_mib"`
+	WorkspaceMiB      int64            `json:"workspace_mib"`
+	TempMiB           int64            `json:"temp_mib"`
+	APIProbePort      int              `json:"api_probe_port,omitempty"`
+	KubeProbeAddress  string           `json:"kubernetes_probe_address,omitempty"`
 }
 
 var dnsPart = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
@@ -72,6 +74,9 @@ func imagePath(s string) bool {
 }
 
 func (p Profile) Validate() error {
+	if p.Code != nil && (p.Code.Validate() != nil || !imagePath(p.Code.CheckArgv[0])) {
+		return ErrProfile
+	}
 	u, err := url.Parse(p.GatewayURL)
 	if !p.Scope.Valid() || !dnsName(p.Namespace, 63) || strings.Contains(p.Namespace, ".") ||
 		!imageName.MatchString(p.Image) || len(p.Image) > 512 || !dnsName(p.RuntimeClass, 253) ||

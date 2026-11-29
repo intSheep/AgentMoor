@@ -23,6 +23,7 @@ type SandboxExecutionProfile struct {
 	AdapterID      string
 	AdapterVersion string
 	RuntimeVersion string
+	CodeEnabled    bool
 }
 
 // PrepareSandboxInput uses only the real claim and its immutable asset refs.
@@ -38,6 +39,9 @@ func (c *Catalog) PrepareSandboxInput(ctx context.Context, address SandboxAddres
 	}
 	if slot.ExecutionPolicy != task.ExecutionUntrustedIsolated {
 		return SandboxRun{}, nativeguest.Request{}, ErrConflict
+	}
+	if slot.Spec.Mode == task.CodeTurn && !profile.CodeEnabled {
+		return SandboxRun{}, nativeguest.Request{}, errUnsupported
 	}
 	ctx, cancel := context.WithDeadline(ctx, slot.Deadline)
 	defer cancel()
@@ -125,6 +129,15 @@ func (c *Catalog) sandboxRequest(ctx context.Context, scope asset.Scope, record 
 			return request, nil, err
 		}
 		request.ParentSessionID, request.Workspace, request.Session = record.Parent.SessionID, &workspace, &session
+	} else if record.Spec.Mode == task.CodeTurn {
+		if !record.Spec.InitialWorkspace.ValidWorkspace() {
+			return request, nil, errBadRequest
+		}
+		workspace, err := add("workspace.tar", record.Spec.InitialWorkspace)
+		if err != nil {
+			return request, nil, err
+		}
+		request.Workspace = &workspace
 	}
 	if err := task.ValidSkillPins(record.Skills); err != nil {
 		return request, nil, errBadRequest

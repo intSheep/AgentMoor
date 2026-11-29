@@ -57,6 +57,13 @@ func podTemplate(p Profile, r platform.SandboxRun, caps platform.SandboxCapabili
 	if p.FileTool != "" {
 		args = append(args, "--file-tool", p.FileTool)
 	}
+	if p.Code != nil {
+		codeJSON, err := json.Marshal(p.Code)
+		if err != nil {
+			return nil, "", err
+		}
+		args = append(args, "--code-config", string(codeJSON))
+	}
 	if p.ModelMaxTokens != 0 {
 		args = append(args, "--model-max-tokens", strconv.Itoa(p.ModelMaxTokens))
 	}

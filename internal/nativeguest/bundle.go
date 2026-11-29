@@ -38,6 +38,9 @@ func requestParts(r Request) []part {
 	return parts
 }
 func resultParts(r Result) []part {
+	if r.Error != "" && r.Diagnostics != nil {
+		return []part{{DiagnosticsFilename, *r.Diagnostics}}
+	}
 	return []part{{"workspace.tar", r.Workspace}, {"session.blob", r.Session}}
 }
 
@@ -481,7 +484,16 @@ func ReadResult(ctx context.Context, src io.Reader, freshDir string, expected Re
 		if err = readParts(ctx, reader, root, parts); err != nil {
 			return err
 		}
-		if err = validateTrees(ctx, stage, parts, l.MaxOutputBytes); err != nil {
+		if result.Error != "" {
+			file, openErr := root.Open(DiagnosticsFilename)
+			if openErr != nil {
+				return openErr
+			}
+			err = errors.Join(ValidateDiagnostics(ctx, file), file.Close())
+		} else {
+			err = validateTrees(ctx, stage, parts, l.MaxOutputBytes)
+		}
+		if err != nil {
 			return err
 		}
 		if l.MaxOutputBytes+1-reader.N > l.MaxOutputBytes {
