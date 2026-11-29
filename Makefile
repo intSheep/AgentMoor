@@ -34,6 +34,7 @@ check: test-file-report test-code-local test-client-resume
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/kubernetes/sandbox_provider_quota.py --check
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/kubernetes/sandbox_audit_chain.py --help > /dev/null
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/kubernetes/sandbox_persistent_chain.py --help > /dev/null
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p sdk_release_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/check-sdk-release.py --help > /dev/null
 	sh tests/check-kind-prereqs.sh
 	@unformatted=$$(gofmt -l cmd internal sdk testdata/sdkconsumer examples/sdk-adapter) && test -z "$$unformatted" || { echo "Run make fmt"; exit 1; }

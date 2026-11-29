@@ -11,6 +11,7 @@ import re
 import selectors
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -101,8 +102,7 @@ def source_manifest(checkout, commit):
         header, name = row.split(b"\t", 1)
         mode, kind, object_id, size = header.decode("ascii").split()
         name = name.decode("utf-8")
-        selected = name in ("go.mod", "go.sum") or name.endswith(".go") and any(name.startswith(tree + "/") for tree in SOURCE_TREES)
-        if not selected:
+        if not selected_source_name(name):
             continue
         require(mode in ("100644", "100755") and kind == "blob" and re.fullmatch(r"[a-f0-9]{40}", object_id),
                 "selected source must be a regular Git blob")
@@ -122,6 +122,75 @@ def source_manifest(checkout, commit):
     return entries
 
 
+def selected_source_name(name):
+    return name in ("go.mod", "go.sum") or name.endswith(".go") and any(name.startswith(tree + "/") for tree in SOURCE_TREES)
+
+
+def downloaded_source_paths(directory):
+    """Bounded enumeration of the same selected trees, without following links."""
+    try:
+        root = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError as error:
+        raise RuntimeError("downloaded source root is missing or unsafe") from error
+    found, visited, total = set(), 0, 0
+
+    def regular(name, info):
+        nonlocal total
+        require(stat.S_ISREG(info.st_mode), f"downloaded source is not regular: {name}")
+        total += info.st_size
+        require(0 <= info.st_size <= 1 << 20 and total <= 16 << 20 and len(found) < 512,
+                "downloaded selected source exceeds bound")
+        found.add(name)
+
+    def walk(fd, prefix, depth):
+        nonlocal visited
+        require(depth <= 64, "downloaded source tree exceeds depth bound")
+        with os.scandir(fd) as children:
+            for child in children:
+                visited += 1
+                require(visited <= 4096, "downloaded source tree exceeds entry bound")
+                name = prefix + "/" + child.name
+                info = child.stat(follow_symlinks=False)
+                require(not stat.S_ISLNK(info.st_mode), f"downloaded source tree contains a symlink: {name}")
+                if stat.S_ISDIR(info.st_mode):
+                    nested = os.open(child.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                    try:
+                        walk(nested, name, depth + 1)
+                    finally:
+                        os.close(nested)
+                elif selected_source_name(name):
+                    regular(name, info)
+
+    try:
+        for name in ("go.mod", "go.sum"):
+            try:
+                info = os.stat(name, dir_fd=root, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            regular(name, info)
+        for tree in SOURCE_TREES:
+            fd = os.dup(root)
+            try:
+                # Open every parent component without following a symlink,
+                # including shared parents such as internal/worker.
+                for part in tree.split("/"):
+                    try:
+                        nested = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                    except FileNotFoundError:
+                        break
+                    os.close(fd)
+                    fd = nested
+                else:
+                    walk(fd, tree, 0)
+            finally:
+                os.close(fd)
+    except OSError as error:
+        raise RuntimeError("downloaded source tree is missing or unsafe") from error
+    finally:
+        os.close(root)
+    return found
+
+
 def validate_origin(module, commit):
     origin = module.get("Origin")
     if origin is None:
@@ -134,6 +203,8 @@ def validate_origin(module, commit):
 
 
 def compare_source(directory, entries):
+    require(downloaded_source_paths(directory) == set(entries),
+            "downloaded selected source paths differ from fixed Git commit")
     files = {}
     for name, expected in entries.items():
         path = directory / name
