@@ -1,14 +1,14 @@
-# 起步指南的维护者合成验收计划
+# 起步指南的维护者合成验收
 
-这份计划对应[公开起步指南](first-task.md)，使用真实固定 Codex、平台、Worker、Kubernetes/gVisor 和一个**合成模型**。目前已通过模型的本地 HTTP 和驱动离线检查，没有实施本计划的集群验收，也没有真实模型质量结论。正式集群复验前应从最新主分支 rebase 并固定最终源码。
+这份说明对应[公开起步指南](first-task.md)，使用真实固定 Codex、平台、Worker、Kubernetes/gVisor 和一个**合成模型**。2026-11-29，第六轮在冻结源码 `944bd45eaa23c4172901c882f4262bbbccfab84e` 完整通过，见[证据索引](evidence/first-task-guide-2026-11-29.json)和[原始归档](evidence/first-task-guide-raw-2026-11-29.tar.gz)。之后的文档发布与 rebase 不代表重新执行了集群验收；真实模型质量没有结论。
 
-验收驱动现已实现为 `tests/kubernetes/first_task_smoke.py`，当前仅完成 `--help`、公开配置拼接和离线证据验证器的检查，尚未运行集群。驱动直接执行公开 `configure.py` 和 `client.py`，原样应用生成的 Deployment/PVC/RBAC 与首轮 Job；不调用旧 ProviderSmoke 的应用配置。它自己的 CA 字段与 SecurityProbe 的基础设施 CA 字段属于不同对象。
+验收驱动为 `tests/kubernetes/first_task_smoke.py`。它直接执行公开 `configure.py` 和 `client.py`，原样应用生成的 Deployment/PVC/RBAC 与首轮 Job；不调用旧 ProviderSmoke 的应用配置。它自己的 CA 字段与 SecurityProbe 的基础设施 CA 字段属于不同对象。`--check` 和以下局部目标仍只做离线拼接/证据验证，不能单独视为集群通过：
 
 ```sh
 make test-first-task-smoke-local
 ```
 
-实际执行必须显式指定新建 owned 集群、两个审核过的构建基础镜像摘要和一个新的证据文件。以下命令留待 Pi 合并、rebase 和获得可用测试时段后执行：
+再次实际执行前，从最新主分支 rebase、固定源码并取得独占测试时段。必须显式指定新建 owned 集群、两个审核过的构建基础镜像摘要和一个新的证据文件：
 
 ```sh
 python3.13 tests/kubernetes/first_task_smoke.py --run-owned-cluster \
@@ -59,9 +59,9 @@ make test-first-task-model
 
 它启动回环 HTTP 服务，检查实际状态码、SSE 终态、三轮业务答案及拒绝路径；另改动 CSV 数字验证从当前请求重算。它没有调用真实 CLI、Worker、模型账户或集群。Python 3.13 严格 TLS 的正确/错误 CA 验证是另一项独立本地检查，不能代替集群链路。
 
-## 正式集群接线
+## 驱动实际执行链
 
-后续维护者驱动需要直接执行公开指南的配置链，不能调用 ProviderSmoke 的部署/业务方法来替代它：
+驱动直接执行公开指南的配置链，不能调用 ProviderSmoke 的部署/业务方法来替代它：
 
 1. 在新建且标记 owned 的 kind 集群复用 `SecurityProbe.prepare()` / `setup()` 安装固定 containerd、runsc、Calico 和参考节点约束。基础设施辅助夹具的通过不是本指南通过。应用部署仍用指南自己的 `agentmoor`、`agentmoor-sandboxes` 命名空间和实际 manifests。
 2. 用指南更新后的原始 OpenSSL 命令生成短期 CA 和平台 leaf，并执行 `openssl verify -x509_strict -purpose sslserver`。另签发 SAN 为 `first-task-model.agentmoor.svc` 的模型 leaf；保留 SKI/AKI、CA:FALSE、serverAuth 等字段。模型 leaf 的私钥只挂可信模型 Pod；CA 私钥留驱动私有临时目录。先用 Python 3.13 strict 验证两份 leaf 的正确 CA 允许/错误 CA 拒绝。
@@ -85,3 +85,19 @@ make test-first-task-model
 10. 下载第一轮固定版本在后两轮完成后仍逐字相同。等待 guest 停止与实际清理，不删除 finalizer 伪造成功；执行指南清理并验证 owned 节点无遗留 guest Sentry/CRI，再清理 owned 集群、镜像标签和私有临时目录。
 
 最终证据应同时保存源码提交、模板/渲染配置摘要、真实 Job/Pod UID、CRI/Sentry/网络证明、三个下载收据与业务校验、模型固定诊断和清理结果。原始 Secret、Pod capability annotations、TLS 私钥、模型 key 和签名密钥不能写入公开证据。若失败，保留失败阶段与实际拒绝，不把本地 HTTP 检查或旧 ProviderSmoke 的结果代填成此次指南通过。
+
+## 本次结果与历史失败
+
+第六轮有三个不同的 Job、Worker Pod 和实际 gVisor guest；三个原生模型请求分别恢复 0/1/2 份旧答复，保持同一原生会话和原始 CSV。三个下载逐字匹配上述答案。每个 guest 都有匹配 Pod UID 的实际 CRI/Sentry、systrap、内存 overlay、镜像摘要、原生进程限制及网关允许/控制面拒绝探针。guest 停止后确认 Pod、活动 Sentry/gofer/shim 和 Ready CRI 都消失；可信模型的 PID 1 实际安装 SIGTERM 处理器，正常删除成功。独立清理核对确认 owned 节点、集群、镜像标签和辅助容器消失，原有三个集群的节点 ID 不变。
+
+前五轮仍记为失败，不以最后成功覆盖：
+
+| 轮次 | 保留的事实与边界 |
+| --- | --- |
+| r1 | 镜像构建失败，原构建 stdout/stderr 未保全，原因未知。之后独立诊断发现 legacy Docker 不支持 `COPY --chmod`，不能追认为 r1 原因。 |
+| r2 | 可信网络校验失败，原始测量行未保全，具体原因未知。 |
+| r3 | 原始测量显示网关/API 在 TLS 前连接拒绝；实际公开 CA 摘要正确，Kubernetes/模型正例可达。 |
+| r4 | 测试夹具先等 8 秒才发响应头，冻结网关只等 5 秒；实际 Responses 502 用时 5.008540766 秒。重复首轮请求/BrokenPipe 不是成功交付。修复为先发原生 headers/created，再等正文，本地真实 HTTP 验证了 8 秒/5 秒条件。 |
+| r5 | 三轮业务、历史、三个 guest 及 guest 物理清理通过；可信模型 Pod 的默认 30 秒宽限期撞上 30 秒删除等待，整轮仍失败。加入正常 SIGTERM 退出和有限宽限期后才跑 r6。 |
+
+公开归档保留每轮结果和现存原始日志、公开构建/配置/证书/客户端文件、独立清理记录和测试源码快照。原生会话与工作区 tar 由冻结驱动通过公开 HTTP 下载、校验并检查内容；归档仅保留其摘要与检查结果，没有复制临时目录中的 tar、私钥或凭据。仓库 push/pull、多节点/高可用和真实模型质量不在此次结论内。

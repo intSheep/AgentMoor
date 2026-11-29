@@ -1,0 +1,186 @@
+{
+  "schema": "agentmoor.first-task-guide-evidence.v1",
+  "date": "2026-11-29",
+  "status": "passed",
+  "source_commit": "944bd45eaa23c4172901c882f4262bbbccfab84e",
+  "scope": "Public first-task Dockerfile/configure.py/templates/initial Job/client.py; real fixed Codex + actual owned gVisor; synthetic stateless Responses model",
+  "actual_run": {
+    "result_path": "runs/r6/result.json",
+    "exit_code": 0,
+    "jobs": 3,
+    "worker_pods": 3,
+    "actual_gvisor_guests": 3,
+    "same_native_session_id": "01a2261a-4149-7b01-8bba-5a18a8e10bb7",
+    "answers": [
+      {
+        "text": "east=98; west=31. east: 105 + (-7) = 98; west: 31 = 31.",
+        "sha256": "5c51aa228f222e7f865035a6b2f1e7aeaa40c46ad52e361f334161d8e322631d"
+      },
+      {
+        "text": "east: 105 + (-7) = 98.",
+        "sha256": "dabb987dccb80f278f5efc5d929654e32d66a54865780d8e14b6a829d8b32a2b"
+      },
+      {
+        "text": "east + west: 98 + 31 = 129.",
+        "sha256": "32a739c0c015c5ecefe3dae41a015c670264f36b43190b2a78a342e6894f54ef"
+      }
+    ],
+    "business_original_csv_and_native_history_verified": true,
+    "real_cri_sentry_image_limits_network_positive_and_negative_controls": true,
+    "guest_physical_cleanup": {
+      "no_live_sentry_gofer_shim": true,
+      "no_pods": true,
+      "no_ready_cri": true
+    },
+    "model_fixture_lifecycle": {
+      "pod_deleted_without_force": true,
+      "pod_uid": "4e637657-e3b2-44c0-b4de-2e1f24e750e8",
+      "process": {
+        "name": "python3",
+        "pid": 1,
+        "sigterm_handler": true
+      },
+      "termination_grace_seconds": 5
+    },
+    "independent_owned_cleanup": {
+      "source_commit": "944bd45eaa23c4172901c882f4262bbbccfab84e",
+      "cluster": "agentmoor-823d2ffb006f",
+      "node_absent": true,
+      "cluster_absent": true,
+      "owned_tags_absent": {
+        "agentmoor-first-task:agentmoor-823d2ffb006f": true,
+        "agentmoor-security-fixture:agentmoor-823d2ffb006f": true
+      },
+      "owner_fixture_containers": "",
+      "owned_outside_fixture_absent": true,
+      "existing_clusters": [
+        "agent-sandbox-claim-audit-dafpvq",
+        "agent-sandbox-research",
+        "agent-sandbox-wp-audit"
+      ],
+      "original_three_node_ids_unchanged": true,
+      "original_nodes": {
+        "agent-sandbox-claim-audit-dafpvq": "e26d4ed6f1adf6270cc73067777b8816792af16dde9b8c36ef06cd29bf2088ab",
+        "agent-sandbox-research": "8e15c6be5346d0d275125dc1b8d7f12c7b9440c087383aa48a6bc19947317b14",
+        "agent-sandbox-wp-audit": "dcec85da484e11d25445e9faa87133052763f7093510052aaad0c8f2e1c89c8f"
+      }
+    }
+  },
+  "failed_attempts": [
+    {
+      "run": "r1",
+      "source_commit": "34344b4c212d0f0bc72cfc4754eff009f9db59a3",
+      "status": "failed",
+      "stage": "build_exact_public_dockerfile_and_load_local_digest",
+      "failure": {
+        "message": "Command '['docker', 'build', '--build-arg', 'GO_IMAGE=golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea', '--build-arg', 'RUNTIME_IMAGE=python:3.13-slim-bookworm@sha256:a5a7017efc5969e00ae2b91c8eb0631049a569652aa4ffc4501769049ae45c72', '-t', 'agentmoor-first-task:agentmoor-85e7747c87b8', '/var/folders/6y/141xqnc57b9cq5vts67ycqz80000gn/T/agentmoor-first-task-smoke-v2agffzf/first-task/public-build']' returned non-zero exit status 1.",
+        "type": "CalledProcessError"
+      },
+      "actual_guest_count": 0,
+      "completed_business_rounds": 0,
+      "result_path": "runs/r1/result.json"
+    },
+    {
+      "run": "r2",
+      "source_commit": "ddadd90b100009ca804d382aa0f1aa05fd4e3fb3",
+      "status": "failed",
+      "stage": "apply_public_service_and_rendered_platform_pvc_rbac",
+      "failure": {
+        "message": "actual gateway TLS failed",
+        "type": "RuntimeError"
+      },
+      "actual_guest_count": 0,
+      "completed_business_rounds": 0,
+      "result_path": "runs/r2/result.json"
+    },
+    {
+      "run": "r3",
+      "source_commit": "fea21276c3fcc5d4b471a94340d6ab2e0c5d3a36",
+      "status": "failed",
+      "stage": "apply_public_service_and_rendered_platform_pvc_rbac",
+      "failure": {
+        "message": "actual gateway TLS failed",
+        "type": "RuntimeError"
+      },
+      "actual_guest_count": 0,
+      "completed_business_rounds": 0,
+      "result_path": "runs/r3/result.json"
+    },
+    {
+      "run": "r4",
+      "source_commit": "ec992bff99a433897a3b443a2eb3c6ed53dde3c4",
+      "status": "failed",
+      "stage": "execute_original_public_client_and_verify_business_and_native_history",
+      "failure": {
+        "message": "Command '['/Users/intsheep/.local/bin/python3.13', '/private/tmp/agentmoor-first-task-guide-20261129/examples/first-task/client.py', '--endpoint', 'https://127.0.0.1:63111', '--ca', '/private/tmp/agentmoor-first-task-smoke-lm78u1pw/first-task/public/ca.crt', '--token-file', '/private/tmp/agentmoor-first-task-smoke-lm78u1pw/first-task/private/submit-token', '--task', 'report-job', '--output-dir', '/private/tmp/agentmoor-first-task-smoke-lm78u1pw/first-task/downloads']' returned non-zero exit status 1.",
+        "returncode": 1,
+        "type": "CalledProcessError"
+      },
+      "actual_guest_count": 1,
+      "completed_business_rounds": 0,
+      "result_path": "runs/r4/result.json"
+    },
+    {
+      "run": "r5",
+      "source_commit": "73fa3e1c2f74a8d3e427f67af4d6c3cc0124a39a",
+      "status": "failed",
+      "stage": "verify_three_actual_jobs_guests_and_cleanup",
+      "failure": {
+        "message": "command failed: kubectl --context kind-agentmoor-4cbf3c02ef0f --kubeconfig /private/tmp/agentmoor-first-task-smoke-kfwyztke/kubeconfig -n agentmoor delete pod first-task-model --wait=true --timeout=30s\npod \"first-task-model\" deleted\nerror: timed out waiting for the condition on pods/first-task-model\n",
+        "type": "RuntimeError"
+      },
+      "actual_guest_count": 3,
+      "completed_business_rounds": 3,
+      "result_path": "runs/r5/result.json"
+    }
+  ],
+  "failure_interpretation": {
+    "r1": "Build failed; original build stdout/stderr was not retained. Cause remains unknown. The later independent legacy-Docker diagnostic is not proof of the r1 cause.",
+    "r2": "Trusted network validator failed; original raw baseline row was not retained. Specific cause remains unknown; later refusal evidence is not retroactive attribution.",
+    "r3": "Raw trusted baseline shows gateway/API ConnectionRefusedError before TLS. Correct mounted CA hash, Kube/model positive controls retained.",
+    "r4": "Fixture waited 8s before sending headers while frozen gateway ResponseHeaderTimeout was 5s. Actual Responses 502 took 5.008540766s; local unchanged fixture reproduced a 5.0017s header timeout. First-round retries/BrokenPipe were not successful delivery.",
+    "r5": "All three business rounds, actual guests and guest physical cleanup passed; overall run remained failed because normal deletion of the trusted model Pod exceeded its 30s wait alongside its default 30s grace. Its explicit SIGTERM handling/grace fix was tested before r6."
+  },
+  "local_checks": {
+    "source_commit": "944bd45eaa23c4172901c882f4262bbbccfab84e",
+    "make_fmt": 0,
+    "make_check": 0,
+    "make_demo": 0,
+    "model_real_loopback_and_process_tests": 9,
+    "details_prefix": "diagnostics/agentmoor-first-task-fixture-sigterm-"
+  },
+  "publication_alignment": {
+    "integration_base_commit": "04446098befce5cb3c4e0c25661872405cac34de",
+    "main_base_commit": "deeb8143fc8620d0b2f96bfd91a2cdb282e7d3ae",
+    "selected_production_and_public_runtime_file_hashes_unchanged": 121,
+    "details": "diagnostics/agentmoor-first-task-source-alignment-20261129.json",
+    "post_rebase_make_fmt": 0,
+    "post_rebase_make_check": 0,
+    "post_rebase_make_demo": 0,
+    "post_rebase_logs_prefix": "diagnostics/agentmoor-first-task-post-rebase-",
+    "boundary": "No new cluster run at the integration/publication head. Actual run remains 944bd45; selected Codex/core/public runtime source hashes are equal. Publication edits are documentation/evidence only."
+  },
+  "limitations": [
+    "Local digest image loading replaces registry push/pull; registry delivery is not tested.",
+    "Synthetic model and one owned node; no live-model quality or production HA claim.",
+    "Finite TCP/TLS canaries do not prove arbitrary Internet isolation.",
+    "One local ARM64 kind node; fixed local digest import replaces registry push/pull.",
+    "Synthetic model derives all answers solely from current native wire; no real provider key or model-quality claim.",
+    "The frozen driver fetched native session/workspace checkpoint bytes over public HTTP, verified their hashes, original CSV and all native messages; result retains their hashes and summaries. Raw native session/workspace tar bytes were not copied from temporary downloads into the publication allowlist.",
+    "Subsequent documentation/rebase commits are not represented as the actual r6 execution source."
+  ],
+  "source_snapshot_omissions": {
+    "docs/evidence/": "Existing evidence archives are unrelated inputs and are not recursively repackaged.",
+    "internal/guesttransport/transport_test.go": "Unrelated unit test contains three committed synthetic capability literals; omitted so the publication contains no capability-shaped values. All production build source is retained."
+  },
+  "raw_archive": {
+    "file": "first-task-guide-raw-2026-11-29.tar.gz",
+    "bytes": 1286437,
+    "sha256": "2db9e57c6607b500f806194f2e1307a07c96e018c8a25f659fd78e296dcfc4f6",
+    "members": 529,
+    "manifest_path": "manifest.json",
+    "all_member_hashes_verified": true,
+    "regular_unique_safe_paths_only": true,
+    "private_key_and_actual_sandbox_capability_scan_passed": true
+  }
+}

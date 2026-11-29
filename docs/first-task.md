@@ -4,7 +4,7 @@
 
 本文面向已有 Linux Kubernetes 集群的部署者，使用单副本平台、SQLite 和持久卷。先完成部署者步骤，再把公开 CA、Submit 凭据和 API 地址交给 SaaS。平台签名密钥、Execute 凭据、模型密钥都不交给 SaaS 或 guest。
 
-这是可复查的起步配置，**本文新增的整条部署路径尚未在集群实跑**。已有 Codex 隔离文本三轮验收使用真实 CLI 和 gVisor、合成模型端点；它不等于本文的真实模型配置已验收。既有证据和节点约束见[隔离提供方](sandbox-provider.md)。本例选择 `text-turn.v1`；文件工具和第三方 Skill 的配置留在该文档，不需要 SaaS 指定原生命令。
+这条路径已用**合成模型**完成真实 Codex/gVisor 三轮验收，直接使用本文的 Dockerfile、配置生成器、Deployment/PVC/RBAC、首轮 Job 和公开 HTTP 客户端，见[证据索引](evidence/first-task-guide-2026-11-29.json)。验收源码为 `944bd45`；本机 kind 直接装载固定摘要镜像，替代了仓库 push/pull。真实模型账户、答案质量和生产镜像仓库仍需部署者验证。节点约束见[隔离提供方](sandbox-provider.md)。本例选择 `text-turn.v1`；文件工具和第三方 Skill 的配置留在该文档，不需要 SaaS 指定原生命令。
 
 ## 1. 先准备已有集群和固定版本
 
@@ -264,4 +264,6 @@ make demo
 
 `test-first-task` 使用真实平台 HTTP API 和存储目录，但由合成可信发布器提交三轮结果；不启动模型、原生 CLI、Worker 或 Kubernetes。它确认公开客户端提交/轮询/下载、固定摘要、同会话两次追问，以及 SaaS 没有访问执行接口。模板检查另确认首轮和追问复用同一份数据 Worker Pod。它不证明本文的 TLS 镜像、PVC、ServiceAccount 和真实模型整条路径已跑通。
 
-整条路径的待补实跑是：在已验证的专用 Linux 集群，依次执行本文第 2–4 节，以真实 Responses 模型运行客户端，记录三个 Worker Job、三个实际 gVisor guest 身份及相同原生会话，检查三个回答与固定版本下载，再执行第 6 节。维护者另可用 `python3 tests/kubernetes/sandbox_provider_smoke.py --scenario text --output /absolute/new/evidence.json` 复验已有**合成模型**隔离文本流程；该脚本会自行建删专属 kind 集群，不是本文已有集群的部署命令。
+维护者的完整合成复验使用 `tests/kubernetes/first_task_smoke.py`，直接消费本起步包并自行建删专属 kind 集群；固定依赖、命令、真实检查和历史失败见[合成验收说明](first-task-acceptance-plan.md)。它验证了三个实际 Worker Job、三个 gVisor guest、原会话及原始 CSV 历史、98/31/129 三份业务答复和正常清理。
+
+部署者仍需在自己的已验证 Linux 集群，依次执行本文第 2–4 节，以自己的真实 Responses 模型运行客户端，记录三个 Worker Job、三个实际 gVisor guest 身份及相同原生会话，检查三个回答与固定版本下载，再执行第 6 节。合成复验不会读取你的模型密钥，也不证明真实模型的答案质量。
