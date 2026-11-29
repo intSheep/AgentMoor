@@ -12,7 +12,7 @@ import (
 	"github.com/intSheep/AgentMoor/internal/task"
 )
 
-var supported = []string{"claude-code", "codex", "gemini-cli", "opencode", "pi"}
+var supported = []string{"claude-code", "codex", "gemini-cli", "kimi", "opencode", "pi"}
 
 func command[T any](t *testing.T, args ...string) T {
 	t.Helper()
@@ -49,6 +49,7 @@ func TestFixtureCommands(t *testing.T) {
 		{"claude-code", ".claude/", ".claude/skills/greeting/SKILL.md"},
 		{"codex", ".codex/", ".agents/skills/greeting/SKILL.md"},
 		{"gemini-cli", ".gemini/", ".gemini/skills/greeting/SKILL.md"},
+		{"kimi", ".kimi-code/", ".kimi-code/skills/greeting/SKILL.md"},
 		{"opencode", ".opencode/", ".opencode/skills/greeting/SKILL.md"},
 		{"pi", ".pi/", ".pi/skills/greeting/SKILL.md"},
 	} {
@@ -80,7 +81,7 @@ func TestSharedSkillDirectory(t *testing.T) {
 	if matches := command[[]match](t, "detect", dir); matches == nil || len(matches) != 0 {
 		t.Fatalf("unexpected matches from shared markers: %v", matches)
 	}
-	for _, id := range []string{"codex", "gemini-cli", "opencode", "pi"} {
+	for _, id := range []string{"codex", "gemini-cli", "kimi", "opencode", "pi"} {
 		skills := command[[]adapter.SkillRef](t, "skills", id, dir)
 		if !slices.Equal(skills, []adapter.SkillRef{{Manifest: ".agents/skills/shared/SKILL.md"}}) {
 			t.Fatalf("%s skills = %v", id, skills)

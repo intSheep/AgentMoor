@@ -71,6 +71,41 @@ def pi_bundle(architecture):
     Path("/usr/local/bin/pi").symlink_to(executable)
 
 
+def kimi_bundle(architecture):
+    # Kimi Code 2.8.1's complete standalone bundle contains one executable.
+    # It is distinct from both the archived Python kimi-cli and Desktop.
+    digests = {
+        "arm64": "1951e624991a9497405f4a49de84b039ce13c83cfbc28d64ebf7df8d92fff7cc",
+        "x64": "5d6fc22fc49b4c4a1cfc8d61e3fe7ae64a247636dea73796029840e1cbb7efdb",
+    }
+    url = ("https://github.com/MoonshotAI/kimi-code/releases/download/"
+           f"%40moonshot-ai/kimi-code%402.8.1/kimi-code-linux-{architecture}.tar.gz")
+    with tempfile.TemporaryFile() as archive, urllib.request.urlopen(url, timeout=120) as response:
+        size = 0
+        while chunk := response.read(1 << 20):
+            size += len(chunk)
+            if size > 256 << 20:
+                raise ValueError("Kimi archive exceeds download bound")
+            archive.write(chunk)
+        archive.seek(0)
+        if hashlib.file_digest(archive, "sha256").hexdigest() != digests[architecture]:
+            raise ValueError("Kimi package checksum mismatch")
+        archive.seek(0)
+        with tarfile.open(fileobj=archive, mode="r:gz") as tar:
+            members = tar.getmembers()
+            if (len(members) != 1 or members[0].name != "kimi" or not members[0].isfile()
+                    or members[0].size > 512 << 20):
+                raise ValueError("unexpected Kimi standalone bundle")
+            destination = Path("/opt/kimi-code")
+            destination.mkdir(parents=True, exist_ok=False)
+            tar.extractall(destination, filter="data")
+    executable = destination / "kimi"
+    if executable.is_symlink() or not executable.is_file():
+        raise ValueError("Kimi executable must be a regular file")
+    executable.chmod(0o755)
+    Path("/usr/local/bin/kimi").symlink_to(executable)
+
+
 arch = {"aarch64": "arm64", "x86_64": "x64"}[platform.machine()]
 
 agent = sys.argv[1]
@@ -114,6 +149,9 @@ elif agent == "gemini-cli":
     sys.exit(0)
 elif agent == "pi":
     pi_bundle(arch)
+    sys.exit(0)
+elif agent == "kimi":
+    kimi_bundle(arch)
     sys.exit(0)
 else:
     raise ValueError(agent)

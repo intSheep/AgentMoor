@@ -13,6 +13,8 @@
 
 2026-11-28 扩展到 Pi 时，核对的是迁移后官方 `earendil-works/pi` 的固定 `v1.7.0`。其独立 Linux/macOS 发行包包含原生模块与资源，按官方摘要校验并保留完整目录。原生 v3 JSONL 的 header 给出 ID 与工作目录，显式 `--session` 加载原文件；跨 Pod 需要稳定的工作区路径。项目 `.pi/skills/` 与共享 `.agents/skills/` 属于资产来源，只有专属 `.pi/` 作为工作区识别证据。首批以关闭自动扩展和工具的文本模式接入，共用流程不增加 Pi 专属分支。[固定发行](https://github.com/earendil-works/pi/releases/tag/v1.7.0) · [原生会话格式](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/session-format.md) · [实现与验收](pi-adapter.md)
 
+2026-11-29 的 Kimi 接入选择维护中的 `MoonshotAI/kimi-code` CLI `2.8.1`，不使用已归档旧实现。新版会话恢复包含绑定的 Agent 配置与 durable 事件，因此资产保留整树，执行前另验证当前支持的固定文本配置。恢复相对 bucket/session 路径让原生 CLI 自行定位，不由共用 Core 计算目录哈希。完整成功以本轮 wire、原生 ID 与回答一致性判断，保留上游可选状态摘要缺失的真实诊断。[固定发行与源码](https://github.com/MoonshotAI/kimi-code/releases/tag/%40moonshot-ai/kimi-code%402.8.1) · [适配说明](kimi-adapter.md)
+
 ## 各运行时有什么差异
 
 | 运行时 | 项目 Skill 发现范围 | 会话接入 |
