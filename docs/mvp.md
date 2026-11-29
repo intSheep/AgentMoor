@@ -55,6 +55,16 @@ Pi 固定原生版本仍为 1.7.0，adapter 升为 0.2.0，新增文件任务和
 
 同一实现的完整六 CLI 矩阵通过 24 组检查、12 次新 Pod 追问和全部取消；自有节点、六个临时 tag 与 24 个构建容器独立核实已清理。401 成员原始归档逐项核对摘要与安全路径，保留本机反例、修复复核、实际 provider 与矩阵的各自来源，模型仍为合成端点。[完整证据及原始归档](evidence/opencode-gvisor-execution-2026-11-29.json)
 
+### 2026-11-29：Claude Code 0.4.0 强隔离
+
+固定 CLI 2.1.330 新增原生 Messages 模型网关、文件工具及单个显式 Skill plugin。源码 `15becb10f7e3f9512b6ec783e1571b902b48d56d` 的 macOS ARM64 标准原生往返、Go 文件/Skill 六轮 HOME 销毁恢复、正确 CA 与错误 CA 零 HTTP 对照均通过。原始 JSONL 在原生执行前验证、冻结；逐字节前缀和 stdout/持久消息对应检查，独立 foreign parent/额外 assistant 分支反例现均拒绝。
+
+同源码真实 `PROVIDER_SCENARIO=all` 通过：14 个 gVisor guest，文件、Skill、文本各三轮新 Pod 同 UUID；取消约 1.591 秒，精确 UID 丢失/恢复、原 UUID 幂等及缺 pin 失败无成功资产/checkpoint。三份 Skill proof 覆盖九个私有路径、凭据环境、EROFS 和控制面端口超时拒绝。实际 Pod/CRI/Sentry 与物理清理全部核对，自有节点和临时标签独立清理，原有集群不变。
+
+本轮为 Linux ARM64 参考运行时、SQLite/本地对象及脚本 Messages 模型；Linux x64 仅固定官方摘要。多个 pins、远程服务端工具及未捕获协议扩展明确拒绝，不声称真实模型质量、生产 HA、任意逃逸或实等十五分钟自然到期。[Claude 配置与复验](claude-adapter.md)
+
+同源码 Codex、OpenCode 隔离全场景回归各通过 14 个实际 guest，三协议合计 42 个；完整六 CLI 受信文本矩阵通过 24 组公开 HTTP 检查、12 次新 Pod 追问及全部取消。四个成功验收使用的专属集群与镜像标签、矩阵的 15 个构建容器均独立确认清理；首次构建失败的集群另有清理记录。构建 cache restore 重试、Codex 首次依赖下载 EOF 及原失败来源保持，不混写为应用成功。[全部来源及公开归档](evidence/claude-gvisor-execution-2026-11-29.json)
+
 ## PRD 验收对应表
 
 | 条目 | 已实现行为 | 复验入口 |

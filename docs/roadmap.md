@@ -33,7 +33,7 @@ P1 的资产生命周期、冻结发布重试、历史引用保护和可选增�
 
 ## 2026-11-29：Agent 隔离覆盖与真实使用
 
-[INT-102](https://linear.app/intsheep/issue/INT-102) 按 Pi、OpenCode、Claude Code、Gemini CLI、Kimi Code 逐项扩展不可信执行，每项独立验收、PR、合并后继续。Pi 已通过并合并；[OpenCode](opencode-adapter.md) 的源码 `7d0cb51` 已完成 14 个真实 gVisor guest 全场景及完整六 CLI 回归，交付记录随 PR 更新。未完成的适配器继续拒绝隔离执行。真实模型按既定安排后补，普通文本矩阵不能代替 gVisor 证据。
+[INT-102](https://linear.app/intsheep/issue/INT-102) 按 Pi、OpenCode、Claude Code、Gemini CLI、Kimi Code 逐项扩展不可信执行，每项独立验收、PR、合并后继续。Pi、OpenCode 已通过并合并；[Claude Code](claude-adapter.md) 的源码 `15becb1` 已完成自身及 Codex/OpenCode 共 42 个真实 gVisor guest、完整六 CLI 回归和独立清理，交付记录随 PR 更新。未完成的适配器继续拒绝隔离执行。真实模型按既定安排后补，普通文本矩阵不能代替 gVisor 证据。
 
 从实际集成者视角补三项需求：[INT-105](https://linear.app/intsheep/issue/INT-105) 已合并清晰的 checkpoint 未就绪原因；[INT-104](https://linear.app/intsheep/issue/INT-104) 正实际演练从部署到三轮公开任务的起步包，并修复首用发现的构建、日志与接线问题；[INT-112](https://linear.app/intsheep/issue/INT-112) 将验证修改项目、执行原生测试和跨 Pod 继续修复，不能用报告脚本替代代码开发验收。
 

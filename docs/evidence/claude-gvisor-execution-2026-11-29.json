@@ -1,0 +1,2469 @@
+{
+  "schema": "agentmoor.claude-gvisor-execution-evidence.v1",
+  "date": "2026-11-29",
+  "status": "passed",
+  "source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+  "adapter": "claude-code",
+  "adapter_version": "0.4.0",
+  "fixed_native_version": "2.1.330",
+  "model_protocol": "messages.v1",
+  "local_validation": {
+    "mac_arm64": true,
+    "exact_final_source_checks": [
+      "fresh make fmt with final source alignment receipt",
+      "make check",
+      "make demo",
+      "standard native_roundtrip",
+      "actual Go adapter file+Skill each initial+two restores with properTLS/wrongCA zeroHTTP"
+    ],
+    "real_model_key_used": false,
+    "ordinary_local_execution_is_not_gvisor": true,
+    "exact_source_manifest": "raw/local-checks-15becb1.json",
+    "historical_fmt": "raw/historical-precommit-fmt.log; earlier precommit/c9/rebase execution, not source-stamped15becb1",
+    "fresh_fmt_receipt": "raw/final-fmt-source-alignment-15becb1.json"
+  },
+  "runtime_acceptance": {
+    "status": "passed",
+    "source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+    "adapter": "claude-code",
+    "adapter_version": "0.4.0",
+    "fixed_native_version": "2.1.330",
+    "model_protocol": "messages.v1",
+    "fixture_model": "claude-sonnet-4-6",
+    "real_model_key_used": false,
+    "raw_member": "raw/provider-claude-all-15becb1.json",
+    "log_member": "raw/provider-claude-all-15becb1.log",
+    "completed_all_exit_code": 0,
+    "scenarios": [
+      "file",
+      "skill",
+      "text"
+    ],
+    "actual_gvisor_guest_count": 14,
+    "actual_cri_sentry_image_bound_to_unique_uid": 14,
+    "guest_stop_and_deletion_receipts_verified": 14,
+    "native_task_run_count_per_guest": 1,
+    "native_rlimit_nproc": [
+      64,
+      64
+    ],
+    "three_fresh_guests_per_scenario": true,
+    "same_original_session_restored_twice_per_scenario": true,
+    "skill_script_proofs": 3,
+    "private_paths_unreadable_per_skill_proof": 9,
+    "skill_v1_remains_pinned_after_v2_head": true,
+    "skill_probe_sha256": "152e35f8cd77b2e8f7cef169b7f38fce6cfc29484efa114649668f94958d6815",
+    "cancel_seconds": 1.591,
+    "old_checkpoint_preserved_after_cancel_and_loss": true,
+    "missing_pin": {
+      "state": "failed",
+      "success_assets": 0,
+      "checkpoint_created": false,
+      "native_tool_failure_observed": true
+    },
+    "guest_loss": "Exact-UID active deletion; failed turn, two original-UUID replays without replacement, new-UUID recovery; not 900-second expiry.",
+    "text": {
+      "file_tool": false,
+      "pins": false,
+      "same_original_native_session": true,
+      "original_business_data_and_confirmation_recalled": true,
+      "immutable_downloads_rechecked": 11
+    },
+    "fixture_hashes_match_final": 16,
+    "guest_image": "docker.io/library/agentmoor-provider@sha256:f08f91b574969c7e61ecc72dbc1fefc5cc71f3d832adf41bd1e05fb0b80d1e04",
+    "tls_chain": {
+      "ca_private_key_mounted": false,
+      "root_ca_sha256": "53e5716d8e477eed3fea6b3f5cea3390853edcd59bd7688f3d745e05bb8d5afa",
+      "server_leaf_ca": false,
+      "server_leaf_sha256": "77c18b10e4b65c3195c1b9d8a77ec64a9e9fa931d0f253c2afcee5668a710355",
+      "sslserver_chain_verified": true
+    },
+    "observer_errors": 0,
+    "owned_cleanup_all_true": true,
+    "cache_restore_recovery": {
+      "failed_log_sha256": "0f3cd8d0a2893d17878d058d804738eab9629584f15d47a11bfccc5f1cf1a476",
+      "first_exit_code": 1,
+      "retry": "same build without cache hints"
+    },
+    "cache_restore_recovery_scope": "Legacy Docker dependency cache image restore failed before task execution. Retained first failed build log/hash and same fixed build retry without cache hints. Not an application/native task failure."
+  },
+  "full_six_matrix": {
+    "status": "passed",
+    "source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+    "command": "env -u AGENT make test-k8s",
+    "exit_code": 0,
+    "raw_member": "raw/full-six-15becb1.json",
+    "log_member": "raw/full-six-15becb1.log",
+    "adapters": [
+      "codex",
+      "gemini-cli",
+      "opencode",
+      "claude-code",
+      "pi",
+      "kimi"
+    ],
+    "saas_checks": 24,
+    "fresh_pod_followups": 12,
+    "native_cancellation_seconds": {
+      "codex": 3.8,
+      "gemini-cli": 3.1,
+      "opencode": 3.0,
+      "claude-code": 3.8,
+      "pi": 3.0,
+      "kimi": 3.8
+    },
+    "scope": "Ordinary trusted synthetic Kubernetes text regression, distinct from 42 isolated gVisor application guests."
+  },
+  "cleanup": {
+    "claude_all": {
+      "status": "passed",
+      "independent_receipt": "raw/provider-claude-independent-cleanup.json",
+      "owned_cluster": "agentmoor-cb3cea54e76f",
+      "owned_node_and_3_run_tags_and_outside_fixture_absent": true,
+      "three_original_node_ids_unchanged": true,
+      "retained_dependency_cache": {
+        "contains_run_secrets": false,
+        "contains_test_ca": false,
+        "image_id": "sha256:fa1964851689663deb0a3c246c57649c8a12f134be5a354e49bdeb6fbfbf7246",
+        "reference": "agentmoor-validation-cache:provider-claude-2.1.330",
+        "retained": true
+      },
+      "auditor_scope": "Saved independent root observations checked only; no live queries by auditor."
+    },
+    "codex_all_r2": {
+      "status": "passed",
+      "independent_receipt": "raw/regression-r2-codex-cleanup.json",
+      "owned_cluster": "agentmoor-ce0c37c015bb",
+      "owned_node_3tags_outside_absent": true,
+      "three_original_node_ids_unchanged": true,
+      "retained_dependency_cache": {
+        "contains_run_secrets": false,
+        "contains_test_ca": false,
+        "image_id": "sha256:608254e5eaded93fe7c38d21373ba443cbb7f07ede783dc4a3677267b6c51ab4",
+        "reference": "agentmoor-validation-cache:provider-codex-0.171-alpha.13",
+        "retained": true
+      }
+    },
+    "opencode_all_r2": {
+      "status": "passed",
+      "independent_receipt": "raw/regression-r2-opencode-cleanup.json",
+      "owned_cluster": "agentmoor-cb9dc4e4755c",
+      "owned_node_3tags_outside_absent": true,
+      "three_original_node_ids_unchanged": true,
+      "retained_dependency_cache": {
+        "contains_run_secrets": false,
+        "contains_test_ca": false,
+        "image_id": "sha256:05b4ffd77b0e2b3c3c3c6798627b7f1d36b838c7d252f773c9f60061fd8a25fe",
+        "reference": "agentmoor-validation-cache:provider-opencode-1.19.6",
+        "retained": true
+      }
+    },
+    "full_six": {
+      "status": "passed",
+      "owned_cluster": "agentmoor-8e5daafd6dd8",
+      "owned_node_absent": true,
+      "owned_tags_absent": [
+        "agentmoor-contract:agentmoor-8e5daafd6dd8-codex",
+        "agentmoor-contract:agentmoor-8e5daafd6dd8-gemini-cli",
+        "agentmoor-contract:agentmoor-8e5daafd6dd8-opencode",
+        "agentmoor-contract:agentmoor-8e5daafd6dd8-claude-code",
+        "agentmoor-contract:agentmoor-8e5daafd6dd8-pi",
+        "agentmoor-contract:agentmoor-8e5daafd6dd8-kimi"
+      ],
+      "owned_build_containers_absent": 15,
+      "exact_build_ids_from_log": [
+        "059be24768ae",
+        "0ceed6b0a356",
+        "1c1f329a3e6d",
+        "2d316784893a",
+        "323f5542746a",
+        "381ebcb5fa63",
+        "4c5e12fd2b03",
+        "5d81dde3cb15",
+        "78dac1d5c24f",
+        "7f001b782c39",
+        "7fc544ca712f",
+        "c9e599c1739d",
+        "cbeda343d610",
+        "ea37d1f61c46",
+        "ee8737c50395"
+      ],
+      "manual_build_container_removals": 0,
+      "postacceptance_snapshot": "raw/postacceptance-owned-final.json",
+      "nine_public_dependency_caches_retained": true,
+      "three_original_nodes_unchanged": true,
+      "receipt": "raw/full-six-15becb1.json"
+    }
+  },
+  "source_binding": {
+    "precommit_adapter_package_matches_final": {
+      "internal/adapters/claudecode/claudecode.go": true,
+      "internal/adapters/claudecode/claudecode_test.go": true,
+      "internal/adapters/claudecode/file.go": true,
+      "internal/adapters/claudecode/model.go": true,
+      "internal/adapters/claudecode/model_test.go": true,
+      "internal/adapters/claudecode/native_test.go": true,
+      "internal/adapters/claudecode/result.go": true,
+      "internal/adapters/claudecode/result_test.go": true,
+      "internal/adapters/claudecode/session.go": true,
+      "internal/adapters/claudecode/task.go": true,
+      "internal/adapters/claudecode/task_test.go": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/file-0-native.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/file-0-stdout.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/file-1-native.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/file-1-stdout.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/file-2-native.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/file-2-stdout.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/provenance.json": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/skill-0-native.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/skill-0-stdout.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/skill-1-native.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/skill-1-stdout.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/skill-2-native.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/skill-2-stdout.jsonl": true,
+      "internal/adapters/claudecode/testdata/native-2.1.330/tool-error-stdout.jsonl": true,
+      "internal/adapters/claudecode/turn.go": true
+    },
+    "independent_repair_review_matches_final": {
+      "internal/adapters/claudecode/result.go": true,
+      "internal/adapters/claudecode/result_test.go": true
+    },
+    "final_source_alignment": {
+      "receipt": "raw/final-fmt-source-alignment-15becb1.json",
+      "head": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "fmt_exit_code": 0,
+      "production_and_fixture_diff_from_actual_source": 0,
+      "earlier_fmt_is_same_execution": false
+    }
+  },
+  "source_snapshot_layout": {
+    "source/final-15becb1/": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+  },
+  "source_hash_only": [
+    {
+      "path": "source/final-15becb1/internal/guesttransport/transport_test.go",
+      "repository_path": "internal/guesttransport/transport_test.go",
+      "git_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "git_blob": "6031dc89f77944137834ab9dee6b5ff5e095a916",
+      "bytes": 28801,
+      "sha256": "268e335b5757eb98ac871da1aff11a373e80994390f4c7edbd873ad819ad6a4a",
+      "packed": false,
+      "reasons": [
+        "complete_sandbox_capability"
+      ]
+    }
+  ],
+  "raw_members": [
+    {
+      "path": "raw/historical-precommit-fmt.log",
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a",
+      "original_path": "/private/tmp/agentmoor-claude-fmt-20261129.log",
+      "original_bytes": 68,
+      "original_sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a",
+      "provenance": "Historical fmt from the earlier precommit/c9/rebase period, as clarified by root. It is not a source-stamped15becb1 invocation. Identical stdout/hash to fresh fmt does not establish the same execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/final-check-15becb1.log",
+      "bytes": 21451,
+      "sha256": "1411ef0ae635e0c65ff6fb0f0798349d3fa5e9c532c53bedf445cf540353f484",
+      "original_path": "/private/tmp/agentmoor-claude-check-15becb1-20261129.log",
+      "original_bytes": 21451,
+      "original_sha256": "1411ef0ae635e0c65ff6fb0f0798349d3fa5e9c532c53bedf445cf540353f484",
+      "provenance": "Root confirmed completed make check exit0 on exact final source.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/final-demo-15becb1.log",
+      "bytes": 10161,
+      "sha256": "41d6a7bbf6e6b277ed6e7c9d0a8f64673a7c8b3dd999b2f31f3ec2ce7d2cdfc6",
+      "original_path": "/private/tmp/agentmoor-claude-demo-15becb1-20261129.log",
+      "original_bytes": 10161,
+      "original_sha256": "41d6a7bbf6e6b277ed6e7c9d0a8f64673a7c8b3dd999b2f31f3ec2ce7d2cdfc6",
+      "provenance": "Root confirmed completed make demo exit0 on exact final source.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/final-standard-native-15becb1.log",
+      "bytes": 7035,
+      "sha256": "217ec7fb2c1a1e9acf8f8a46734fee7b6df35659f2a6cb94a64eb33456dce259",
+      "original_path": "/private/tmp/agentmoor-claude-formal-native-15becb1-20261129.log",
+      "original_bytes": 7035,
+      "original_sha256": "217ec7fb2c1a1e9acf8f8a46734fee7b6df35659f2a6cb94a64eb33456dce259",
+      "provenance": "Root confirmed completed standard native_roundtrip command exit0; trusted local synthetic, not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/final-go-native-15becb1.log",
+      "bytes": 1618,
+      "sha256": "503d02741f63cf83b9a2cdb02e8895d3a09769a964d9821385e03a37ff22ab80",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129.log",
+      "original_bytes": 1618,
+      "original_sha256": "503d02741f63cf83b9a2cdb02e8895d3a09769a964d9821385e03a37ff22ab80",
+      "provenance": "Root confirmed completed exact-source actual Go adapter six rounds + proper TLS/wrong-CA control exit0; ordinary local Mac, not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/historical-go-r1-helper-failure.log",
+      "bytes": 236,
+      "sha256": "856bd7802b4fd95878d2ab32ee60df9e510eba3d528c655db2541b945a5fe5bc",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129.log",
+      "original_bytes": 236,
+      "original_sha256": "856bd7802b4fd95878d2ab32ee60df9e510eba3d528c655db2541b945a5fe5bc",
+      "provenance": "Historical failed local helper launch. Root/author attributed r1/r2 to helper shebang issues; raw r1 log only reports runtime exit1. Not runtime acceptance.",
+      "derived": false
+    },
+    {
+      "path": "raw/historical-go-r2-helper-failure.log",
+      "bytes": 368,
+      "sha256": "26b77f4f4b0a978533979a2fe52cae3c3ace7769b1846e0783f625d637cc440d",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r2.log",
+      "original_bytes": 368,
+      "original_sha256": "26b77f4f4b0a978533979a2fe52cae3c3ace7769b1846e0783f625d637cc440d",
+      "provenance": "Historical helper capture-wrapper exec format/shebang failure; no successful Go/native acceptance.",
+      "derived": false
+    },
+    {
+      "path": "raw/historical-go-r3-before-review-fix.log",
+      "bytes": 1618,
+      "sha256": "fcb0625bc133a90b15c44efd651019674ef0eebd12b450e29635022ae75a76fa",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3.log",
+      "original_bytes": 1618,
+      "original_sha256": "fcb0625bc133a90b15c44efd651019674ef0eebd12b450e29635022ae75a76fa",
+      "provenance": "Earlier local six-round success before independent main-parent/extra-assistant review fixes; not final source or cluster execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/historical-go-r4-review-fixed.log",
+      "bytes": 1618,
+      "sha256": "a8e2286da68deefcc6e40ef9ac580f104f078daa9f2c298e39d799594414fd9f",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4.log",
+      "original_bytes": 1618,
+      "original_sha256": "a8e2286da68deefcc6e40ef9ac580f104f078daa9f2c298e39d799594414fd9f",
+      "provenance": "After both review fixes; adapter package source hashes bound through package freeze. Precommit local six-round control, not a final-commit rerun or gVisor.",
+      "derived": false
+    },
+    {
+      "path": "raw/historical-standard-native.log",
+      "bytes": 7031,
+      "sha256": "b1770171a7803134e1d95225c3df347ffcefe91554319fa36159e9b6c2ced535",
+      "original_path": "/private/tmp/agentmoor-claude-formal-native-initial-20261129.log",
+      "original_bytes": 7031,
+      "original_sha256": "b1770171a7803134e1d95225c3df347ffcefe91554319fa36159e9b6c2ced535",
+      "provenance": "Initial trusted standard native text roundtrip; preserve original precommit provenance.",
+      "derived": false
+    },
+    {
+      "path": "raw/cmd-binding-check.log",
+      "bytes": 56,
+      "sha256": "33e64f236989be96a3657a650174e0e11040b9eeb00d41d2b62ebe96ca2118cf",
+      "original_path": "/private/tmp/agentmoor-claude-cmd-binding-check-20261129.log",
+      "original_bytes": 56,
+      "original_sha256": "33e64f236989be96a3657a650174e0e11040b9eeb00d41d2b62ebe96ca2118cf",
+      "provenance": "Precommit command profile/binding unit control.",
+      "derived": false
+    },
+    {
+      "path": "raw/environment-final-check.log",
+      "bytes": 67,
+      "sha256": "a690999bd9d0b5956b87c5cf3d873eadc854ba2113992f646abe802a7155de6a",
+      "original_path": "/private/tmp/agentmoor-claude-environment-final-check-20261129.log",
+      "original_bytes": 67,
+      "original_sha256": "a690999bd9d0b5956b87c5cf3d873eadc854ba2113992f646abe802a7155de6a",
+      "provenance": "Precommit environment/typed guest unit control.",
+      "derived": false
+    },
+    {
+      "path": "raw/model-environment-check.log",
+      "bytes": 67,
+      "sha256": "a690999bd9d0b5956b87c5cf3d873eadc854ba2113992f646abe802a7155de6a",
+      "original_path": "/private/tmp/agentmoor-claude-model-environment-check-20261129.log",
+      "original_bytes": 67,
+      "original_sha256": "a690999bd9d0b5956b87c5cf3d873eadc854ba2113992f646abe802a7155de6a",
+      "provenance": "Precommit environment/typed guest unit control.",
+      "derived": false
+    },
+    {
+      "path": "raw/python-messages-fixture-check.log",
+      "bytes": 1957,
+      "sha256": "2c4caec1c58fe4c537a352e6f981cf5e7a9bf143364916495e4d3416210ddcd8",
+      "original_path": "/private/tmp/agentmoor-claude-messages-fixture-check-20261129.log",
+      "original_bytes": 1957,
+      "original_sha256": "2c4caec1c58fe4c537a352e6f981cf5e7a9bf143364916495e4d3416210ddcd8",
+      "provenance": "Precommit Python synthetic Messages fixture validation; no native or cluster execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/python-named-sse-check.log",
+      "bytes": 1957,
+      "sha256": "2c4caec1c58fe4c537a352e6f981cf5e7a9bf143364916495e4d3416210ddcd8",
+      "original_path": "/private/tmp/agentmoor-claude-named-sse-fixture-check-20261129.log",
+      "original_bytes": 1957,
+      "original_sha256": "2c4caec1c58fe4c537a352e6f981cf5e7a9bf143364916495e4d3416210ddcd8",
+      "provenance": "Precommit Python named SSE fixture validation.",
+      "derived": false
+    },
+    {
+      "path": "raw/python-native-oracle-check.log",
+      "bytes": 542,
+      "sha256": "84d8b6c49479377f8f892450b2aff3beb0f73fc8007abda9d79fa2884a90a986",
+      "original_path": "/private/tmp/agentmoor-claude-native-oracle-check-20261129.log",
+      "original_bytes": 542,
+      "original_sha256": "84d8b6c49479377f8f892450b2aff3beb0f73fc8007abda9d79fa2884a90a986",
+      "provenance": "Precommit Python actual native transcript oracle checks; no new native execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/python-native-oracle-review.json",
+      "bytes": 506,
+      "sha256": "423de2a23205c4b3a9c0071d23a770faab4610a60801f626211e64e540e4b4ae",
+      "original_path": "/private/tmp/agentmoor-claude-native-oracle-review-20261129.json",
+      "original_bytes": 506,
+      "original_sha256": "423de2a23205c4b3a9c0071d23a770faab4610a60801f626211e64e540e4b4ae",
+      "provenance": "Independent Python native transcript callback oracle repair review.",
+      "derived": false
+    },
+    {
+      "path": "raw/adapter-package-freeze.json",
+      "bytes": 13232,
+      "sha256": "634955cb27217280d4dd7f8f5d073b76529244b4210c24b30825cf34901d79a2",
+      "original_path": "/private/tmp/agentmoor-claude-package-freeze-20261129.json",
+      "original_bytes": 13232,
+      "original_sha256": "634955cb27217280d4dd7f8f5d073b76529244b4210c24b30825cf34901d79a2",
+      "provenance": "Precommit final adapter bytes/package manifest, r4 artifact hashes, local test provenance and historical attempts.",
+      "derived": false
+    },
+    {
+      "path": "raw/preacceptance-owned-baseline.json",
+      "bytes": 2174,
+      "sha256": "9406bd08ec88c6ccbe4b89e3ffd414367dc259a9d0af356e361f440152cf2efc",
+      "original_path": "/private/tmp/agentmoor-claude-preacceptance-owned-baseline-20261129.json",
+      "original_bytes": 2174,
+      "original_sha256": "9406bd08ec88c6ccbe4b89e3ffd414367dc259a9d0af356e361f440152cf2efc",
+      "provenance": "Root-owned resource baseline before production gVisor acceptance; not cleanup proof.",
+      "derived": false
+    },
+    {
+      "path": "raw/core/cmd-target.log",
+      "bytes": 56,
+      "sha256": "0684d70527059d789261e8b06369db83b001e95d10a3a8f049283e124ea48e07",
+      "original_path": "/private/tmp/agentmoor-claude-messages-core-20261129/cmd-target.log",
+      "original_bytes": 56,
+      "original_sha256": "0684d70527059d789261e8b06369db83b001e95d10a3a8f049283e124ea48e07",
+      "provenance": "Precommit core protocol validation. Initial target.log includes a concurrent adapter WIP compile failure; later cmd-target/race-final completed. Derived fixture follow-up has distinct provenance.",
+      "derived": false
+    },
+    {
+      "path": "raw/core/derived-fixture-evidence.json",
+      "bytes": 1208,
+      "sha256": "c1b048dc5934bc7e369ec57ad6327cee608e2722a61213496d821fe2f65870f3",
+      "original_path": "/private/tmp/agentmoor-claude-messages-core-20261129/derived-fixture-evidence.json",
+      "original_bytes": 1208,
+      "original_sha256": "c1b048dc5934bc7e369ec57ad6327cee608e2722a61213496d821fe2f65870f3",
+      "provenance": "Precommit core protocol validation. Initial target.log includes a concurrent adapter WIP compile failure; later cmd-target/race-final completed. Derived fixture follow-up has distinct provenance.",
+      "derived": false
+    },
+    {
+      "path": "raw/core/derived-fixture-test.log",
+      "bytes": 221,
+      "sha256": "f6d699acd044ab33ad46c8b7f887cfd2e4dbf411072a8e98c1374345cf8afd9d",
+      "original_path": "/private/tmp/agentmoor-claude-messages-core-20261129/derived-fixture-test.log",
+      "original_bytes": 221,
+      "original_sha256": "f6d699acd044ab33ad46c8b7f887cfd2e4dbf411072a8e98c1374345cf8afd9d",
+      "provenance": "Precommit core protocol validation. Initial target.log includes a concurrent adapter WIP compile failure; later cmd-target/race-final completed. Derived fixture follow-up has distinct provenance.",
+      "derived": false
+    },
+    {
+      "path": "raw/core/evidence.json",
+      "bytes": 4819,
+      "sha256": "32b68d5b3aee40dd6556e58d8ffcdaca8295cc30ce927a831e4ad2829b1390d6",
+      "original_path": "/private/tmp/agentmoor-claude-messages-core-20261129/evidence.json",
+      "original_bytes": 4819,
+      "original_sha256": "32b68d5b3aee40dd6556e58d8ffcdaca8295cc30ce927a831e4ad2829b1390d6",
+      "provenance": "Precommit core protocol validation. Initial target.log includes a concurrent adapter WIP compile failure; later cmd-target/race-final completed. Derived fixture follow-up has distinct provenance.",
+      "derived": false
+    },
+    {
+      "path": "raw/core/race-final.log",
+      "bytes": 168,
+      "sha256": "62a953fd651d00a982686f991fdfe30cba1eb40966e5ddf36a3695f836d01821",
+      "original_path": "/private/tmp/agentmoor-claude-messages-core-20261129/race-final.log",
+      "original_bytes": 168,
+      "original_sha256": "62a953fd651d00a982686f991fdfe30cba1eb40966e5ddf36a3695f836d01821",
+      "provenance": "Precommit core protocol validation. Initial target.log includes a concurrent adapter WIP compile failure; later cmd-target/race-final completed. Derived fixture follow-up has distinct provenance.",
+      "derived": false
+    },
+    {
+      "path": "raw/core/target.log",
+      "bytes": 505,
+      "sha256": "4e4770210dfcd9eb10c5cd1466933426063cad3b86a3351f8f2e4dabc70d55a0",
+      "original_path": "/private/tmp/agentmoor-claude-messages-core-20261129/target.log",
+      "original_bytes": 505,
+      "original_sha256": "4e4770210dfcd9eb10c5cd1466933426063cad3b86a3351f8f2e4dabc70d55a0",
+      "provenance": "Precommit core protocol validation. Initial target.log includes a concurrent adapter WIP compile failure; later cmd-target/race-final completed. Derived fixture follow-up has distinct provenance.",
+      "derived": false
+    },
+    {
+      "path": "raw/core/vet-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-messages-core-20261129/vet-final.log",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Precommit core protocol validation. Initial target.log includes a concurrent adapter WIP compile failure; later cmd-target/race-final completed. Derived fixture follow-up has distinct provenance.",
+      "derived": false
+    },
+    {
+      "path": "raw/review/evidence.json",
+      "bytes": 2647,
+      "sha256": "fb542cd0d250bf7b9146074d544d473ea5ea5d6bef4db584cf5d35544befa4ec",
+      "original_path": "/private/tmp/agentmoor-claude-adapter-review-20261129/evidence.json",
+      "original_bytes": 2647,
+      "original_sha256": "fb542cd0d250bf7b9146074d544d473ea5ea5d6bef4db584cf5d35544befa4ec",
+      "provenance": "Independent read-only main-session review and repaired-source recheck. Original acceptance-probe now exit1 means both counterexamples are rejected; positive regression tests exit0.",
+      "derived": false
+    },
+    {
+      "path": "raw/review/fix-recheck.json",
+      "bytes": 1608,
+      "sha256": "971c6956f5e3a380aa0e30b0e1376d2d468061b417a02a12d524d53eb0ede933",
+      "original_path": "/private/tmp/agentmoor-claude-adapter-review-20261129/fix-recheck.json",
+      "original_bytes": 1608,
+      "original_sha256": "971c6956f5e3a380aa0e30b0e1376d2d468061b417a02a12d524d53eb0ede933",
+      "provenance": "Independent read-only main-session review and repaired-source recheck. Original acceptance-probe now exit1 means both counterexamples are rejected; positive regression tests exit0.",
+      "derived": false
+    },
+    {
+      "path": "raw/review/fix-targets.log",
+      "bytes": 3946,
+      "sha256": "dc8068331fc98afa19bad93ec8dfe89164ba71926816a14d25237c9a76754c67",
+      "original_path": "/private/tmp/agentmoor-claude-adapter-review-20261129/fix-targets.log",
+      "original_bytes": 3946,
+      "original_sha256": "dc8068331fc98afa19bad93ec8dfe89164ba71926816a14d25237c9a76754c67",
+      "provenance": "Independent read-only main-session review and repaired-source recheck. Original acceptance-probe now exit1 means both counterexamples are rejected; positive regression tests exit0.",
+      "derived": false
+    },
+    {
+      "path": "raw/review/original-overlay-after-fix.log",
+      "bytes": 539,
+      "sha256": "be587ec79c5f3d3d50bcf3757c6d28e612cee81440f807cd04feeb348b14a045",
+      "original_path": "/private/tmp/agentmoor-claude-adapter-review-20261129/original-overlay-after-fix.log",
+      "original_bytes": 539,
+      "original_sha256": "be587ec79c5f3d3d50bcf3757c6d28e612cee81440f807cd04feeb348b14a045",
+      "provenance": "Independent read-only main-session review and repaired-source recheck. Original acceptance-probe now exit1 means both counterexamples are rejected; positive regression tests exit0.",
+      "derived": false
+    },
+    {
+      "path": "raw/review/review.log",
+      "bytes": 626,
+      "sha256": "067cf17da72c8b31cf66c0f802a3db5537ba4a4e767bb68215e9a37f5632c641",
+      "original_path": "/private/tmp/agentmoor-claude-adapter-review-20261129/review.log",
+      "original_bytes": 626,
+      "original_sha256": "067cf17da72c8b31cf66c0f802a3db5537ba4a4e767bb68215e9a37f5632c641",
+      "provenance": "Independent read-only main-session review and repaired-source recheck. Original acceptance-probe now exit1 means both counterexamples are rejected; positive regression tests exit0.",
+      "derived": false
+    },
+    {
+      "path": "audit/original-independent-review_test.go",
+      "bytes": 2096,
+      "sha256": "bb6f540b949e69927b4e4aa70494109394329355ed04f1fe485a6ca2e624c575",
+      "original_path": "/private/tmp/agentmoor-claude-adapter-review-20261129/review_test.go",
+      "original_bytes": 2096,
+      "original_sha256": "bb6f540b949e69927b4e4aa70494109394329355ed04f1fe485a6ca2e624c575",
+      "provenance": "Original independent in-memory counterexamples, unchanged after production repair; not a production test to commit.",
+      "derived": false
+    },
+    {
+      "path": "raw/official-mac-native-provenance.json",
+      "bytes": 824,
+      "sha256": "19ee761445dbffde7b238ffc62f78558151674fea0506809e8dccade590c83ac",
+      "original_path": "/private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/provenance.json",
+      "original_bytes": 824,
+      "original_sha256": "19ee761445dbffde7b238ffc62f78558151674fea0506809e8dccade590c83ac",
+      "provenance": "Fixed official Mac ARM64 Claude2.1.330 package/capture provenance. No downloaded package/binary or authentication values are packed.",
+      "derived": false
+    },
+    {
+      "path": "raw/official-mac-native-metadata.json",
+      "bytes": 2511,
+      "sha256": "49138876e00b8984e5049b9f8af3048ca04bcdcca4312d01db0b9914b3df20c0",
+      "original_path": "/private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/metadata.json",
+      "original_bytes": 2511,
+      "original_sha256": "49138876e00b8984e5049b9f8af3048ca04bcdcca4312d01db0b9914b3df20c0",
+      "provenance": "Fixed official Mac ARM64 Claude2.1.330 package/capture provenance. No downloaded package/binary or authentication values are packed.",
+      "derived": false
+    },
+    {
+      "path": "raw/native-probe-wire-index.json",
+      "bytes": 13465,
+      "sha256": "6a1b2c16b09a38fea217d256e48863dea7f198a4b597e930c9d903560ea0b310",
+      "original_path": "/private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/wire-index.json",
+      "original_bytes": 13465,
+      "original_sha256": "6a1b2c16b09a38fea217d256e48863dea7f198a4b597e930c9d903560ea0b310",
+      "provenance": "Fixed official Mac ARM64 Claude2.1.330 package/capture provenance. No downloaded package/binary or authentication values are packed.",
+      "derived": false
+    },
+    {
+      "path": "raw/native-probe-six-round-summary.json",
+      "bytes": 4588,
+      "sha256": "256d83f730501867bbdbb14885c979d8d34322333441d94bc0f1f1571e5fd96c",
+      "original_path": "/private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six-rounds-2b04a618/summary.json",
+      "original_bytes": 4588,
+      "original_sha256": "256d83f730501867bbdbb14885c979d8d34322333441d94bc0f1f1571e5fd96c",
+      "provenance": "Fixed official Mac ARM64 Claude2.1.330 package/capture provenance. No downloaded package/binary or authentication values are packed.",
+      "derived": false
+    },
+    {
+      "path": "audit/native-probe.py",
+      "bytes": 11142,
+      "sha256": "e85bf933b3ffdd4fa90d3ef31dece9b0afb77475b31c86c80700c19518907121",
+      "original_path": "/private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/probe.py",
+      "original_bytes": 11142,
+      "original_sha256": "e85bf933b3ffdd4fa90d3ef31dece9b0afb77475b31c86c80700c19518907121",
+      "provenance": "Synthetic local native probe source; generation of temporary delegated tokens does not embed their values.",
+      "derived": false
+    },
+    {
+      "path": "audit/native-six-rounds.py",
+      "bytes": 10122,
+      "sha256": "7c9457156eaf65e0dc02a35e84ea2fd15f520df7efd108ef97c1d2ba9588a51f",
+      "original_path": "/private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/six_rounds.py",
+      "original_bytes": 10122,
+      "original_sha256": "7c9457156eaf65e0dc02a35e84ea2fd15f520df7efd108ef97c1d2ba9588a51f",
+      "provenance": "Synthetic local native probe source; generation of temporary delegated tokens does not embed their values.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-0-native.jsonl",
+      "bytes": 5903,
+      "sha256": "5d4ecaa2c540df1dcf0074c4be6599145122c90c36c1b489f4778e3663cc2305",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-0-native.jsonl",
+      "original_bytes": 9503,
+      "original_sha256": "e5b1fc58c14d480bce2d942d7f9ae1d2b5ff23ef04fc373836cebc16c7b84479",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-0-report.txt",
+      "bytes": 109,
+      "sha256": "4c77162bd413716fcb26e4940f05820f540456d5c6c36786a2fa062c1387aae3",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-0-report.txt",
+      "original_bytes": 109,
+      "original_sha256": "4c77162bd413716fcb26e4940f05820f540456d5c6c36786a2fa062c1387aae3",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-0-request-0.body.json",
+      "bytes": 1491,
+      "sha256": "a582c14b0e02056d5e5a1c6a53a0bcf633565605952b05d50cf76cd0f4557e41",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-0-request-0.body.json",
+      "original_bytes": 1203,
+      "original_sha256": "d410e1ac4918a984749826529c4b7a3345f67e72bdd1af160f9253f6a8211a3c",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-0-request-1.body.json",
+      "bytes": 2073,
+      "sha256": "706184e5876b380972473c2b0b9a9e51cf64575b56c649f6f61cca8034f256ad",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-0-request-1.body.json",
+      "original_bytes": 1554,
+      "original_sha256": "84c0db0076f32ee52a65e56943f38996d6c6dad25598d4184a817a9cdc1bb31c",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-0-work-stdout.jsonl",
+      "bytes": 6895,
+      "sha256": "0bf60f74bfcae9bb14b85ac60d757ce6b6a5d16a9e2f289d8a0e983d91b9eaa6",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-0-work-stdout.jsonl",
+      "original_bytes": 6895,
+      "original_sha256": "0bf60f74bfcae9bb14b85ac60d757ce6b6a5d16a9e2f289d8a0e983d91b9eaa6",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-0-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-0-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-1-native.jsonl",
+      "bytes": 11032,
+      "sha256": "99ed8378090749f048904ca046ac7b493e3f06c3b8573fb2ae3315b85dc486a6",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-1-native.jsonl",
+      "original_bytes": 17938,
+      "original_sha256": "78e69aecc26d1aa9137dbd709beaf1f86d28a6609fa73619d970d46d7599b85a",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-1-report.txt",
+      "bytes": 108,
+      "sha256": "babeea131e6cf7f753e377199844ceab126e8d0511554c1e0e417f3ca2e07a99",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-1-report.txt",
+      "original_bytes": 108,
+      "original_sha256": "babeea131e6cf7f753e377199844ceab126e8d0511554c1e0e417f3ca2e07a99",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-1-request-0.body.json",
+      "bytes": 2459,
+      "sha256": "051f23760e6723aae88a1fe9191976ffa95065121e5a9b34a1ebd4f7ca10e644",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-1-request-0.body.json",
+      "original_bytes": 1790,
+      "original_sha256": "870cca5b57d010819222ee1fd34c2beb3398dbf298b63f2222af4c12670eeaee",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-1-request-1.body.json",
+      "bytes": 3039,
+      "sha256": "4a0e1a769d57a77ef607d03e5c3f72f328d28f59d45bc3338713e79b80757642",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-1-request-1.body.json",
+      "original_bytes": 2139,
+      "original_sha256": "e235debc940023d0d5da84cc115b920cd87106287986eeac3420c3dad739ebd1",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-1-work-stdout.jsonl",
+      "bytes": 6730,
+      "sha256": "c5f39701402569e3cee3ee873514b53074b7035360a636761a37d9ccb6650943",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-1-work-stdout.jsonl",
+      "original_bytes": 6730,
+      "original_sha256": "c5f39701402569e3cee3ee873514b53074b7035360a636761a37d9ccb6650943",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-1-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-1-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-2-native.jsonl",
+      "bytes": 16090,
+      "sha256": "44996731c3ef48af20f8009ae5f93bcef013e08f67c8a39dd7aa0c2a43070e1e",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-2-native.jsonl",
+      "original_bytes": 26522,
+      "original_sha256": "ed80260055e7fbf857369a77c205add2c8016e1fdbac09863acc2e6f35fb04b4",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-2-report.txt",
+      "bytes": 107,
+      "sha256": "e5b0259c5ec9a7ac206cffda1826a73817cfab841b75287bc28fd6cfedea462e",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-2-report.txt",
+      "original_bytes": 107,
+      "original_sha256": "e5b0259c5ec9a7ac206cffda1826a73817cfab841b75287bc28fd6cfedea462e",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-2-request-0.body.json",
+      "bytes": 3424,
+      "sha256": "213318feff930d6e907e1592366932e9050a5b3c29a6aa3220887f7d3d08cdc6",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-2-request-0.body.json",
+      "original_bytes": 2374,
+      "original_sha256": "3a397897b792c9c78a3a101e1ba2b42e62131a61fa55f66e2a1a5727121f6564",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-2-request-1.body.json",
+      "bytes": 4002,
+      "sha256": "7d7feabcd8f6f168dc9163d421600ee4717a649377807d0978d7413366f190bc",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-2-request-1.body.json",
+      "original_bytes": 2721,
+      "original_sha256": "0f8b6979bfe68365824e7936c9c888492131e79cf6a51da9333d6837c7771d5d",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/file-2-work-stdout.jsonl",
+      "bytes": 6697,
+      "sha256": "26652cb967e7645e24b4518226873314a202fc14e5e5a65ec1722a0003330045",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-2-work-stdout.jsonl",
+      "original_bytes": 6697,
+      "original_sha256": "26652cb967e7645e24b4518226873314a202fc14e5e5a65ec1722a0003330045",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/file-2-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/file-2-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-0-native.jsonl",
+      "bytes": 7854,
+      "sha256": "0a918da6f7b8bc6be90d40a28d95f3dad15406096b56a37358ca80258efb6fa4",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-0-native.jsonl",
+      "original_bytes": 12633,
+      "original_sha256": "c172f37b7f234b9fcf725b75f95464b2f445061ef5b9357dec0eac8034bc8b3e",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-0-report.txt",
+      "bytes": 176,
+      "sha256": "32867f86b28b5be0a9a101509f60a495fea0ba73d5cfc040e165d49f09b5b1cb",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-0-report.txt",
+      "original_bytes": 176,
+      "original_sha256": "32867f86b28b5be0a9a101509f60a495fea0ba73d5cfc040e165d49f09b5b1cb",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-0-request-0.body.json",
+      "bytes": 2194,
+      "sha256": "8900f74b189b6595f839fed4acb22bef463604a868e163d615f7781c2e031ba4",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-0-request-0.body.json",
+      "original_bytes": 1865,
+      "original_sha256": "f47c7f5ac01409919ce3e44b3410ba5a2db42eed3ddb03fe18b129e51eb6e871",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-0-request-1.body.json",
+      "bytes": 2991,
+      "sha256": "b5f853e6b4bc451d0680146f7f49038cbdb3cfc41a08c3bd28025844f6668325",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-0-request-1.body.json",
+      "original_bytes": 2368,
+      "original_sha256": "dd8fb3ffc8acfd1bcd9b566aa33f159b96e7f308f9b8d81c869dbaff00938c43",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-0-work-stdout.jsonl",
+      "bytes": 7203,
+      "sha256": "4f3dc89b726ebf7affa5ffbdbd93ddd34ece17d93e63216cd4b85c0ce0e980d7",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-0-work-stdout.jsonl",
+      "original_bytes": 7203,
+      "original_sha256": "4f3dc89b726ebf7affa5ffbdbd93ddd34ece17d93e63216cd4b85c0ce0e980d7",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-0-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-0-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-1-native.jsonl",
+      "bytes": 14876,
+      "sha256": "e59f49ae74c78a2c22164d00e479216e0e56b9a81e80c09f18faf9f7075fbffa",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-1-native.jsonl",
+      "original_bytes": 24026,
+      "original_sha256": "fa7793b39e8f0f40737f57c9497613b412ca47c3acc6576455194a11615bf198",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-1-report.txt",
+      "bytes": 175,
+      "sha256": "8185524877edbc64f23c7bee11278987d5c0294f644f2808a1d0ca392d8fc7b2",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-1-report.txt",
+      "original_bytes": 175,
+      "original_sha256": "8185524877edbc64f23c7bee11278987d5c0294f644f2808a1d0ca392d8fc7b2",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-1-request-0.body.json",
+      "bytes": 4024,
+      "sha256": "418b87f35b60838c070930a5f39c02694d4ee034c77ebfbc027495d1ba3f00ac",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-1-request-0.body.json",
+      "original_bytes": 3209,
+      "original_sha256": "3eb04f4b5474b64097ec7cff08288336c9e934726ba718c508f95ebb505f36e7",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-1-request-1.body.json",
+      "bytes": 4819,
+      "sha256": "9bed2ae3047e12ef386f351b5c3d65a763b3a997628ed5552862a18a042a47f3",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-1-request-1.body.json",
+      "original_bytes": 3710,
+      "original_sha256": "f87843d893fb4f2b05dbcb881b277248f88f7ad3f5ae33385ab04e6143e796bf",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-1-work-stdout.jsonl",
+      "bytes": 7200,
+      "sha256": "dcd50e6f64248c54f535fef0730f46c1937cad263a7782370913316b4230d4c0",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-1-work-stdout.jsonl",
+      "original_bytes": 7200,
+      "original_sha256": "dcd50e6f64248c54f535fef0730f46c1937cad263a7782370913316b4230d4c0",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-1-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-1-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-2-native.jsonl",
+      "bytes": 21899,
+      "sha256": "045f181695b43aa008c39b7b7d47f9fd231410acf06fedba5cfed96dcc7e5550",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-2-native.jsonl",
+      "original_bytes": 35648,
+      "original_sha256": "cc80a360ffca493f02bc4fb64149bba1bb74ed5cdd3b6810f17f870732c8b437",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-2-report.txt",
+      "bytes": 174,
+      "sha256": "c70228310f93f7debdded5874f9ce062a55eeea72e99beb994bfa6d4c98f89af",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-2-report.txt",
+      "original_bytes": 174,
+      "original_sha256": "c70228310f93f7debdded5874f9ce062a55eeea72e99beb994bfa6d4c98f89af",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-2-request-0.body.json",
+      "bytes": 5850,
+      "sha256": "cfc790adca5ba5cbdd24d0d388a6f9350e9532b4c96c61c8f1d860560b7b2f28",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-2-request-0.body.json",
+      "original_bytes": 4549,
+      "original_sha256": "4d304b6a205477b944031755f46fe3f789a71b468a9969419baf2b7f98a5ff08",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-2-request-1.body.json",
+      "bytes": 6643,
+      "sha256": "03f58cc71aef13f5ddf538ba56870afee9e32f252e0f9e6e205835235fba36bf",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-2-request-1.body.json",
+      "original_bytes": 5048,
+      "original_sha256": "e9bac8647856c0768bd291c96e8ece43769baadd8362255bcf86ed9b4a57e831",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-2-work-stdout.jsonl",
+      "bytes": 7167,
+      "sha256": "9e1b200f2be42ac0ded688db1d749a85423b8f0793250a054c67869dd0b03138",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-2-work-stdout.jsonl",
+      "original_bytes": 7167,
+      "original_sha256": "9e1b200f2be42ac0ded688db1d749a85423b8f0793250a054c67869dd0b03138",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/skill-2-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/skill-2-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/wrong-work-stdout.jsonl",
+      "bytes": 6267,
+      "sha256": "8654008cabad7e533040f577cd45aff64b3bc1f2136cfb47b2914df4fb017f04",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/wrong-work-stdout.jsonl",
+      "original_bytes": 6267,
+      "original_sha256": "8654008cabad7e533040f577cd45aff64b3bc1f2136cfb47b2914df4fb017f04",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim. Wrong CA model proof, no HTTP requests added.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r3-before-review/wrong-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r3/wrong-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Earlier pre-review implementation, local Mac only. No final source or gVisor claim. Wrong CA model proof, no HTTP requests added.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-0-native.jsonl",
+      "bytes": 5903,
+      "sha256": "b1e30760dfe1b5ea754475053ad70027893515607cb39be49ae471249cffd65a",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-0-native.jsonl",
+      "original_bytes": 9503,
+      "original_sha256": "5fb41a41745ec46d9114c94f7f44891f1d756f629438c701a27345f6ab002b16",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-0-report.txt",
+      "bytes": 109,
+      "sha256": "4c77162bd413716fcb26e4940f05820f540456d5c6c36786a2fa062c1387aae3",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-0-report.txt",
+      "original_bytes": 109,
+      "original_sha256": "4c77162bd413716fcb26e4940f05820f540456d5c6c36786a2fa062c1387aae3",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-0-request-0.body.json",
+      "bytes": 1491,
+      "sha256": "7713ea2257620207e59b8bd98fc4e72c47074b14b92b683de313a4a8197bc002",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-0-request-0.body.json",
+      "original_bytes": 1203,
+      "original_sha256": "3c2084b40a32a16f9787a25761ee5316dcbfd98cce90d53be97daa9e64eb59ac",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-0-request-1.body.json",
+      "bytes": 2073,
+      "sha256": "3e3e6fa4ad106d8e264ff787f567895c0aa223ee967c59fa92ce0cb5aec3b616",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-0-request-1.body.json",
+      "original_bytes": 1554,
+      "original_sha256": "3805906574e1e2fe2e3f3f1b21d1915bb41a7dec8f23b5236917c104eaa46a32",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-0-work-stdout.jsonl",
+      "bytes": 6895,
+      "sha256": "b9684bd0272d151895d5ca1620bebb8f4141ef1c77b13a5746351230880eb9de",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-0-work-stdout.jsonl",
+      "original_bytes": 6895,
+      "original_sha256": "b9684bd0272d151895d5ca1620bebb8f4141ef1c77b13a5746351230880eb9de",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-0-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-0-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-1-native.jsonl",
+      "bytes": 11032,
+      "sha256": "03e1f5938b00dc90b5eda46687371bad70178524ed544190b1b0bb22b15518bf",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-1-native.jsonl",
+      "original_bytes": 17936,
+      "original_sha256": "a6140fe640a24dfd8780ce1b684bf4c4980e953cf5f0f8f75b30682cc90eaff4",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-1-report.txt",
+      "bytes": 108,
+      "sha256": "babeea131e6cf7f753e377199844ceab126e8d0511554c1e0e417f3ca2e07a99",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-1-report.txt",
+      "original_bytes": 108,
+      "original_sha256": "babeea131e6cf7f753e377199844ceab126e8d0511554c1e0e417f3ca2e07a99",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-1-request-0.body.json",
+      "bytes": 2459,
+      "sha256": "59ba55abb6c16ac7460df6ad952d9b648b67a338e022bfa4ccf0125253fb62c3",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-1-request-0.body.json",
+      "original_bytes": 1790,
+      "original_sha256": "bfb2bfd1ea21b62482dbf86f415462ccf7ad76ac16f09072035fff37ab537353",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-1-request-1.body.json",
+      "bytes": 3039,
+      "sha256": "d364094ab632494b9b64a2d2bb6dc6f67a0f4019078482023a021266bbe78bbe",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-1-request-1.body.json",
+      "original_bytes": 2139,
+      "original_sha256": "13cf3f0f717705926dd009da75aa33b8b8fbe24de855a615c007108393ff8207",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-1-work-stdout.jsonl",
+      "bytes": 6730,
+      "sha256": "5a5108232d0026c275b0bb8707c255b7b775ad8b5816ec2d87135c43b3034dc7",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-1-work-stdout.jsonl",
+      "original_bytes": 6730,
+      "original_sha256": "5a5108232d0026c275b0bb8707c255b7b775ad8b5816ec2d87135c43b3034dc7",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-1-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-1-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-2-native.jsonl",
+      "bytes": 16090,
+      "sha256": "b0ed663cc578d9ab2725da1675410a3ca93c42b32abe874d4cacb868f1d98548",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-2-native.jsonl",
+      "original_bytes": 26519,
+      "original_sha256": "f9f36b483e0527c6e464a8b4970fe70019c3e11522bd63535c93df1f00352ddc",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-2-report.txt",
+      "bytes": 107,
+      "sha256": "e5b0259c5ec9a7ac206cffda1826a73817cfab841b75287bc28fd6cfedea462e",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-2-report.txt",
+      "original_bytes": 107,
+      "original_sha256": "e5b0259c5ec9a7ac206cffda1826a73817cfab841b75287bc28fd6cfedea462e",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-2-request-0.body.json",
+      "bytes": 3424,
+      "sha256": "c9d92789ccc05ef929add185eb1f91de4b464b3f3bce50362016871e00b25525",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-2-request-0.body.json",
+      "original_bytes": 2374,
+      "original_sha256": "245435d2e03e84bdfd4becd3307d4ead96d428eebeccd5760ec6bc69a8f00351",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-2-request-1.body.json",
+      "bytes": 4002,
+      "sha256": "31bc3f456e79466897858ff304022a7f1106f5ada6ae2807dc4bcb2bc6932ecc",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-2-request-1.body.json",
+      "original_bytes": 2721,
+      "original_sha256": "9bd2b998908689f597768df1a1bdf32be8124cd930ecc155f95d72771978aa58",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-2-work-stdout.jsonl",
+      "bytes": 6697,
+      "sha256": "fe507950aa84449bd22f7d9e3363261d6536d8bfd5d029beaa12ad70aab555df",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-2-work-stdout.jsonl",
+      "original_bytes": 6697,
+      "original_sha256": "fe507950aa84449bd22f7d9e3363261d6536d8bfd5d029beaa12ad70aab555df",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/file-2-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/file-2-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-0-native.jsonl",
+      "bytes": 7854,
+      "sha256": "54c74ee0a64fb84737f33466724d614a4cdbc7e0db75e2b6e69d68c9d39d4135",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-0-native.jsonl",
+      "original_bytes": 12633,
+      "original_sha256": "79a203b30618bc099fc6f5148b149f982658795ba24ba906ee348e0701362e65",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-0-report.txt",
+      "bytes": 176,
+      "sha256": "2e3e86cf18549f64fa350994909fc784c5790cfa975a4125f763eb47708f7bfb",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-0-report.txt",
+      "original_bytes": 176,
+      "original_sha256": "2e3e86cf18549f64fa350994909fc784c5790cfa975a4125f763eb47708f7bfb",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-0-request-0.body.json",
+      "bytes": 2194,
+      "sha256": "fab85cbe82e2541847b3c3161c9aa13a2000ddec0deaf654851aca0f988f4fe1",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-0-request-0.body.json",
+      "original_bytes": 1865,
+      "original_sha256": "090124c5610b9452ddaf7db7c431c27410780afb5825540373ce91c61bee6e1b",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-0-request-1.body.json",
+      "bytes": 2991,
+      "sha256": "9a32210297cf76d03c025d30391895d7c716229a30c3528992c031ab9a2fce37",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-0-request-1.body.json",
+      "original_bytes": 2368,
+      "original_sha256": "90cf2e16df98d18d0060241e44f004f89f77bdc46e81d57a915db562882b627e",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-0-work-stdout.jsonl",
+      "bytes": 7203,
+      "sha256": "40a732e6d68750927d9ceb22677a37c932cc7fde000d37c50247df65a12eb1e2",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-0-work-stdout.jsonl",
+      "original_bytes": 7203,
+      "original_sha256": "40a732e6d68750927d9ceb22677a37c932cc7fde000d37c50247df65a12eb1e2",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-0-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-0-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-1-native.jsonl",
+      "bytes": 14876,
+      "sha256": "184792520f2f6126db3d81c1eea187fae48424eca105eb3a373063e9dfc03741",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-1-native.jsonl",
+      "original_bytes": 24026,
+      "original_sha256": "8014d30cf628287561c569a09192724576641f4be5b3abe8107d549a75dc77f6",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-1-report.txt",
+      "bytes": 175,
+      "sha256": "fb1cb067cd340b05e05751ca5f09cffbf41ea32b285807ebb25b3a790dd20502",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-1-report.txt",
+      "original_bytes": 175,
+      "original_sha256": "fb1cb067cd340b05e05751ca5f09cffbf41ea32b285807ebb25b3a790dd20502",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-1-request-0.body.json",
+      "bytes": 4024,
+      "sha256": "71f90e070803d3f3bae7091c6d06d2a4fb0eaaa01a8eeda2c8bfc80787f4842f",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-1-request-0.body.json",
+      "original_bytes": 3209,
+      "original_sha256": "a95d440459189e1716680d1aff107f2bf268254ba2063317951b96771b551814",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-1-request-1.body.json",
+      "bytes": 4819,
+      "sha256": "1e84ebaf014f4f51b898bdb86865ec5f6a82cfa6acdd5f8f4a48c4a9baa01285",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-1-request-1.body.json",
+      "original_bytes": 3710,
+      "original_sha256": "75e5ed629b5ff918e1390f1876ba24c821b6fb89d9452ab90bd69fe921966653",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-1-work-stdout.jsonl",
+      "bytes": 7200,
+      "sha256": "2738c2432d44e05a9ef04926c683aebebde72723c428e3ef7f5ef038049dd073",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-1-work-stdout.jsonl",
+      "original_bytes": 7200,
+      "original_sha256": "2738c2432d44e05a9ef04926c683aebebde72723c428e3ef7f5ef038049dd073",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-1-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-1-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-2-native.jsonl",
+      "bytes": 21899,
+      "sha256": "b9fad7e586165c045f76f24e435e97f6f971682c2e6ae88db2b11d9ac7661f5f",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-2-native.jsonl",
+      "original_bytes": 35648,
+      "original_sha256": "33d1ddfd9015dc4ca97357e6a3a24c7b7505702f5cc4994d07e391b2981e3a04",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-2-report.txt",
+      "bytes": 174,
+      "sha256": "780b396aaecb19af53220a155d7a97add7763e73729391362095a6f4ebbf3035",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-2-report.txt",
+      "original_bytes": 174,
+      "original_sha256": "780b396aaecb19af53220a155d7a97add7763e73729391362095a6f4ebbf3035",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-2-request-0.body.json",
+      "bytes": 5850,
+      "sha256": "16c512115c913b25f9f15e889b9d41e6d6cc7300b2954e467401601874ea4640",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-2-request-0.body.json",
+      "original_bytes": 4549,
+      "original_sha256": "fdfdf9ec10a2707a050a46605d342eb06021da375787393b93574b7e2b247045",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-2-request-1.body.json",
+      "bytes": 6643,
+      "sha256": "77bb9d3408e6d07ca856aef53abdb932c5ec5f7d9b7988aaaa0f5740ca36da10",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-2-request-1.body.json",
+      "original_bytes": 5048,
+      "original_sha256": "37a8297e371ae967334ed90c991f14200b6344cada96d5f68240ca4d9866602e",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": true,
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-2-work-stdout.jsonl",
+      "bytes": 7167,
+      "sha256": "9db354429db6395d2c8fa1fa70c5afe1cb033b2cb04a15a60d77379b6f906dbc",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-2-work-stdout.jsonl",
+      "original_bytes": 7167,
+      "original_sha256": "9db354429db6395d2c8fa1fa70c5afe1cb033b2cb04a15a60d77379b6f906dbc",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/skill-2-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/skill-2-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/wrong-work-stdout.jsonl",
+      "bytes": 6267,
+      "sha256": "f75d1bbaf91116b2a358b6b123bd3701b275d290359e2b21d49b04265d8bbbbf",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/wrong-work-stdout.jsonl",
+      "original_bytes": 6267,
+      "original_sha256": "f75d1bbaf91116b2a358b6b123bd3701b275d290359e2b21d49b04265d8bbbbf",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution. Wrong CA model proof, no HTTP requests added.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-r4-review-fixed/wrong-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-20261129-r4/wrong-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Review-fixed precommit package; bind source by package-freeze hashes, not as an exact-final execution. Wrong CA model proof, no HTTP requests added.",
+      "derived": false
+    },
+    {
+      "path": "raw/go-final-15becb1/file-0-native.jsonl",
+      "bytes": 5903,
+      "sha256": "1356b46b372c5070dfdb732bb933f0bb8a7e6c1022e55248a52f019f7cf1de23",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-0-native.jsonl",
+      "original_bytes": 9503,
+      "original_sha256": "bfcbf9c88b9f95a7a3fb808d6d7fd64e07c9b07074d0b50841c6017ee8668b16",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-0-report.txt",
+      "bytes": 109,
+      "sha256": "4c77162bd413716fcb26e4940f05820f540456d5c6c36786a2fa062c1387aae3",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-0-report.txt",
+      "original_bytes": 109,
+      "original_sha256": "4c77162bd413716fcb26e4940f05820f540456d5c6c36786a2fa062c1387aae3",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/file-0-request-0.body.json",
+      "bytes": 1491,
+      "sha256": "5e7836d4d42c1e76bd9462bdb228664c1bb7f6dbb99512cd53699f2deb7e7153",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-0-request-0.body.json",
+      "original_bytes": 1203,
+      "original_sha256": "ec37f30c04289141bb100d311bd1ba2e621923b2543c09fed0462e84a4d2e339",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-0-request-1.body.json",
+      "bytes": 2073,
+      "sha256": "9717faca006543a203f41c8ba61b2f1220b47c11dbcd7643c7bdf753fb30450e",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-0-request-1.body.json",
+      "original_bytes": 1554,
+      "original_sha256": "282daf16e5cd0ee82372c437e11e799d62b393838710f5c78b3419c741116048",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-0-work-stdout.jsonl",
+      "bytes": 6895,
+      "sha256": "461ddfe657f9a8053a4d6228892be81a1773ca6c90c1a2d820570dc00ab9f6f6",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-0-work-stdout.jsonl",
+      "original_bytes": 6895,
+      "original_sha256": "461ddfe657f9a8053a4d6228892be81a1773ca6c90c1a2d820570dc00ab9f6f6",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/file-0-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-0-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/file-1-native.jsonl",
+      "bytes": 11032,
+      "sha256": "ce51c3171f3ba00600878ee9f60792cf4268ac789ebe1d81b82a16f899d398e0",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-1-native.jsonl",
+      "original_bytes": 17937,
+      "original_sha256": "8d4c07ccfd9c2c2a4936c6623c0aecfe6786e67cf19c3b287fc04a9ad01d095d",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-1-report.txt",
+      "bytes": 108,
+      "sha256": "babeea131e6cf7f753e377199844ceab126e8d0511554c1e0e417f3ca2e07a99",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-1-report.txt",
+      "original_bytes": 108,
+      "original_sha256": "babeea131e6cf7f753e377199844ceab126e8d0511554c1e0e417f3ca2e07a99",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/file-1-request-0.body.json",
+      "bytes": 2459,
+      "sha256": "c11616a429b7ce0a377d28579b70ddd70221aaa248ae54fc62173283a8fe0e04",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-1-request-0.body.json",
+      "original_bytes": 1790,
+      "original_sha256": "90c2715617d5625df5d6f469b0be54642e004047679e14de95eff937c09793f9",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-1-request-1.body.json",
+      "bytes": 3039,
+      "sha256": "6ea8b3b0681163ba4e0e722f260b479aea29c52e611b6ad14ffe1bbed28cdaad",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-1-request-1.body.json",
+      "original_bytes": 2139,
+      "original_sha256": "2fa05550e75525550b9fda9917f20c2d583c10024b625872ac2c8d1cb673112a",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-1-work-stdout.jsonl",
+      "bytes": 6730,
+      "sha256": "bad4ce0e2a9032690ed689171ab4cdf296570bffcbb1ed0563c1a089dfd9cc5e",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-1-work-stdout.jsonl",
+      "original_bytes": 6730,
+      "original_sha256": "bad4ce0e2a9032690ed689171ab4cdf296570bffcbb1ed0563c1a089dfd9cc5e",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/file-1-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-1-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/file-2-native.jsonl",
+      "bytes": 16090,
+      "sha256": "e684418aa76e01c8cad4b38bd7d703e67f518c88ce36908c1a0b0808bda7fd58",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-2-native.jsonl",
+      "original_bytes": 26521,
+      "original_sha256": "6f9a70791b94e4b46dc71ece2016f4ec1966e29e8e76d48a35eb4f986482114e",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-2-report.txt",
+      "bytes": 107,
+      "sha256": "e5b0259c5ec9a7ac206cffda1826a73817cfab841b75287bc28fd6cfedea462e",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-2-report.txt",
+      "original_bytes": 107,
+      "original_sha256": "e5b0259c5ec9a7ac206cffda1826a73817cfab841b75287bc28fd6cfedea462e",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/file-2-request-0.body.json",
+      "bytes": 3424,
+      "sha256": "30bd03535d98c284ff6fd596c16ba4f98929cdebb22c0752b1286290e02ce7a4",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-2-request-0.body.json",
+      "original_bytes": 2374,
+      "original_sha256": "be71244f87f226d1e2818e8831a452b02a00ea0730b5968825989a70511a2396",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-2-request-1.body.json",
+      "bytes": 4002,
+      "sha256": "1ccc2149381815b1036f44fbb43d8d4023a1346ded4ad521e2a559eaaf4db0c4",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-2-request-1.body.json",
+      "original_bytes": 2721,
+      "original_sha256": "c4c7c766d8c4e9bacc4803a1141b494ccf8f06b4a6724489f7a6cb37f80973d3",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/file-2-work-stdout.jsonl",
+      "bytes": 6697,
+      "sha256": "42631cc0cd5e1eefc2acbd056871d1f7b052f9da75bed5cf37276b4397a07369",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-2-work-stdout.jsonl",
+      "original_bytes": 6697,
+      "original_sha256": "42631cc0cd5e1eefc2acbd056871d1f7b052f9da75bed5cf37276b4397a07369",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/file-2-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/file-2-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-0-native.jsonl",
+      "bytes": 7854,
+      "sha256": "0e540db4f557f369c5d4684aaa0c807e8543626082ec485531beb29f2851842d",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-0-native.jsonl",
+      "original_bytes": 12633,
+      "original_sha256": "14a9867d7198f3b7e6ef646a48fdf917fdc7229f45c928415f002ef69fd73778",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-0-report.txt",
+      "bytes": 176,
+      "sha256": "3fc8938c8a85b55f5e06a173095170ff82a85013030b494fff0d9dde74947f05",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-0-report.txt",
+      "original_bytes": 176,
+      "original_sha256": "3fc8938c8a85b55f5e06a173095170ff82a85013030b494fff0d9dde74947f05",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-0-request-0.body.json",
+      "bytes": 2194,
+      "sha256": "286b5c7bcff169bb2f02e563f132a326947460baea0afa78036bf3aef8b21529",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-0-request-0.body.json",
+      "original_bytes": 1865,
+      "original_sha256": "8cbc80b912d8c4a4adf3f5b5475a455f469db5094079c765fa1e49a7dbb48d3d",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-0-request-1.body.json",
+      "bytes": 2991,
+      "sha256": "10127e1d7b97382aff8155f210fa19ba3346821f960514939739c392ffa83a94",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-0-request-1.body.json",
+      "original_bytes": 2368,
+      "original_sha256": "98527c1cfd5b2688f51a594d00f242d267a98fd54db4a35ed523bf7c04d6df1c",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-0-work-stdout.jsonl",
+      "bytes": 7203,
+      "sha256": "a8d83b496d16827f9a21ef5f657fa3cd4ecca9e59f8d89b33c1c52cb26d530ec",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-0-work-stdout.jsonl",
+      "original_bytes": 7203,
+      "original_sha256": "a8d83b496d16827f9a21ef5f657fa3cd4ecca9e59f8d89b33c1c52cb26d530ec",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-0-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-0-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-1-native.jsonl",
+      "bytes": 14876,
+      "sha256": "89656949ef857b9a129fe5a0cc570938f447c80b2571fda133b1ffbbe3bd94c1",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-1-native.jsonl",
+      "original_bytes": 24026,
+      "original_sha256": "c6810048020b02f2363f0a2a0261b0ccdb9f320092a8330f29e87a615ca685d1",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-1-report.txt",
+      "bytes": 175,
+      "sha256": "0a12045aa0d2f08e9543fd3431f2906890e34d5bcb1c19093b5865544a507e16",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-1-report.txt",
+      "original_bytes": 175,
+      "original_sha256": "0a12045aa0d2f08e9543fd3431f2906890e34d5bcb1c19093b5865544a507e16",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-1-request-0.body.json",
+      "bytes": 4024,
+      "sha256": "037bb3729e7a86757c614fb5ccb0908921dcc476d672ba11ed29c857e28c1cd1",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-1-request-0.body.json",
+      "original_bytes": 3209,
+      "original_sha256": "0cead95e329fbdd6bad6fbb061f7dd087aeb824252cdb59bfd7457d01afd078a",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-1-request-1.body.json",
+      "bytes": 4819,
+      "sha256": "160b0451f61b5386e818330b63ce35756e50d96ee325516c60c9182be444f612",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-1-request-1.body.json",
+      "original_bytes": 3710,
+      "original_sha256": "9a5ba0c725b78c189ad42f1dc250b6b9e91cf56fa934de0e3b40552c89efbeaa",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-1-work-stdout.jsonl",
+      "bytes": 7200,
+      "sha256": "58a7ee43713828b2c2dfba33e90400e05e441266277d1e8a2558a6d854230038",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-1-work-stdout.jsonl",
+      "original_bytes": 7200,
+      "original_sha256": "58a7ee43713828b2c2dfba33e90400e05e441266277d1e8a2558a6d854230038",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-1-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-1-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-2-native.jsonl",
+      "bytes": 21899,
+      "sha256": "8c6858801b4ae5fa4335d0669ab867293be23a3f0843687971309bd9fdc12933",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-2-native.jsonl",
+      "original_bytes": 35648,
+      "original_sha256": "825b29a9823d1deba68811ce5cf560d166e215644caff3558f63ba332dd47d8f",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-2-report.txt",
+      "bytes": 174,
+      "sha256": "94fb34b90550c11285aabf51f00bf2a39d85d489229c92eaa4fc5bb6d8b85599",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-2-report.txt",
+      "original_bytes": 174,
+      "original_sha256": "94fb34b90550c11285aabf51f00bf2a39d85d489229c92eaa4fc5bb6d8b85599",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-2-request-0.body.json",
+      "bytes": 5850,
+      "sha256": "9a9ca93549a1fc9012da6e310ff1fbe51ed074e4463690312e35155377305460",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-2-request-0.body.json",
+      "original_bytes": 4549,
+      "original_sha256": "422d19d80b1539be855c032f42e5836071b247e0fb1ebd782f962063819ff8e8",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-2-request-1.body.json",
+      "bytes": 6643,
+      "sha256": "d51725b7a55b2fca37733088042dc294c441c1f798f58d35aab5e7541c9ce5dd",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-2-request-1.body.json",
+      "original_bytes": 5048,
+      "original_sha256": "a15171ef36a7b110acf5e4337abb0163aa9b2f4e74522e8e412c7ff9cc9217db",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": true,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "transformation": "Replace native system prose or reduce non-message opaque records; retain native role/tool/Skill content. Original bytes stay unchanged externally. Not raw replay. Temporary allocation path strings were not normalized."
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-2-work-stdout.jsonl",
+      "bytes": 7167,
+      "sha256": "5f046afa11aabe7fa833c39aa30cd36253eb801539c4a01e95429a785e046491",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-2-work-stdout.jsonl",
+      "original_bytes": 7167,
+      "original_sha256": "5f046afa11aabe7fa833c39aa30cd36253eb801539c4a01e95429a785e046491",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/skill-2-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/skill-2-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/wrong-work-stdout.jsonl",
+      "bytes": 6267,
+      "sha256": "3b9534c82b1e2ea72c618f595e919bee2e556e18457d6ffb9dfc4ceaf304c93d",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/wrong-work-stdout.jsonl",
+      "original_bytes": 6267,
+      "original_sha256": "3b9534c82b1e2ea72c618f595e919bee2e556e18457d6ffb9dfc4ceaf304c93d",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor. Wrong CA model proof, no HTTP requests added.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/go-final-15becb1/wrong-work-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/private/tmp/agentmoor-claude-go-native-15becb1-20261129/wrong-work-stderr.txt",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "Root-confirmed exact15becb1 local actual Go adapter six rounds, proper TLS and wrong CA; not gVisor. Wrong CA model proof, no HTTP requests added.",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d"
+    },
+    {
+      "path": "raw/provider-claude-all-15becb1.json",
+      "original_path": "/private/tmp/agentmoor-claude-gvisor-all-15becb1-20261129.json",
+      "bytes": 1073517,
+      "sha256": "fddc5c5fa2d19fc8cd192001a1bfa2153c5cba8d01d446797f67e4a030d3d5c0",
+      "original_sha256": "fddc5c5fa2d19fc8cd192001a1bfa2153c5cba8d01d446797f67e4a030d3d5c0",
+      "original_bytes": 1073517,
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Completed actual Claude ALL, root confirmed exit0. Original bytes preserved; no native/container/cluster command run by this auditor."
+    },
+    {
+      "path": "raw/provider-claude-all-15becb1.log",
+      "original_path": "/private/tmp/agentmoor-claude-gvisor-all-15becb1-20261129.log",
+      "bytes": 117379,
+      "sha256": "61dd42928b68c0527208667cb9c1c43cf3d92350cd0c47d45dcfb0d4ec6b64bf",
+      "original_sha256": "61dd42928b68c0527208667cb9c1c43cf3d92350cd0c47d45dcfb0d4ec6b64bf",
+      "original_bytes": 117379,
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Completed actual Claude ALL log, includes original legacy Docker cache restore failure and fixed-build retry without cache hints. Original bytes preserved; no native/container/cluster command run by this auditor."
+    },
+    {
+      "path": "raw/provider-claude-independent-cleanup.json",
+      "original_path": "/private/tmp/agentmoor-claude-gvisor-independent-cleanup-15becb1-20261129.json",
+      "bytes": 1531,
+      "sha256": "30be7980e8612b76a9290689f6f28237a6ac0797abba9e8cd45b7cea0d8df408",
+      "original_sha256": "30be7980e8612b76a9290689f6f28237a6ac0797abba9e8cd45b7cea0d8df408",
+      "original_bytes": 1531,
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Independent root-owned cluster/node/3tags/outside cleanup receipt; auditor reads saved receipt only. Original bytes preserved; no native/container/cluster command run by this auditor."
+    },
+    {
+      "path": "raw/local-checks-15becb1.json",
+      "original_path": "/private/tmp/agentmoor-claude-local-checks-15becb1-20261129.json",
+      "bytes": 1328,
+      "sha256": "cd83f1c0d4fb54e165ca92e4e263d68036b39d097eecc2c6e60502837a885f10",
+      "original_sha256": "cd83f1c0d4fb54e165ca92e4e263d68036b39d097eecc2c6e60502837a885f10",
+      "original_bytes": 1328,
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root local checks receipt: check/demo/standard native/Go six-round entries are exact15becb1. Its earlier fmt entry is historical, clarified and superseded by the separately retained fresh final-source alignment receipt; original receipt bytes remain unchanged."
+    },
+    {
+      "path": "raw/provider-claude-owned-in-run-baseline.json",
+      "original_path": "/private/tmp/agentmoor-claude-gvisor-owned-baseline-15becb1-20261129.json",
+      "bytes": 2555,
+      "sha256": "a6b4656a940d7ac855942f96834c71d9b07ed6c5118fb62a61656f2a302fef1f",
+      "original_sha256": "a6b4656a940d7ac855942f96834c71d9b07ed6c5118fb62a61656f2a302fef1f",
+      "original_bytes": 2555,
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Completed in-run ownership snapshot provided by root; not a final cleanup observation. Original bytes preserved; no native/container/cluster command run by this auditor."
+    },
+    {
+      "path": "raw/regression-r1-codex-build-failed.derived.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-codex-all-15becb1-20261129.json",
+      "original_bytes": 205791,
+      "original_sha256": "c769d408988f8aa5b25668754b91fa9c47c995a6eeda3b51e9693679a0c36c88",
+      "bytes": 205205,
+      "sha256": "21cdd2ca43286234ca131ca22a0d13321632e3820ffcc761e629a6558242be7c",
+      "derived": true,
+      "signed_download_query_redactions": 1,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-confirmed completed regression pipeline r1; official public Go module download failed during Codex image build, before any application guest. This is neither core/protocol failure nor acceptance pass. Temporary storage.googleapis.com signed download query removed only from public derivative; original path/module/EOF failure and cleanup preserved."
+    },
+    {
+      "path": "raw/regression-r1-codex-build-failed.derived.log",
+      "original_path": "/private/tmp/agentmoor-claude-regression-codex-all-15becb1-20261129.log",
+      "original_bytes": 7576,
+      "original_sha256": "168052e03e377ea33f362480a6724ab21691af9d3f329f1616452ee0da1fa944",
+      "bytes": 7120,
+      "sha256": "376bf18bdcff8ddb7777d24828901e45528d568454ce85a627bc2ab63c7185bc",
+      "derived": true,
+      "signed_download_query_redactions": 1,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-confirmed completed regression pipeline r1; official public Go module download failed during Codex image build, before any application guest. This is neither core/protocol failure nor acceptance pass. Temporary storage.googleapis.com signed download query removed only from public derivative; original path/module/EOF failure and cleanup preserved."
+    },
+    {
+      "path": "raw/regression-r1-codex-independent-cleanup.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-codex-all-15becb1-20261129-cleanup.json",
+      "original_bytes": 1279,
+      "original_sha256": "b67c723eb370511f7e2205c9bab195c4f36ee6ddd4eba8fbe113ecedb7df704d",
+      "bytes": 1279,
+      "sha256": "b67c723eb370511f7e2205c9bab195c4f36ee6ddd4eba8fbe113ecedb7df704d",
+      "derived": false,
+      "signed_download_query_redactions": 0,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-confirmed completed regression pipeline r1; official public Go module download failed during Codex image build, before any application guest. This is neither core/protocol failure nor acceptance pass. Temporary storage.googleapis.com signed download query removed only from public derivative; original path/module/EOF failure and cleanup preserved."
+    },
+    {
+      "path": "raw/regression-r2-codex-all-15becb1.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-codex-all-r2-15becb1-20261129.json",
+      "bytes": 1071086,
+      "sha256": "72dc3f3430567527705dd9152c551b86586ddd28dfd4896fc6ca2908e3ca064e",
+      "original_bytes": 1071086,
+      "original_sha256": "72dc3f3430567527705dd9152c551b86586ddd28dfd4896fc6ca2908e3ca064e",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Completed Codex Responses ALL r2, root confirmed exit0. Application acceptance separate from retained r1 dependency failure. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/regression-r2-codex-all-15becb1.log",
+      "original_path": "/private/tmp/agentmoor-claude-regression-codex-all-r2-15becb1-20261129.log",
+      "bytes": 114969,
+      "sha256": "0a79dc43a12c978bfe38face77215b1ed6f7eb9c43c0341fd3d1773301cd68bc",
+      "original_bytes": 114969,
+      "original_sha256": "0a79dc43a12c978bfe38face77215b1ed6f7eb9c43c0341fd3d1773301cd68bc",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Completed Codex ALL r2 log. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/regression-r2-codex-baseline.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-codex-all-r2-15becb1-20261129-baseline.json",
+      "bytes": 2340,
+      "sha256": "9a561b538716a668cc9c447594e28ff806a1e1b3e756ce0fa7097006c45a29bb",
+      "original_bytes": 2340,
+      "original_sha256": "9a561b538716a668cc9c447594e28ff806a1e1b3e756ce0fa7097006c45a29bb",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-owned baseline for Codex r2; saved observation only. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/regression-r2-codex-cleanup.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-codex-all-r2-15becb1-20261129-cleanup.json",
+      "bytes": 1537,
+      "sha256": "37795cd7d7bd80e82bd0dedfea57f879ba038e5c6015bdb4a5713992ae40e180",
+      "original_bytes": 1537,
+      "original_sha256": "37795cd7d7bd80e82bd0dedfea57f879ba038e5c6015bdb4a5713992ae40e180",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Independent root cleanup of completed Codex r2; no live query by auditor. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/dependency-prewarm-codex-15becb1.log",
+      "original_path": "/private/tmp/agentmoor-claude-codex-cache-prewarm-15becb1-20261129.log",
+      "bytes": 2987,
+      "sha256": "c7ac5af3b8894d4c4754aaa0f4b3d5ea555a84bd9fd173b82f04ce8faa92a785",
+      "original_bytes": 2987,
+      "original_sha256": "c7ac5af3b8894d4c4754aaa0f4b3d5ea555a84bd9fd173b82f04ce8faa92a785",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-confirmed completed no-cache-hint dependency prewarm, same exact Dockerfile and pinned versions as final source; not application acceptance. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/dependency-prewarm-opencode-15becb1.log",
+      "original_path": "/private/tmp/agentmoor-claude-opencode-cache-prewarm-15becb1-20261129.log",
+      "bytes": 2744,
+      "sha256": "dfbdbda744bc1e361780216692578d57d0fe7079da26ab2c500aaa0e137f798e",
+      "original_bytes": 2744,
+      "original_sha256": "dfbdbda744bc1e361780216692578d57d0fe7079da26ab2c500aaa0e137f798e",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-confirmed completed no-cache-hint dependency prewarm, same exact Dockerfile and pinned versions; not application acceptance. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/regression-r1-owned-failed-build-cleanup.json",
+      "original_path": "/private/tmp/agentmoor-claude-codex-r1-owned-failed-build-cleanup-20261129.json",
+      "bytes": 357,
+      "sha256": "47ef3471cb98a7523cf3f136153c657de6c21a2279fde381cb64fa85d1587e3c",
+      "original_bytes": 357,
+      "original_sha256": "47ef3471cb98a7523cf3f136153c657de6c21a2279fde381cb64fa85d1587e3c",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Exact recorded r1 failed-build container inspection/removal and absence receipt; no unknown resources touched. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/regression-r2-opencode-all-15becb1.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-opencode-all-r2-15becb1-20261129.json",
+      "bytes": 1071578,
+      "sha256": "aa37ff46b4a6fbd95ddda86af1a76f51e5fd5519878d77edd19187ab8e8fff05",
+      "original_bytes": 1071578,
+      "original_sha256": "aa37ff46b4a6fbd95ddda86af1a76f51e5fd5519878d77edd19187ab8e8fff05",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Completed OpenCode Chat ALL r2, root confirmed exit0. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/regression-r2-opencode-all-15becb1.log",
+      "original_path": "/private/tmp/agentmoor-claude-regression-opencode-all-r2-15becb1-20261129.log",
+      "bytes": 115409,
+      "sha256": "46bbbccaaca300023fe079961ef356ae76f74a1d4f9882ae948367ce1496e47f",
+      "original_bytes": 115409,
+      "original_sha256": "46bbbccaaca300023fe079961ef356ae76f74a1d4f9882ae948367ce1496e47f",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Completed OpenCode Chat ALL r2 log. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/regression-r2-opencode-baseline.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-opencode-all-r2-15becb1-20261129-baseline.json",
+      "bytes": 2340,
+      "sha256": "3a957b701de74e1a91e5d6e33ac0fe4df57de16923d9d4cc8f8d593dd15c0faf",
+      "original_bytes": 2340,
+      "original_sha256": "3a957b701de74e1a91e5d6e33ac0fe4df57de16923d9d4cc8f8d593dd15c0faf",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-owned baseline for OpenCode r2; saved observation only. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/regression-r2-opencode-cleanup.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-opencode-all-r2-15becb1-20261129-cleanup.json",
+      "bytes": 1532,
+      "sha256": "e9694900efff4a7af9aa343d140dfe8f88f6dc3ba8de50624a071aa904c11f71",
+      "original_bytes": 1532,
+      "original_sha256": "e9694900efff4a7af9aa343d140dfe8f88f6dc3ba8de50624a071aa904c11f71",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Independent root cleanup of completed OpenCode r2; no live query by auditor. Original bytes retained after known-pattern scan."
+    },
+    {
+      "path": "raw/full-six-15becb1.json",
+      "original_path": "/private/tmp/agentmoor-claude-full-six-evidence-15becb1-20261129.json",
+      "bytes": 1969,
+      "sha256": "5923f382a955a4947fa3cc7e5ad60503bbe924d87e3ca5314a3c565d1bfcbc01",
+      "original_bytes": 1969,
+      "original_sha256": "5923f382a955a4947fa3cc7e5ad60503bbe924d87e3ca5314a3c565d1bfcbc01",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-confirmed completed ordinary six-Agent trusted text regression and independent owned cleanup receipt. Not six isolated providers."
+    },
+    {
+      "path": "raw/full-six-15becb1.log",
+      "original_path": "/private/tmp/agentmoor-claude-full-six-15becb1-20261129.log",
+      "bytes": 21509,
+      "sha256": "b114b49d3c0f99edb1fd2fd1a40cee85703e6670f1ee859ff8858403a27c17aa",
+      "original_bytes": 21509,
+      "original_sha256": "b114b49d3c0f99edb1fd2fd1a40cee85703e6670f1ee859ff8858403a27c17aa",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Exact completed full-six log, SHA bound to root receipt. 24 SaaS checks/12 new follow-up Pods; no arbitrary untrusted-code claim."
+    },
+    {
+      "path": "raw/full-six-owned-baseline.json",
+      "original_path": "/private/tmp/agentmoor-claude-full-six-15becb1-20261129-baseline.json",
+      "bytes": 2340,
+      "sha256": "6c2f244f41e015f19b44ed8ebea5c2733fce3cc8c1f814b8e66d8459440c0614",
+      "original_bytes": 2340,
+      "original_sha256": "6c2f244f41e015f19b44ed8ebea5c2733fce3cc8c1f814b8e66d8459440c0614",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-saved owned baseline checked with final independent cleanup receipt."
+    },
+    {
+      "path": "raw/completed-regression-pipeline.json",
+      "original_path": "/private/tmp/agentmoor-claude-regression-pipeline-r2-15becb1-20261129.json",
+      "bytes": 1697,
+      "sha256": "299cd1c9ce5b0ec44389a3a1e80ae765674006f06ebc7e10768cc67ae2cd28f7",
+      "original_bytes": 1697,
+      "original_sha256": "299cd1c9ce5b0ec44389a3a1e80ae765674006f06ebc7e10768cc67ae2cd28f7",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-confirmed completed r2 pipeline receipt; individual provider/full-six evidence remains separately bound."
+    },
+    {
+      "path": "raw/completed-regression-pipeline.log",
+      "original_path": "/private/tmp/agentmoor-claude-regression-pipeline-r2-15becb1-20261129.log",
+      "bytes": 1116,
+      "sha256": "dab21de6881c4c873409990cfbedf61d29bb154c6d9e9dc82eb996b3d065e5de",
+      "original_bytes": 1116,
+      "original_sha256": "dab21de6881c4c873409990cfbedf61d29bb154c6d9e9dc82eb996b3d065e5de",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-confirmed completed r2 pipeline stdout; Codex/OpenCode/full-six each exit0 in separately retained receipt."
+    },
+    {
+      "path": "raw/postacceptance-owned-final.json",
+      "original_path": "/private/tmp/agentmoor-claude-postacceptance-owned-final-20261129.json",
+      "bytes": 2340,
+      "sha256": "91255987eee0676636aec5efd9232b8366ab3a88ac5489ddbadf1a8e3c8145ce",
+      "original_bytes": 2340,
+      "original_sha256": "91255987eee0676636aec5efd9232b8366ab3a88ac5489ddbadf1a8e3c8145ce",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Final root-saved independent owned-resource snapshot: exactly original3 clusters/node IDs and9 intentionally retained public-dependency caches; caches match post-prewarm full-six baseline."
+    },
+    {
+      "path": "audit/drivers/agentmoor-claude-regression-pipeline-r2-20261129.py",
+      "original_path": "/private/tmp/agentmoor-claude-regression-pipeline-r2-20261129.py",
+      "bytes": 2623,
+      "sha256": "658043139a9422be71d15ee12e0be1f25e3bf2c2014780693f388e00e7c16d59",
+      "original_bytes": 2623,
+      "original_sha256": "658043139a9422be71d15ee12e0be1f25e3bf2c2014780693f388e00e7c16d59",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-provided orchestration/independent verification source copied after completed runs. Not an independently time-stamped pre-run script snapshot; this auditor did not execute it."
+    },
+    {
+      "path": "audit/drivers/agentmoor-verify-full-six-20261129.py",
+      "original_path": "/private/tmp/agentmoor-verify-full-six-20261129.py",
+      "bytes": 3359,
+      "sha256": "cf8ef909c8eee27632a25639126792fd11e3f75577b271e93822d3fb438e8bb8",
+      "original_bytes": 3359,
+      "original_sha256": "cf8ef909c8eee27632a25639126792fd11e3f75577b271e93822d3fb438e8bb8",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-provided orchestration/independent verification source copied after completed runs. Not an independently time-stamped pre-run script snapshot; this auditor did not execute it."
+    },
+    {
+      "path": "audit/drivers/agentmoor-verify-provider-cleanup-20261129.py",
+      "original_path": "/private/tmp/agentmoor-verify-provider-cleanup-20261129.py",
+      "bytes": 1890,
+      "sha256": "4533df4c5441f4b00ebce7d341df5a8acb3c740eb4a8d410346c450bb4b0c750",
+      "original_bytes": 1890,
+      "original_sha256": "4533df4c5441f4b00ebce7d341df5a8acb3c740eb4a8d410346c450bb4b0c750",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-provided orchestration/independent verification source copied after completed runs. Not an independently time-stamped pre-run script snapshot; this auditor did not execute it."
+    },
+    {
+      "path": "audit/drivers/agentmoor-owned-snapshot-20261129.py",
+      "original_path": "/private/tmp/agentmoor-owned-snapshot-20261129.py",
+      "bytes": 1110,
+      "sha256": "09f8e53b2961937b27b45430a715acaac78d470029546c1ad27ba34efb9c6ae3",
+      "original_bytes": 1110,
+      "original_sha256": "09f8e53b2961937b27b45430a715acaac78d470029546c1ad27ba34efb9c6ae3",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Root-provided orchestration/independent verification source copied after completed runs. Not an independently time-stamped pre-run script snapshot; this auditor did not execute it."
+    },
+    {
+      "path": "raw/final-fmt-source-alignment-15becb1.json",
+      "original_path": "/private/tmp/agentmoor-claude-final-source-alignment-20261129.json",
+      "bytes": 446,
+      "sha256": "95d99ddd8c317b3da52289b2a4b18067d6a9065cd41afaf8214adaade854404d",
+      "original_bytes": 446,
+      "original_sha256": "95d99ddd8c317b3da52289b2a4b18067d6a9065cd41afaf8214adaade854404d",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Fresh root-confirmed make fmt exit0 at HEAD15becb1 and git diff --exit-code against cmd/internal/sdk/tests/Makefile/go.mod/go.sum exit0 after docs edits. Earlier precommit fmt remains separate."
+    },
+    {
+      "path": "raw/final-fmt-15becb1.log",
+      "original_path": "/private/tmp/agentmoor-claude-final-fmt-15becb1-20261129.log",
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a",
+      "original_bytes": 68,
+      "original_sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a",
+      "derived": false,
+      "execution_source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "provenance": "Fresh final-source make fmt output; explicitly bound by final-fmt-source-alignment receipt. Its stdout matches earlier fmt bytes but this is a distinct execution."
+    }
+  ],
+  "excluded_raw_candidates": [],
+  "allowlist": {
+    "included": [
+      "Only explicit completed named public logs, safe provenance, independent review source and derived body/native artifacts",
+      "Exact committed source blobs with old docs/evidence excluded",
+      "Safe non-secret protocol header metadata in already-derived committed Messages golden fixture"
+    ],
+    "excluded": [
+      "Any runtime TLS/CA/key directories, platform/model/storage credential files, capabilities, private HOME trees",
+      "Downloaded native archives/binaries and caches",
+      "Complete sandbox capability/private-key literals even in unrelated committed synthetic tests (hash-only)"
+    ]
+  },
+  "provenance_limits": [
+    "Historical r1/r2 are failed local helper launch attempts; r3 is before main-session review fixes; r4 is repaired precommit source bound by hashes, and only exact15becb1 final local log is called final-source execution.",
+    "No native built-in system prose from uncommitted raw request/opaque history records is published. Public derivatives retain source+derived hashes; they are not raw request replay.",
+    "Original stdout/native records are synthetic local trusted observations, not gVisor or live-provider proof. No true third-party human acceptance is claimed.",
+    "SDK aliases are an additive preview protocol change; this evidence does not publish a new SDK version or assert arbitrary model/API compatibility.",
+    "Native task counter=1 is for task executions; inspection/import/export control commands are outside that count.",
+    "Finite private-path/TCP probes and TLS/private-key-hash receipts do not prove arbitrary escape resistance, all destinations, HA, live model quality or Linux x64 execution.",
+    "Regression r1 Codex build failed fetching official github.com/klauspost/compress v1.19.2 before application guests; preserve this failed attempt separately from future r2. No protocol/application verdict is drawn. Public derivative removes only temporary signed dependency download query values.",
+    "Earlier fmt was precommit/c9/rebase, not a source-stamped15becb1 call. Fresh final make fmt and production/fixture alignment are separately receipted; identical stdout hashes do not merge their execution provenance.",
+    "All provider and full-six receipts were copied only after root explicitly confirmed completion/owned cleanup; no live Docker/native/Kubernetes commands were run by this evidence auditor.",
+    "Source snapshot is the tested15becb1 commit, including historical documentation at that commit; later evidence/document publication is not another tested implementation.",
+    "Original asset/native-byte and tool checks are asserted by frozen harness/actual callbacks. Full downloaded asset archives and trusted private mounts are not embedded in this finite public bundle."
+  ],
+  "manifest": {
+    "path": "manifest.json",
+    "sha256": "99687f1af0f576c43bf7ce3ffa52675344e67165e80daeff18831f90f0dd18d7",
+    "members": 640
+  },
+  "secret_scan": {
+    "complete_capability_private_key_provider_key_or_random_run_key_hits": 0,
+    "unsafe_raw_candidates_excluded": 0,
+    "hash_only_source_count": 1,
+    "archive_members_regular_unique_relative_paths": true,
+    "stage_copies_match_archive_members": true,
+    "known_key_capability_private_PEM_pattern_hits": 0
+  },
+  "regressions": {
+    "responses_codex_all": {
+      "status": "passed",
+      "source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "attempt": "r2",
+      "adapter": "codex",
+      "model_protocol": "responses.v1",
+      "native_version": "0.171.0-alpha.13",
+      "root_confirmed_exit_code": 0,
+      "actual_gvisor_guests": 14,
+      "unique_uid_cri_sentry_image_bindings_verified": 14,
+      "stop_deletion_receipts": 14,
+      "native_count_per_task": 1,
+      "rlimit_nproc": [
+        64,
+        64
+      ],
+      "same_session_three_new_guests_per_scenario": true,
+      "skill_proofs": 3,
+      "private_paths_per_proof": 9,
+      "skill_model_environment": {
+        "present": false,
+        "capability_length": 0,
+        "scope": "Codex MCP tool environment omits model credentials; absence is not shared-key exposure."
+      },
+      "cancel_seconds": 1.881,
+      "missing_pin_failed_native_tool_error_zero_assets_no_checkpoint": true,
+      "old_checkpoint_preserved_after_cancel_loss": true,
+      "fixture_hash_matches_final": 16,
+      "image": "docker.io/library/agentmoor-provider@sha256:debd2d79a68bd1ff2d0a0966450db7ad2293a416f4b6554c2d0b062aa8363065",
+      "independent_cleanup": "raw/regression-r2-codex-cleanup.json",
+      "owned_cluster": "agentmoor-ce0c37c015bb",
+      "owned_node_3tags_outside_absent": true,
+      "three_original_nodes_unchanged": true,
+      "raw_member": "raw/regression-r2-codex-all-15becb1.json",
+      "log_member": "raw/regression-r2-codex-all-15becb1.log",
+      "retained_dependency_cache": {
+        "contains_run_secrets": false,
+        "contains_test_ca": false,
+        "image_id": "sha256:608254e5eaded93fe7c38d21373ba443cbb7f07ede783dc4a3677267b6c51ab4",
+        "reference": "agentmoor-validation-cache:provider-codex-0.171-alpha.13",
+        "retained": true
+      }
+    },
+    "chat_opencode_all": {
+      "status": "passed",
+      "source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "attempt": "r2",
+      "adapter": "opencode",
+      "model_protocol": "chat-completions.v1",
+      "native_version": "1.19.6",
+      "root_confirmed_exit_code": 0,
+      "actual_gvisor_guests": 14,
+      "unique_uid_cri_sentry_image_bindings_verified": 14,
+      "stop_deletion_receipts": 14,
+      "native_count_per_task": 1,
+      "rlimit_nproc": [
+        64,
+        64
+      ],
+      "same_session_three_new_guests_per_scenario": true,
+      "skill_proofs": 3,
+      "private_paths_per_proof": 9,
+      "skill_model_environment": {
+        "present": true,
+        "capability_length": 48,
+        "scope": "Tool environment contains only the delegated capability, never the shared key."
+      },
+      "cancel_seconds": 1.58,
+      "missing_pin_failed_native_tool_error_zero_assets_no_checkpoint": true,
+      "old_checkpoint_preserved_after_cancel_loss": true,
+      "fixture_hash_matches_final": 16,
+      "image": "docker.io/library/agentmoor-provider@sha256:e4c0f07a7c627d54460804e406d6e06679dae6c0dbf53d731062d855eef1f900",
+      "independent_cleanup": "raw/regression-r2-opencode-cleanup.json",
+      "owned_cluster": "agentmoor-cb9dc4e4755c",
+      "owned_node_3tags_outside_absent": true,
+      "three_original_nodes_unchanged": true,
+      "raw_member": "raw/regression-r2-opencode-all-15becb1.json",
+      "log_member": "raw/regression-r2-opencode-all-15becb1.log",
+      "retained_dependency_cache": {
+        "contains_run_secrets": false,
+        "contains_test_ca": false,
+        "image_id": "sha256:05b4ffd77b0e2b3c3c3c6798627b7f1d36b838c7d252f773c9f60061fd8a25fe",
+        "reference": "agentmoor-validation-cache:provider-opencode-1.19.6",
+        "retained": true
+      }
+    }
+  },
+  "archive": {
+    "path": "docs/evidence/claude-gvisor-execution-raw-2026-11-29.tar.gz",
+    "sha256": "204e4c83ef0e7bb287a629e242ae093a54227f57172020f4b0f1109333e4557f",
+    "bytes": 1567816,
+    "members": 641
+  },
+  "historical_regression_attempts": [
+    {
+      "status": "failed-before-application-start",
+      "source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+      "attempt": "r1",
+      "adapter": "codex",
+      "stage": "build_real_codex_with_public_ca_only",
+      "application_guests": 0,
+      "dependency": "github.com/klauspost/compress v1.19.2 via official Go proxy/storage",
+      "failure": "GET EOF during docker build go mod download",
+      "core_or_protocol_verdict": "not reached; no pass or failure verdict for the application protocol",
+      "raw_json": "raw/regression-r1-codex-build-failed.derived.json",
+      "raw_log": "raw/regression-r1-codex-build-failed.derived.log",
+      "independent_cleanup": "raw/regression-r1-codex-independent-cleanup.json",
+      "owned_cluster": "agentmoor-ff48804ef1f4",
+      "owned_node_3tags_outside_removed": true,
+      "preexisting_node_ids_unchanged": true,
+      "public_URL_redaction": "Only temporary signed official public module download queries removed; exact original and derived hashes retained.",
+      "next_attempt": "Root will prewarm same Dockerfile/pinned versions without cache hints and create separate r2; r1 is not overwritten.",
+      "exact_failed_build_container_cleanup": "raw/regression-r1-owned-failed-build-cleanup.json"
+    }
+  ],
+  "dependency_prewarms": {
+    "source_commit": "15becb10f7e3f9512b6ec783e1571b902b48d56d",
+    "same_Dockerfile_and_pins": true,
+    "codex": {
+      "exit_code": 0,
+      "log": "raw/dependency-prewarm-codex-15becb1.log"
+    },
+    "opencode": {
+      "exit_code": 0,
+      "log": "raw/dependency-prewarm-opencode-15becb1.log"
+    },
+    "scope": "Public dependencies only; no application execution. Source assertion is root-confirmed; logs are exact original bytes."
+  },
+  "total_actual_gvisor_guests": 42,
+  "publication_targets": {
+    "index": "claude-gvisor-execution-2026-11-29.json",
+    "archive": "claude-gvisor-execution-raw-2026-11-29.tar.gz",
+    "status": "sealed temporary public candidates; not committed or published"
+  },
+  "command_sources": {
+    "root_orchestration_and_verification": [
+      {
+        "path": "audit/drivers/agentmoor-claude-regression-pipeline-r2-20261129.py",
+        "original_path": "/private/tmp/agentmoor-claude-regression-pipeline-r2-20261129.py",
+        "bytes": 2623,
+        "sha256": "658043139a9422be71d15ee12e0be1f25e3bf2c2014780693f388e00e7c16d59"
+      },
+      {
+        "path": "audit/drivers/agentmoor-verify-full-six-20261129.py",
+        "original_path": "/private/tmp/agentmoor-verify-full-six-20261129.py",
+        "bytes": 3359,
+        "sha256": "cf8ef909c8eee27632a25639126792fd11e3f75577b271e93822d3fb438e8bb8"
+      },
+      {
+        "path": "audit/drivers/agentmoor-verify-provider-cleanup-20261129.py",
+        "original_path": "/private/tmp/agentmoor-verify-provider-cleanup-20261129.py",
+        "bytes": 1890,
+        "sha256": "4533df4c5441f4b00ebce7d341df5a8acb3c740eb4a8d410346c450bb4b0c750"
+      },
+      {
+        "path": "audit/drivers/agentmoor-owned-snapshot-20261129.py",
+        "original_path": "/private/tmp/agentmoor-owned-snapshot-20261129.py",
+        "bytes": 1110,
+        "sha256": "09f8e53b2961937b27b45430a715acaac78d470029546c1ad27ba34efb9c6ae3"
+      }
+    ],
+    "local_checks_receipt": "raw/local-checks-15becb1.json",
+    "standard_native": {
+      "command": "python3 tests/native_roundtrip.py claude-code /private/tmp/agentmoor-claude-2.1.330-probe-7z0th9rf/claude",
+      "source": "source/final-15becb1/tests/native_roundtrip.py",
+      "provenance": "Root-confirmed exact15becb1 standard native command; executable bound to official Mac package provenance."
+    },
+    "actual_Go_native": {
+      "command_template": "AGENTMOOR_CLAUDE_NATIVE=<fixed native executable> AGENTMOOR_CLAUDE_EVIDENCE_DIR=<new private directory> go test -race -count=1 -v ./internal/adapters/claudecode -run ^TestNativeFileSkillTLSRoundTrips$",
+      "source": "source/final-15becb1/internal/adapters/claudecode/native_test.go",
+      "provenance": "Environment names and case from frozen source; completed exact-source local receipt/log binds execution. This is a reproduction template, not a captured full argv."
+    },
+    "provider_acceptance": {
+      "command_template": "make test-k8s-sandbox-provider PROVIDER_AGENT=<claude-code|codex|opencode> PROVIDER_SCENARIO=all PROVIDER_OUTPUT=<new result path> GVISOR_SECURITY_BUNDLE=<verified fixed ARM64 bundle> GVISOR_SECURITY_CALICO_MANIFEST=<fixed Calico manifest>",
+      "source": [
+        "source/final-15becb1/Makefile",
+        "source/final-15becb1/tests/kubernetes/sandbox_provider_smoke.py",
+        "audit/drivers/agentmoor-claude-regression-pipeline-r2-20261129.py"
+      ],
+      "provenance": "Codex/OpenCode r2 exact driver constructs this argv. Claude completed receipt binds same fixed harness/source, but its full launch argv was not independently retained."
+    },
+    "full_six": {
+      "command": "env -u AGENT make test-k8s",
+      "driver": "audit/drivers/agentmoor-claude-regression-pipeline-r2-20261129.py",
+      "log": "raw/full-six-15becb1.log",
+      "receipt": "raw/full-six-15becb1.json"
+    },
+    "fresh_fmt": {
+      "command": "make fmt",
+      "receipt": "raw/final-fmt-source-alignment-15becb1.json",
+      "log": "raw/final-fmt-15becb1.log",
+      "production_and_fixture_alignment_command": "git diff --exit-code 15becb10f7e3f9512b6ec783e1571b902b48d56d -- cmd internal sdk tests Makefile go.mod go.sum",
+      "root_confirmed_exit_codes": [
+        0,
+        0
+      ]
+    },
+    "local_checks_receipt_scope": "check/demo/standard native/Go six rounds are exact15becb1; earlier fmt row remains historical. Use fresh_fmt receipt for final-source make fmt."
+  },
+  "platform_scope": {
+    "os": "Linux",
+    "architecture": "aarch64/ARM64",
+    "gvisor": "release-20261123.1",
+    "platform": "systrap",
+    "containerd": "2.4.2",
+    "storage": "SQLite/local objects",
+    "model": "Scripted proper-CA TLS provider; Messages/Responses/Chat protocols fixed by trusted deployment",
+    "live_model_quality_claim": false,
+    "linux_x64_runtime_executed_in_this_acceptance": false,
+    "sdk_release_claim": "No new SDK release/tag; additive preview ModelMessages enum/alias only."
+  }
+}
