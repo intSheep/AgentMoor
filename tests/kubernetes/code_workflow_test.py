@@ -486,7 +486,12 @@ class CodeHTTP(unittest.TestCase):
     def test_code_model_actual_http_auth_store_and_response_sse(self):
         from code_capture import CaptureStore,read_regular
         temporary=tempfile.TemporaryDirectory();self.addCleanup(temporary.cleanup)
-        model=QuietServer(('127.0.0.1',0),CodeModel);model.key='synthetic-key-for-code-model-only'
+        capture_done=threading.Event()
+        class ObservedCodeModel(CodeModel):
+            def write_sse(self,*args,**kwargs):
+                try:return super().write_sse(*args,**kwargs)
+                finally:capture_done.set()
+        model=QuietServer(('127.0.0.1',0),ObservedCodeModel);model.key='synthetic-key-for-code-model-only'
         model.capture=CaptureStore(Path(temporary.name).resolve()/'model-wire')
         worker=threading.Thread(target=model.serve_forever,daemon=True);worker.start()
         try:
@@ -494,6 +499,9 @@ class CodeHTTP(unittest.TestCase):
             body={'model':'gpt-5.5','stream':True,'store':False,'background':False,'service_tier':'default','max_output_tokens':2048,'tools':[{'name':n,'type':'function'} for n in ('exec_command','write_stdin','request_user_input')]+[{'name':'apply_patch','type':'custom'}],
                   'input':[{'type':'message','role':'user','content':[{'type':'input_text','text':'CODE_CASE=repair preserve tests'}]}]}
             raw=client.request('POST','/v1/responses',body)
+            # Content-Length lets the client finish before the handler's
+            # post-write capture. Read only after that writer has completed.
+            self.assertTrue(capture_done.wait(timeout=5),'model response capture did not complete')
             self.assertEqual(read_regular(model.capture.root,'request-000000.body.json'),json.dumps(body).encode())
             self.assertEqual(read_regular(model.capture.root,'request-000000.response.sse'),raw)
             metadata=json.loads(read_regular(model.capture.root,'request-000000.request-meta.json'))

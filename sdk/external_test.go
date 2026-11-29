@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"go/parser"
 	"go/token"
-	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -165,39 +164,29 @@ func checkConsumerImports(t *testing.T, name string, raw []byte) {
 func copyConsumer(t *testing.T, checkout, target string) {
 	t.Helper()
 	fixture := filepath.Join(checkout, "testdata", "sdkconsumer")
-	files := 0
-	if err := filepath.WalkDir(fixture, func(name string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if entry.IsDir() {
-			return nil
-		}
-		files++
-		if files > 16 || !entry.Type().IsRegular() {
-			return errors.New("unexpected external consumer fixture entry")
+	allowed := map[string]bool{"adapter.go": true, "consumer_test.go": true, "preview_test.go": true, "go.mod": true}
+	entries, err := os.ReadDir(fixture)
+	if err != nil || len(entries) != len(allowed) {
+		t.Fatal("unexpected external consumer fixture files", err)
+	}
+	for _, entry := range entries {
+		if !allowed[entry.Name()] || !entry.Type().IsRegular() {
+			t.Fatal("unexpected external consumer fixture entry", entry.Name())
 		}
 		info, err := entry.Info()
 		if err != nil || info.Size() > 1<<20 {
-			return errors.New("external consumer fixture exceeds its bound")
+			t.Fatal("external consumer fixture exceeds its bound", err)
 		}
-		relative, err := filepath.Rel(fixture, name)
-		if err != nil {
-			return err
-		}
+		relative := entry.Name()
+		name := filepath.Join(fixture, relative)
 		raw, err := os.ReadFile(name)
 		if err != nil {
-			return err
+			t.Fatal(err)
 		}
 		if filepath.Ext(name) == ".go" {
 			checkConsumerImports(t, relative, raw)
-		} else if relative != "go.mod" {
-			return errors.New("undocumented external consumer fixture file")
 		}
 		writeConsumerFile(t, filepath.Join(target, relative), raw)
-		return nil
-	}); err != nil {
-		t.Fatal(err)
 	}
 	mod, err := os.ReadFile(filepath.Join(target, "go.mod"))
 	if err != nil || !strings.HasPrefix(string(mod), "module "+consumerModule+"\n") || strings.HasPrefix(consumerModule, sdkModule) {
@@ -257,7 +246,11 @@ func pinOfflineRequirements(ctx context.Context, t *testing.T, dir string, requi
 func assertConsumerTestsRan(t *testing.T, raw []byte) {
 	t.Helper()
 	wanted := map[string]bool{"TestExternalRegistryAndInspect": false, "TestExternalNativeConformance": false,
-		"TestExternalNativeConformance/external-native-custom-commands": false}
+		"TestExternalNativeConformance/external-native-custom-commands": false,
+		"TestExternalPreviewContracts":                                  false, "TestExternalCommandOutputContracts": false,
+		"TestExternalCommandOutputContracts/duplex-exit":   false,
+		"TestExternalCommandOutputContracts/shared-budget": false,
+		"TestExternalCommandOutputContracts/cancel-active": false}
 	packagePassed, sawCalls := false, false
 	scanner := bufio.NewScanner(bytes.NewReader(raw))
 	scanner.Buffer(make([]byte, 4096), 1<<20)
@@ -338,7 +331,7 @@ func TestExternalSDKConsumer(t *testing.T) {
 	if !foundSDK {
 		t.Fatal("core dependency inspection did not include the SDK")
 	}
-	output, err := runExternalGo(ctx, t, consumer, "test", "-json", "-race", "-count=1", "-timeout=75s", "./...")
+	output, err := runExternalGo(ctx, t, consumer, "test", "-tags=agentmoor_sdk_preview3", "-json", "-race", "-count=1", "-timeout=75s", "./...")
 	if err != nil {
 		t.Fatalf("independent SDK consumer failed: %v\n%s", err, tailOutput(output))
 	}
@@ -357,5 +350,5 @@ func TestExternalSDKConsumer(t *testing.T) {
 	if err == nil || !bytes.Contains(denial, []byte("use of internal package "+sdkModule+"/internal/adapter not allowed")) {
 		t.Fatalf("unrelated consumer was not rejected specifically by the internal boundary: %v\n%s", err, tailOutput(denial))
 	}
-	t.Logf("EXTERNAL_SDK module=%s goenv=off gowork=off proxy=off toolchain=local checkout_replace=true public_imports_only=true core_deps_clean=true internal_import_denied=true offline_require_roots=%d synthetic_consumer_only=true", consumerModule, len(requirements))
+	t.Logf("EXTERNAL_SDK module=%s profile=preview3 goenv=off gowork=off proxy=off toolchain=local checkout_replace=true public_imports_only=true core_deps_clean=true internal_import_denied=true offline_require_roots=%d synthetic_consumer_only=true", consumerModule, len(requirements))
 }

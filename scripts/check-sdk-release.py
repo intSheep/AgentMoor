@@ -11,6 +11,7 @@ import re
 import selectors
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -19,11 +20,22 @@ import time
 
 MODULE = "github.com/intSheep/AgentMoor"
 CONSUMER = "example.invalid/agentmoor-sdk-consumer"
-TESTS = (
+LEGACY_TESTS = (
     "TestExternalRegistryAndInspect",
     "TestExternalNativeConformance",
     "TestExternalNativeConformance/external-native-custom-commands",
 )
+PREVIEW_TESTS = (
+    "TestExternalPreviewContracts",
+    "TestExternalCommandOutputContracts",
+    "TestExternalCommandOutputContracts/duplex-exit",
+    "TestExternalCommandOutputContracts/shared-budget",
+    "TestExternalCommandOutputContracts/cancel-active",
+)
+FIXTURE_FILES = ("adapter.go", "consumer_test.go", "go.mod", "preview_test.go")
+PREVIEW_TAG = "agentmoor_sdk_preview3"
+SOURCE_TREES = ("sdk", "internal/adapter", "internal/asset", "internal/task",
+                "internal/snapshot", "internal/worker/contracttest")
 MAX_OUTPUT = 2 << 20
 
 
@@ -35,6 +47,16 @@ def exact_preview(value):
         if part.isdigit() and len(part) > 1 and part.startswith("0"):
             raise argparse.ArgumentTypeError("numeric prerelease identifiers cannot have leading zeroes")
     return value
+
+
+def exact_commit(value):
+    if not re.fullmatch(r"[a-f0-9]{40}", value):
+        raise argparse.ArgumentTypeError("source commit must be a full lowercase 40-hex commit ID")
+    return value
+
+
+def selected_profile(version, explicit=None):
+    return explicit or ("preview3" if version == "v0.1.0-alpha.3" else "legacy")
 
 
 def digest(path):
@@ -54,8 +76,149 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def local_git(checkout, *args):
+    """Read local objects only; never fetch refs, run hooks, or access Git HTTP."""
+    git = shutil.which("git")
+    require(git is not None, "git executable was not found on PATH")
+    env = {name: os.environ[name] for name in ("PATH", "LANG", "LC_ALL") if name in os.environ}
+    env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0"})
+    run = subprocess.run([git, "--no-pager", "-c", "core.fsmonitor=false", *args], cwd=checkout,
+                         env=env, capture_output=True, timeout=15)
+    require(run.returncode == 0, "source commit is unavailable as a complete local Git object")
+    require(len(run.stdout) <= MAX_OUTPUT and len(run.stderr) <= MAX_OUTPUT, "local Git output exceeds bound")
+    return run.stdout
+
+
+def source_manifest(checkout, commit):
+    exact_commit(commit)
+    require(local_git(checkout, "cat-file", "-t", commit).strip() == b"commit",
+            "source ID must identify a commit, not a tag, tree, or blob")
+    raw = local_git(checkout, "ls-tree", "-r", "-l", "-z", commit, "--", "go.mod", "go.sum", *SOURCE_TREES)
+    entries, total = {}, 0
+    for row in raw.split(b"\x00"):
+        if not row:
+            continue
+        header, name = row.split(b"\t", 1)
+        mode, kind, object_id, size = header.decode("ascii").split()
+        name = name.decode("utf-8")
+        if not selected_source_name(name):
+            continue
+        require(mode in ("100644", "100755") and kind == "blob" and re.fullmatch(r"[a-f0-9]{40}", object_id),
+                "selected source must be a regular Git blob")
+        require(name not in entries and not Path(name).is_absolute() and ".." not in Path(name).parts,
+                "invalid or duplicate selected source path")
+        size = int(size)
+        total += size
+        require(0 <= size <= 1 << 20 and total <= 16 << 20 and len(entries) < 512,
+                "selected source manifest exceeds bound")
+        blob = local_git(checkout, "cat-file", "blob", object_id)
+        require(len(blob) == size and hashlib.sha1(b"blob " + str(size).encode() + b"\x00" + blob).hexdigest() == object_id,
+                "selected Git blob identity mismatch")
+        entries[name] = {"git_blob_sha1": object_id, "bytes": size,
+                         "sha256": hashlib.sha256(blob).hexdigest(), "raw": blob}
+    require({"go.mod", "go.sum", "sdk/sdk.go", "sdk/contracttest/contracttest.go"} <= entries.keys(),
+            "source commit lacks the selected public SDK contracts")
+    return entries
+
+
+def selected_source_name(name):
+    return name in ("go.mod", "go.sum") or name.endswith(".go") and any(name.startswith(tree + "/") for tree in SOURCE_TREES)
+
+
+def downloaded_source_paths(directory):
+    """Bounded enumeration of the same selected trees, without following links."""
+    try:
+        root = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError as error:
+        raise RuntimeError("downloaded source root is missing or unsafe") from error
+    found, visited, total = set(), 0, 0
+
+    def regular(name, info):
+        nonlocal total
+        require(stat.S_ISREG(info.st_mode), f"downloaded source is not regular: {name}")
+        total += info.st_size
+        require(0 <= info.st_size <= 1 << 20 and total <= 16 << 20 and len(found) < 512,
+                "downloaded selected source exceeds bound")
+        found.add(name)
+
+    def walk(fd, prefix, depth):
+        nonlocal visited
+        require(depth <= 64, "downloaded source tree exceeds depth bound")
+        with os.scandir(fd) as children:
+            for child in children:
+                visited += 1
+                require(visited <= 4096, "downloaded source tree exceeds entry bound")
+                name = prefix + "/" + child.name
+                info = child.stat(follow_symlinks=False)
+                require(not stat.S_ISLNK(info.st_mode), f"downloaded source tree contains a symlink: {name}")
+                if stat.S_ISDIR(info.st_mode):
+                    nested = os.open(child.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                    try:
+                        walk(nested, name, depth + 1)
+                    finally:
+                        os.close(nested)
+                elif selected_source_name(name):
+                    regular(name, info)
+
+    try:
+        for name in ("go.mod", "go.sum"):
+            try:
+                info = os.stat(name, dir_fd=root, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            regular(name, info)
+        for tree in SOURCE_TREES:
+            fd = os.dup(root)
+            try:
+                # Open every parent component without following a symlink,
+                # including shared parents such as internal/worker.
+                for part in tree.split("/"):
+                    try:
+                        nested = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                    except FileNotFoundError:
+                        break
+                    os.close(fd)
+                    fd = nested
+                else:
+                    walk(fd, tree, 0)
+            finally:
+                os.close(fd)
+    except OSError as error:
+        raise RuntimeError("downloaded source tree is missing or unsafe") from error
+    finally:
+        os.close(root)
+    return found
+
+
+def validate_origin(module, commit):
+    origin = module.get("Origin")
+    if origin is None:
+        return {"hash_present": False}
+    require(isinstance(origin, dict), "module Origin must be an object")
+    if "Hash" not in origin:
+        return {"hash_present": False}
+    require(origin["Hash"] == commit, "module Origin.Hash differs from source commit")
+    return {"hash_present": True, "hash": origin["Hash"]}
+
+
+def compare_source(directory, entries):
+    require(downloaded_source_paths(directory) == set(entries),
+            "downloaded selected source paths differ from fixed Git commit")
+    files = {}
+    for name, expected in entries.items():
+        path = directory / name
+        require(not path.is_symlink() and path.is_file() and within(directory, path) and path.stat().st_size == expected["bytes"],
+                f"downloaded source missing, nonregular, or wrong size: {name}")
+        raw = path.read_bytes()
+        require(raw == expected["raw"] and hashlib.sha256(raw).hexdigest() == expected["sha256"],
+                f"downloaded source differs from fixed Git commit: {name}")
+        files[name] = {key: expected[key] for key in ("git_blob_sha1", "bytes", "sha256")}
+    return files
+
+
 class Check:
-    def __init__(self, version, output, checkout):
+    def __init__(self, version, output, checkout, profile=None, source_commit=None):
         self.output = output
         self.root = Path(tempfile.mkdtemp(prefix="agentmoor-sdk-release-", dir="/tmp")).resolve()
         require(not within(checkout, self.root), "temporary consumer must be physically outside the checkout")
@@ -64,6 +227,8 @@ class Check:
         for path in (self.cache, self.consumer, self.root / "home", self.root / "tmp"):
             path.mkdir()
         self.go = shutil.which("go")
+        self.profile = selected_profile(version, profile)
+        self.source_commit = source_commit
         self.deadline = time.monotonic() + 1200
         self.env = {name: os.environ[name] for name in (
             "PATH", "LANG", "LC_ALL", "CC", "CXX", "SDKROOT", "DEVELOPER_DIR", "MACOSX_DEPLOYMENT_TARGET"
@@ -80,6 +245,7 @@ class Check:
         })
         self.report = {
             "schema": "agentmoor.sdk-release-check.v1", "version": version, "status": "failed",
+            "test_profile": self.profile, "source_commit": source_commit,
             "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "scope": "Maintainer-written synthetic consumer of an actual published module; not independent third-party, vendor CLI, model, or sandbox certification.",
             "checkout": str(checkout.resolve()), "temporary_root": str(self.root),
@@ -165,13 +331,15 @@ class Check:
         require(not module.get("Replace"), "SDK resolution unexpectedly used a replacement")
         require(bool(module.get("Dir")) and within(self.cache, Path(module["Dir"])),
                 "SDK source is not inside the isolated module cache")
+        if self.source_commit is not None:
+            self.report.setdefault("origins_checked", []).append(validate_origin(module, self.source_commit))
 
     def verify(self, checkout):
         version = self.report["version"]
         fixture = checkout / "testdata" / "sdkconsumer"
-        require(sorted(path.name for path in fixture.iterdir()) == ["adapter.go", "consumer_test.go", "go.mod"],
+        require(sorted(path.name for path in fixture.iterdir()) == list(FIXTURE_FILES),
                 "unexpected consumer fixture files")
-        for path in [Path(__file__).resolve(), *(fixture / name for name in ("adapter.go", "consumer_test.go", "go.mod"))]:
+        for path in [Path(__file__).resolve(), *(fixture / name for name in FIXTURE_FILES)]:
             require(not path.is_symlink() and path.is_file() and path.stat().st_size <= 1 << 20,
                     "invalid bounded consumer source")
             self.report["source_hashes"][str(path.relative_to(checkout))] = digest(path)
@@ -183,8 +351,9 @@ class Check:
         manifest = manifest.replace(f"require {MODULE} v0.0.0", f"require {MODULE} {version}")
         (self.consumer / "go.mod").write_text(manifest)
         (self.output / "consumer-initial.go.mod").write_text(manifest)
-        for name in ("adapter.go", "consumer_test.go"):
+        for name in ("adapter.go", "consumer_test.go", "preview_test.go"):
             shutil.copyfile(fixture / name, self.consumer / name)
+        sources = source_manifest(checkout, self.source_commit) if self.source_commit is not None else None
         _, raw = self.run("go-environment", ["env", "-json", "GOVERSION", "GOOS", "GOARCH", "GOMODCACHE", "GOWORK", "GOPROXY", "GOSUMDB", "GOENV", "GOTOOLCHAIN"])
         self.report["go_environment"] = json.loads(raw)
         self.run("get-published-sdk", ["get", f"{MODULE}/sdk@{version}"])
@@ -198,6 +367,12 @@ class Check:
         require(not downloaded.get("Error") and all(str(downloaded.get(key, "")).startswith("h1:") for key in ("Sum", "GoModSum")),
                 "download did not include verified module checksums")
         self.report["download"] = downloaded
+        if sources is not None:
+            self.report["source_binding"] = {
+                "commit": self.source_commit, "selected_file_count": len(sources),
+                "scope": "Selected regular Go SDK/core contract trees plus root module files; not all repository files or third-party dependencies. Remote tag/ref identity is checked separately by the release owner.",
+                "files": compare_source(Path(downloaded["Dir"]), sources),
+            }
         self.report["download_files"] = {}
         for key in ("Info", "GoMod", "Zip"):
             path = Path(downloaded.get(key, ""))
@@ -211,7 +386,9 @@ class Check:
                 "SDK package resolved outside the downloaded module")
         self.report["sdk_package"] = {key: package[key] for key in ("ImportPath", "Dir", "Module")}
         self.run("core-without-cgo", ["build", f"{MODULE}/sdk"], cgo="0")
-        _, raw = self.run("external-race-contract", ["test", "-json", "-race", "-count=1", "-timeout=120s", "./..."])
+        flags = ["-tags=" + PREVIEW_TAG] if self.profile == "preview3" else []
+        tests = LEGACY_TESTS + (PREVIEW_TESTS if self.profile == "preview3" else ())
+        _, raw = self.run("external-race-contract", ["test", *flags, "-json", "-race", "-count=1", "-timeout=120s", "./..."])
         passed, package_passed, calls = set(), False, False
         for line in raw.splitlines():
             event = json.loads(line)
@@ -223,9 +400,9 @@ class Check:
             output = event.get("Output", "")
             if "ADAPTER_CONTRACT mechanism=native-cli" in output and "List:3 Export:3 Import:1" in output:
                 calls = True
-        require(package_passed and all(name in passed for name in TESTS) and calls,
+        require(package_passed and all(name in passed for name in tests) and calls,
                 "external suite did not actually pass the required tests and observed native calls")
-        self.report["consumer_tests"] = {"passed": list(TESTS), "package_passed": True,
+        self.report["consumer_tests"] = {"passed": list(tests), "package_passed": True,
                                          "native_calls_observed": {"List": 3, "Export": 3, "Import": 1}}
         _, raw = self.run("final-resolved-module", ["list", "-m", "-json", MODULE])
         self.validate_module(json.loads(raw))
@@ -267,6 +444,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("version", type=exact_preview, metavar="VERSION")
     parser.add_argument("--output", required=True, type=Path, help="new directory for result.json and bounded step logs")
+    parser.add_argument("--profile", choices=("legacy", "preview3"), help="alpha.3 defaults to preview3; other versions default to legacy")
+    parser.add_argument("--source-commit", type=exact_commit, help="compare selected downloaded sources to this exact local Git commit; no Git fetch")
     args = parser.parse_args()
     output = args.output.expanduser().resolve()
     try:
@@ -274,7 +453,7 @@ def main():
     except FileExistsError:
         parser.error("--output must be a new directory; existing evidence is never overwritten")
     checkout = Path(__file__).resolve().parents[1]
-    check = Check(args.version, output, checkout)
+    check = Check(args.version, output, checkout, args.profile, args.source_commit)
     try:
         check.verify(checkout)
     except KeyboardInterrupt:
