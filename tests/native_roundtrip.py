@@ -44,7 +44,7 @@ def platform_service(root, env):
         proc.stdout.close()
 
 
-def runtime_env(state, endpoint):
+def runtime_env(state, endpoint, agent=None):
     # Give the child process its own genuine user/config directories and no inherited credentials.
     state.mkdir(parents=True, exist_ok=True)
     env = {"PATH": os.environ["PATH"], "LANG": "en_US.UTF-8", "HOME": str(state),
@@ -63,6 +63,10 @@ def runtime_env(state, endpoint):
            "OPENAI_API_KEY": "fixture", "OPENCODE_DISABLE_AUTOUPDATE": "1",
            "OPENCODE_DISABLE_MODELS_FETCH": "1", "DISABLE_TELEMETRY": "1",
            "NO_PROXY": "127.0.0.1,localhost", "DO_NOT_TRACK": "1"}
+    if agent == "opencode":
+        # --pure still initializes the native package manager. This synthetic
+        # capture/resume test uses only bundled providers and must not install.
+        env["npm_config_offline"] = "true"
     for key in ("TMPDIR", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "GEMINI_CLI_HOME"):
         Path(env[key]).mkdir(parents=True, exist_ok=True)
     settings = Path(env["GEMINI_CLI_HOME"]) / ".gemini/settings.json"
@@ -379,7 +383,7 @@ def verify(agent, exe, root):
         state, ws = root / "runtime", root / "work"
         ws.mkdir()
         (ws / "example.txt").write_text("workspace content")
-        env = runtime_env(state, endpoint)
+        env = runtime_env(state, endpoint, agent)
         version = call(exe, "--version", cwd=ws, env=env)
         first = turn(agent, exe, "Remember " + evidence["nonce"], env, ws, endpoint)
         if not evidence["first_seen"]:
@@ -408,7 +412,7 @@ def verify(agent, exe, root):
             session = sessions[0]["id"]
             shutil.rmtree(state)
             shutil.rmtree(ws)
-            env = runtime_env(state, endpoint)
+            env = runtime_env(state, endpoint, agent)
             moor("restore", "--kind", "workspace", "--id", "root", "--to", ws)
             dest = state / relative_source
             dest.parent.mkdir(parents=True, exist_ok=True)

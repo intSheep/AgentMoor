@@ -81,14 +81,13 @@ class FileReportClient(ReportClient):
         assert {ref["id"] for ref in artifacts} == expected_artifacts
         for ref in artifacts:
             assert self.download(ref) == workspace[ref["id"].removeprefix(prefix)]
-        histories = self.archive(refs["session"])
-        rollouts = [data for name, data in histories.items() if name.endswith(".jsonl")]
-        assert len(rollouts) == 1 and state["marker"].encode() not in rollouts[0]
+        native = self.download(refs["session"])
+        assert state["marker"].encode() not in native
         expected_arguments = {"operation": operation}
         if policy is not None:
             expected_arguments["policy"] = policy
         assert self.native_file_check is not None, "runtime fixture must provide its native Session checks"
-        self.native_file_check(rollouts[0], session, expected_arguments)
+        self.native_file_check(native, session, expected_arguments)
         return state["marker"], (refs["artifact"], raw)
 
     def ingest(self, row, delivery, directory, cert, existing=False, fail_write=False):

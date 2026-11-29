@@ -19,9 +19,9 @@ const sessionID = "ses_contract123"
 
 // Deliberate whitespace and an opaque fixture field make byte preservation
 // observable independently of the SessionSource's ID/format parsing.
-const sessionJSON = `{
-  "info": {"id":"ses_contract123", "title":"synthetic conformance history"},
-  "messages": [{"info":{"id":"msg_contract1","role":"user"},"parts":[{"type":"text","text":"original synthetic native history"}]}],
+const sessionJSONTemplate = `{
+  "info": {"id":"ses_contract123", "version":"1.19.6", "directory":__WORKSPACE__, "title":"synthetic conformance history"},
+  "messages": [{"info":{"id":"msg_contract1","sessionID":"ses_contract123","role":"user"},"parts":[{"id":"prt_contract1","messageID":"msg_contract1","sessionID":"ses_contract123","type":"text","text":"original synthetic native history"}]}],
   "fixture_opaque": {"preserve":"original bytes", "revision":1}
 }
 `
@@ -109,6 +109,11 @@ func New() contracttest.Case {
 		if err != nil {
 			t.Fatal(err)
 		}
+		quotedWorkspace, err := json.Marshal(workspace)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sessionJSON := strings.ReplaceAll(sessionJSONTemplate, "__WORKSPACE__", string(quotedWorkspace))
 		list, err := json.Marshal([]map[string]string{{"id": "ses_foreign123", "directory": foreign}, {"id": sessionID, "directory": paths.Workspace}})
 		if err != nil {
 			t.Fatal(err)

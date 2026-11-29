@@ -44,7 +44,7 @@
 | 适配器 ID | 当前适配器版本 | 精确 `TestedRuntime` | 原生 Session 机制 |
 | --- | --- | --- | --- |
 | `codex` | `0.5.0` | `codex-cli 0.171.0-alpha.13` | rollout JSONL 的 `session_meta` ID 与原始日期目录 |
-| `opencode` | `0.3.0` | `1.19.6` | 已导出 JSON；或 CLI list/export/import 到新数据库 |
+| `opencode` | `0.4.0` | `1.19.6` | 已导出 JSON；或 CLI list/export/import 到新数据库，导入前后核对完整消息 |
 | `gemini-cli` | `0.3.0` | `0.70.0` | 项目 chats 的原始记录与项目标识 |
 | `claude-code` | `0.3.0` | `2.1.330 (Claude Code)` | UUID transcript 及实际支持的同 ID 关联目录 |
 

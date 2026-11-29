@@ -1,0 +1,35 @@
+{
+  "runtime": "1.19.6",
+  "platform": "Darwin arm64",
+  "binary_sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+  "scope": "Trusted local synthetic Chat/MCP probe; not gVisor acceptance. Only actual native stdout events and raw exports are retained here; gateway owns the separate system-prose-free request fixture.",
+  "rg": "Existing host rg15.2.0 on PATH; production must separately test its fixed image dependency.",
+  "sanitization": "Only temporary allocation prefix and synthetic policy replaced; no live credentials, original Session/Message/Part/call IDs and event structure preserved.",
+  "fresh_home_restore": "File and Skill each produced/revised/audited with prior HOME deleted before import into new HOME/XDG/workspace; native session ID and previous messages/parts preserved.",
+  "request_keys": [
+    "model",
+    "max_tokens",
+    "store",
+    "messages",
+    "tools",
+    "tool_choice",
+    "stream",
+    "stream_options"
+  ],
+  "raw_probe_directory": "/private/tmp/agentmoor-opencode-file-wire-qzx6uwuk",
+  "fixture_members": {
+    "file-0-export.json": "d35161b628e854b9250e832f1531f4c7e69db86a57ab3fac3e6c5b87766ccb9e",
+    "file-0-stdout.jsonl": "78b363a679950ecbfa5af4529b63326025501f82a34a7c13a10f2435f0d8329a",
+    "file-1-export.json": "9de180a8ae96d54e608c9e5b18f7934cee59cfaace2787e7edc06778fe9e86ff",
+    "file-1-stdout.jsonl": "5180fbbbefc0ca368a7d9b87124195ceffa156f57273e73bfe4bf1c63e6f7959",
+    "file-2-export.json": "10bba82421feb6585209e6cfae59fe507d18bc9fd28f0074d488dc41da24be1f",
+    "file-2-stdout.jsonl": "70326d054b78f97c0b8804dd8fa662157804589c8418ba8bb30c15598fe109cd",
+    "skill-0-export.json": "ee1f9c5c412f718a2703329a08427f877ac4af669ca10022ab48a6818c86c3c6",
+    "skill-0-stdout.jsonl": "734982b654c541dc770f7480e9598821d355769676e4e665390c8c378826c2f5",
+    "skill-1-export.json": "6ec0b60585e64d8d898e0840dacf89a9d3caa328b6795301f7fb0cf08fbafc0a",
+    "skill-1-stdout.jsonl": "1055549d53a2892be0e1353caffc84a4acb36c5ab34b4b6ac2c429a0cd7527cf",
+    "skill-2-export.json": "edcf5e816c16305e65e76171c74a4d0d7cc82ec744641d2a4e1a4b510bb45a15",
+    "skill-2-stdout.jsonl": "2dd9862fa3d423b429e4d572f0b0186867c7e3b511a1e9ff7ba8b9a670534032"
+  },
+  "chat_request_fixture": "internal/sandboxgateway/testdata/opencode-wire.json (maintained by root; original native system prose replaced by a synthetic placeholder)"
+}

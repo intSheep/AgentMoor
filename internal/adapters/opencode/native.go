@@ -17,7 +17,8 @@ import (
 
 func (a Adapter) ExportNative(ctx context.Context, exe, workspace, dir string) error {
 	var list bytes.Buffer
-	if err := adapter.RunCLI(ctx, exe, workspace, nil, &list, 16<<20, "session", "list", "--format", "json", "--pure"); err != nil {
+	vars := nativeSafetyEnvironment()
+	if err := adapter.RunCLI(ctx, exe, workspace, vars, &list, 16<<20, "session", "list", "--format", "json", "--pure"); err != nil {
 		return err
 	}
 	if len(bytes.TrimSpace(list.Bytes())) == 0 {
@@ -45,7 +46,7 @@ func (a Adapter) ExportNative(ctx context.Context, exe, workspace, dir string) e
 		if resolved != cwd {
 			continue
 		}
-		if err := exportSession(ctx, exe, cwd, nil, dir, r.ID); err != nil {
+		if err := exportSession(ctx, exe, cwd, vars, dir, r.ID); err != nil {
 			return err
 		}
 	}
@@ -70,5 +71,52 @@ func exportSession(ctx context.Context, exe, workspace string, vars []string, di
 }
 
 func (a Adapter) ImportNative(ctx context.Context, exe, workspace, file, freshState string) error {
-	return adapter.RunCLI(ctx, exe, workspace, []string{"XDG_DATA_HOME=" + freshState}, io.Discard, 1<<20, "import", file, "--pure")
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if !filepath.IsAbs(freshState) || !filepath.IsAbs(workspace) || !filepath.IsAbs(file) {
+		return fmt.Errorf("OpenCode import requires private absolute paths")
+	}
+	original, err := readExportDocument(file)
+	if err != nil {
+		return err
+	}
+	workspace, err = filepath.EvalSymlinks(workspace)
+	if err != nil {
+		return err
+	}
+	// Startup also creates config/state/cache/bin. Importing into a fresh data
+	// directory must never borrow the trusted Worker's HOME for those writes.
+	home, err := os.MkdirTemp(filepath.Dir(freshState), ".opencode-import-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(home)
+	// Freeze exactly the validated source bytes. The original asset stays intact.
+	input := filepath.Join(home, "original.json")
+	if err := os.WriteFile(input, original.raw, 0600); err != nil {
+		return err
+	}
+	vars, err := configurationEnvironment(nativeEnvironment(home, freshState), map[string]any{"permission": "deny"})
+	if err != nil {
+		return err
+	}
+	if err := adapter.RunCLI(ctx, exe, workspace, vars, io.Discard, 1<<20, "import", input, "--pure"); err != nil {
+		return err
+	}
+	dir := filepath.Join(home, "export")
+	if err := os.Mkdir(dir, 0700); err != nil {
+		return err
+	}
+	if err := exportSession(ctx, exe, workspace, vars, dir, original.id); err != nil {
+		return err
+	}
+	imported, err := readExport(filepath.Join(dir, original.id+".json"), original.id, workspace)
+	if err != nil {
+		return err
+	}
+	if !sameMessages(original, imported) {
+		return fmt.Errorf("OpenCode native import did not preserve the original messages and parts")
+	}
+	return nil
 }

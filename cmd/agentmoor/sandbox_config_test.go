@@ -116,33 +116,52 @@ func TestSandboxDeploymentBindsNativeProtocolAndRejectsUnverifiedRuntime(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Hide optional capabilities while retaining a registered, versioned
+	// adapter. This remains a gate test as other native CLIs gain isolation.
+	unverified, err := adapter.NewRegistry(struct{ adapter.Adapter }{opencode.New()})
+	if err != nil {
+		t.Fatal(err)
+	}
 	config.Profiles[0].Execution.Scope.Adapter = "opencode"
-	if runtime, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, config), "0.0.0.0:7401", registry, catalog); err == nil {
+	if runtime, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, config), "0.0.0.0:7401", unverified, catalog); err == nil {
 		runtime.gateway.Close()
 		t.Fatal("text-only runtime admitted to isolated execution")
+	} else if !strings.Contains(err.Error(), "unverified sandbox allocation") {
+		t.Fatalf("unverified runtime failed for an unrelated reason: %v", err)
 	}
-	config.Profiles[0].Execution.Scope.Adapter = "pi"
-	config.Profiles[0].Model.UpstreamURL = strings.TrimSuffix(config.Profiles[0].Model.UpstreamURL, "/responses") + "/chat/completions"
-	runtime, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, config), "0.0.0.0:7401", registry, catalog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer runtime.gateway.Close()
-	p := config.Profiles[0].Execution
-	p.APIProbePort, p.KubeProbeAddress = 7401, config.Kubernetes.ProbeAddress
-	p.ModelMaxTokens = config.Profiles[0].Model.MaxOutputTokens
-	fingerprint, err := p.Fingerprint()
-	if err != nil {
-		t.Fatal(err)
-	}
-	selection, ok := runtime.selection(p.Scope)
-	if !ok || selection.Fingerprint != fingerprint || selection.AdapterID != "pi" || requests.Load() != 0 {
-		t.Fatal("Pi did not bind its fixed native protocol/token policy without network access")
-	}
-	config.Profiles[0].Execution.ModelMaxTokens = config.Profiles[0].Model.MaxOutputTokens + 1
-	if other, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, config), "0.0.0.0:7401", registry, catalog); err == nil {
-		other.gateway.Close()
-		t.Fatal("guest token limit exceeded gateway policy")
+	for _, id := range []string{"pi", "opencode"} {
+		t.Run(id, func(t *testing.T) {
+			copy := config
+			copy.Profiles = append([]sandboxAllocation(nil), config.Profiles...)
+			copy.Profiles[0].Execution.Scope.Adapter = id
+			copy.Profiles[0].Execution.RuntimeExecutable = "/usr/local/bin/" + id
+			if other, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, copy), "0.0.0.0:7401", registry, catalog); err == nil {
+				other.gateway.Close()
+				t.Fatal("Chat runtime accepted a Responses upstream")
+			}
+			copy.Profiles[0].Model.UpstreamURL = strings.TrimSuffix(copy.Profiles[0].Model.UpstreamURL, "/responses") + "/chat/completions"
+			runtime, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, copy), "0.0.0.0:7401", registry, catalog)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer runtime.gateway.Close()
+			p := copy.Profiles[0].Execution
+			p.APIProbePort, p.KubeProbeAddress = 7401, copy.Kubernetes.ProbeAddress
+			p.ModelMaxTokens = copy.Profiles[0].Model.MaxOutputTokens
+			fingerprint, err := p.Fingerprint()
+			if err != nil {
+				t.Fatal(err)
+			}
+			selection, ok := runtime.selection(p.Scope)
+			if !ok || selection.Fingerprint != fingerprint || selection.AdapterID != id || requests.Load() != 0 {
+				t.Fatal("runtime did not bind its fixed native protocol/token policy without network access")
+			}
+			copy.Profiles[0].Execution.ModelMaxTokens = copy.Profiles[0].Model.MaxOutputTokens + 1
+			if other, err := newSandboxRuntime(t.Context(), writeSandboxDeployment(t, copy), "0.0.0.0:7401", registry, catalog); err == nil {
+				other.gateway.Close()
+				t.Fatal("guest token limit exceeded gateway policy")
+			}
+		})
 	}
 }
 

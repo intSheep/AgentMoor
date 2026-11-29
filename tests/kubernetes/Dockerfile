@@ -12,6 +12,8 @@ FROM python:3.13-slim-bookworm AS fixture
 ARG AGENT=claude-code
 COPY tests/kubernetes/install_native.py /opt/test/install_native.py
 RUN python3 /opt/test/install_native.py "$AGENT"
+COPY tests/kubernetes/install_rg.py /opt/test/install_rg.py
+RUN if [ "$AGENT" = "opencode" ]; then python3 /opt/test/install_rg.py; fi
 COPY --from=build /agentmoor /usr/local/bin/agentmoor
 COPY --from=build /faultproxy /opt/test/faultproxy
 COPY tests/kubernetes/native_count.sh /opt/test/native_count.sh

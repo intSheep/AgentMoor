@@ -1,0 +1,1716 @@
+{
+  "runtime_version": "1.19.6",
+  "source": "Real fixed CLI; trusted synthetic file/Skill turns with two fresh HOME restores each. Paths sanitized; system prose replaced with a synthetic placeholder. Native message and tool schemas retained.",
+  "requests": [
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using report_render."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_b90f5707da154a5daa983cec02c3eb67",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_b90f5707da154a5daa983cec02c3eb67",
+          "content": "written"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_b90f5707da154a5daa983cec02c3eb67",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_b90f5707da154a5daa983cec02c3eb67",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using report_render."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_b90f5707da154a5daa983cec02c3eb67",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_b90f5707da154a5daa983cec02c3eb67",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_079c42a733d14fdcb35ede62ad0a41ad",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"revise\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_079c42a733d14fdcb35ede62ad0a41ad",
+          "content": "written"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_b90f5707da154a5daa983cec02c3eb67",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_b90f5707da154a5daa983cec02c3eb67",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_079c42a733d14fdcb35ede62ad0a41ad",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"revise\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_079c42a733d14fdcb35ede62ad0a41ad",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run audit synthetic report using report_render."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_b90f5707da154a5daa983cec02c3eb67",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_b90f5707da154a5daa983cec02c3eb67",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_079c42a733d14fdcb35ede62ad0a41ad",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"revise\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_079c42a733d14fdcb35ede62ad0a41ad",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run audit synthetic report using report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_bbf0a677627448adbd474cb9b0356a22",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"audit\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_bbf0a677627448adbd474cb9b0356a22",
+          "content": "written"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_f1347f26550545b9a98aab0e8a693d26",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_f1347f26550545b9a98aab0e8a693d26",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_f1347f26550545b9a98aab0e8a693d26",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_f1347f26550545b9a98aab0e8a693d26",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_06e76e5067d94aec8233c261072ec252",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_06e76e5067d94aec8233c261072ec252",
+          "content": "written"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_f1347f26550545b9a98aab0e8a693d26",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_f1347f26550545b9a98aab0e8a693d26",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_06e76e5067d94aec8233c261072ec252",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_06e76e5067d94aec8233c261072ec252",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using skill-native pinned-report and then report_render."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_f1347f26550545b9a98aab0e8a693d26",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_f1347f26550545b9a98aab0e8a693d26",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_06e76e5067d94aec8233c261072ec252",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_06e76e5067d94aec8233c261072ec252",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_c271fc08bdf645178283b66cad32c6a9",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_c271fc08bdf645178283b66cad32c6a9",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-1/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_f1347f26550545b9a98aab0e8a693d26",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_f1347f26550545b9a98aab0e8a693d26",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_06e76e5067d94aec8233c261072ec252",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_06e76e5067d94aec8233c261072ec252",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_c271fc08bdf645178283b66cad32c6a9",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_c271fc08bdf645178283b66cad32c6a9",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-1/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_bd014449f65d458a9f292fc09703d9fe",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"revise\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_bd014449f65d458a9f292fc09703d9fe",
+          "content": "written"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_f1347f26550545b9a98aab0e8a693d26",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_f1347f26550545b9a98aab0e8a693d26",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_06e76e5067d94aec8233c261072ec252",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_06e76e5067d94aec8233c261072ec252",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_c271fc08bdf645178283b66cad32c6a9",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_c271fc08bdf645178283b66cad32c6a9",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-1/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_bd014449f65d458a9f292fc09703d9fe",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"revise\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_bd014449f65d458a9f292fc09703d9fe",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run audit synthetic report using skill-native pinned-report and then report_render."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_f1347f26550545b9a98aab0e8a693d26",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_f1347f26550545b9a98aab0e8a693d26",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_06e76e5067d94aec8233c261072ec252",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_06e76e5067d94aec8233c261072ec252",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_c271fc08bdf645178283b66cad32c6a9",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_c271fc08bdf645178283b66cad32c6a9",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-1/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_bd014449f65d458a9f292fc09703d9fe",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"revise\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_bd014449f65d458a9f292fc09703d9fe",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run audit synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_98e50ce3f5ce44de97d71b3e654ab21b",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_98e50ce3f5ce44de97d71b3e654ab21b",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-2/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    {
+      "model": "agentmoor-test",
+      "max_tokens": 2048,
+      "store": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Fixed synthetic native file and Skill acceptance."
+        },
+        {
+          "role": "user",
+          "content": "Run produce synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_f1347f26550545b9a98aab0e8a693d26",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_f1347f26550545b9a98aab0e8a693d26",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-0/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_06e76e5067d94aec8233c261072ec252",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"produce\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_06e76e5067d94aec8233c261072ec252",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run revise synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_c271fc08bdf645178283b66cad32c6a9",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_c271fc08bdf645178283b66cad32c6a9",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-1/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_bd014449f65d458a9f292fc09703d9fe",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"revise\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_bd014449f65d458a9f292fc09703d9fe",
+          "content": "written"
+        },
+        {
+          "role": "assistant",
+          "content": "done"
+        },
+        {
+          "role": "user",
+          "content": "Run audit synthetic report using skill-native pinned-report and then report_render."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_98e50ce3f5ce44de97d71b3e654ab21b",
+              "type": "function",
+              "function": {
+                "name": "skill",
+                "arguments": "{\"name\":\"pinned-report\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_98e50ce3f5ce44de97d71b3e654ab21b",
+          "content": "<skill_content name=\"pinned-report\">\n# Skill: pinned-report\n\nSKILL_POLICY=policy-0014c2b7da1c49e6b959c2665ad79a3b\nUse report_render with this policy.\n\nBase directory for this skill: /run/guest/fixture/skill-2/home/pins/pinned-report\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n\n</skill_files>\n</skill_content>"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_103604bc829348e7adfb236ca7d9c386",
+              "type": "function",
+              "function": {
+                "name": "report_render",
+                "arguments": "{\"operation\":\"audit\",\"policy\":\"policy-0014c2b7da1c49e6b959c2665ad79a3b\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_103604bc829348e7adfb236ca7d9c386",
+          "content": "written"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "report_render",
+            "description": "Create the synthetic report from input.txt using the selected operation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "produce",
+                    "revise",
+                    "audit"
+                  ]
+                },
+                "policy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operation",
+                "policy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill",
+            "description": "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\nUse this tool to inject the skill's instructions and resources into current conversation. The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\nThe skill name must match one of the skills listed in your system prompt.\n",
+            "parameters": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the skill from available_skills"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    }
+  ]
+}
