@@ -38,6 +38,8 @@ Kubernetes 的 RuntimeClass、Pod 限制、RBAC、网络策略与资源额度共
 
 同日，Claude Code 适配器 0.4.0 / CLI 2.1.330 在源码 `15becb1` 完成 14 个真实 gVisor guest 全场景，文件、固定 Skill 与文本各三轮、取消、精确 guest 丢失恢复和缺 pin 拒绝均通过。新增原生 Messages 协议仍共用同一限权、预算及停止证明；真实工具错误不能被 CLI 的成功摘要掩盖。[Claude 配置与实际范围](claude-adapter.md)
 
+同日，Gemini CLI 适配器 0.4.0 / CLI 0.70.0 在源码 `fc062b9` 完成 14 个真实 gVisor guest 全场景。原生 GenerateContent 模型限权、文件与固定 Skill、同 UUID 接续、取消/丢失恢复和缺 pin 拒绝均通过。首次空凭据变量导致的 Skill 拒绝及修复后重跑单独保留；没有放宽环境探针。[Gemini 实际范围](gemini-adapter.md)
+
 ## Roadmap 进度
 
 组件行保留各自交付时的验收范围；完整接线后的当前能力以 INT-81 的提供方验收为准。

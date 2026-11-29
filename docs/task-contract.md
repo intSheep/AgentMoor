@@ -118,7 +118,7 @@ Worker 每秒检查一次取消请求。运行中失联且未确认结束时，1
 
 ## 一条命令复验
 
-从项目根目录运行 `make test-k8s`。需要 Go、C 编译器、Docker、kind、kubectl、Python 3 和 OpenSSL。脚本构建本地测试镜像，创建专属 kind 集群及 kubeconfig，并在退出时回收。每个镜像只装一种固定版本的 CLI，构建时校验其 SHA-512。默认依次运行 Codex、Gemini CLI、OpenCode，再回归 Claude Code。单独复验可用 `make test-k8s AGENT=gemini-cli`，其他适配器 ID 见下表。2026-11-26 复验使用 kind v0.33.0 和 Kubernetes v1.35.0，模型由集群内的确定性服务模拟。
+从项目根目录运行 `make test-k8s`。需要 Go、C 编译器、Docker、kind、kubectl、Python 3 和 OpenSSL。脚本构建本地测试镜像，创建专属 kind 集群及 kubeconfig，并在退出时回收。每个镜像只装一种固定版本的 CLI，构建时校验其 SHA-512。默认依次运行 Codex、Gemini CLI、OpenCode、Claude Code、Pi 和 Kimi。单独复验可用 `make test-k8s AGENT=gemini-cli`，其他适配器 ID 见下表。2026-11-26 复验使用 kind v0.33.0 和 Kubernetes v1.35.0，模型由集群内的确定性服务模拟。
 
 1. 独立的 [SaaS 测试客户端](../tests/saas_contract.py) 只发 HTTP 请求，提交含随机金额、重复地区和负数的 CSV，检查重复提交和冲突。
 2. Pod A 领取任务，选定版本的真实 CLI 发起模型请求。SaaS 轮询任务、下载报告、校验摘要，并用独立的预期金额验算。
@@ -136,6 +136,8 @@ make test-k8s-file-report
 它依次运行生成、修订、审计三个不同的 Pod，保留原生会话 ID；每轮通过公开 HTTP 下载两份文件并核对摘要。金额由独立 SaaS 客户端计算。后续注入业务数据库写入失败、同会话所需恢复文件丢失和活跃 MCP 工具取消，再用新 Pod 从最近成功版本继续。恢复丢失负例是在合成工具开始前移除所需文件，并非关闭生产 Worker 的恢复流程。测试在退出时删除专属集群、镜像标签和 kubeconfig；失败时先检查输出中的 Worker/模型日志及 `docker info`。成功输出 `FILE_REPORT_RESULT`，包含不同 Pod UID、会话 ID 摘要、固定 Artifact 引用与文件 SHA-256。冷启动耗时取决于下载与构建，本项目尚未给出启动时间承诺。
 
 首轮和追问分别使用上面的请求格式，支持对应任务模式的适配器共享这两种格式。部署方把模型凭据注入 Worker，并在接手续聊的 Pod 提供相同模型配置。归档保存原生会话和交付数据。示例里的 `fixture` 是集群内测试服务使用的假密钥。Pi 和 Kimi 使用相同请求格式，原生版本与部署边界见 [Pi](pi-adapter.md) 与 [Kimi Code](kimi-adapter.md) 适配说明。
+
+下表用于受信开发和合成文本任务。不可信任务使用[隔离提供方](sandbox-provider.md)，上游共享模型密钥留在执行区外的网关；Gemini 的 typed 接线见[适配说明](gemini-adapter.md)。
 
 | 适配器和已测版本 | Worker 模型设置 | 替换 Pod 如何继续 |
 | --- | --- | --- |

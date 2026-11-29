@@ -1,0 +1,22 @@
+{
+  "fixture_kind": "doc-derived-synthetic",
+  "read_date": "2026-11-29",
+  "provenance": {
+    "sources": [
+      "https://aistudio.google.com/api-reference/generate-content",
+      "https://platform.claude.com/docs/en/build-with-claude/streaming"
+    ],
+    "method": "Synthetic response streams constructed from documented field types and ordinary streaming metadata. Model, IDs, prose, token counts and tool counters are synthetic. No provider request, model key, native CLI or live model was used to produce these streams.",
+    "scope": "Routing-neutral metadata and empty ping only. Local caller-owned tools, disabled thinking, fixed model routing, strict terminal EOF, secret filtering and request/output budgets remain required."
+  },
+  "captures": [
+    {
+      "protocol": "generate-content.v1",
+      "sse": "data: {\"responseId\":\"synthetic-response-20261129\",\"modelVersion\":\"gpt-5\",\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Synthetic documented metadata response.\"}]},\"finishReason\":\"STOP\",\"safetyRatings\":[{\"category\":\"HARM_CATEGORY_HARASSMENT\",\"probability\":\"NEGLIGIBLE\",\"blocked\":false},{\"category\":\"HARM_CATEGORY_HATE_SPEECH\",\"probability\":\"NEGLIGIBLE\",\"blocked\":false},{\"category\":\"HARM_CATEGORY_SEXUALLY_EXPLICIT\",\"probability\":\"NEGLIGIBLE\",\"blocked\":false},{\"category\":\"HARM_CATEGORY_DANGEROUS_CONTENT\",\"probability\":\"NEGLIGIBLE\",\"blocked\":false}]}],\"usageMetadata\":{\"promptTokenCount\":100,\"candidatesTokenCount\":10,\"totalTokenCount\":110,\"cachedContentTokenCount\":0,\"toolUsePromptTokenCount\":0,\"thoughtsTokenCount\":0,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":100}],\"candidatesTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":10}],\"cacheTokensDetails\":[],\"toolUsePromptTokensDetails\":[]}}\n\n"
+    },
+    {
+      "protocol": "messages.v1",
+      "sse": "event: ping\ndata: {\"type\":\"ping\"}\n\nevent: message_start\ndata: {\"message\":{\"id\":\"msg_synthetic\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gpt-5\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":100,\"output_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0}},\"type\":\"message_start\"}\n\nevent: content_block_start\ndata: {\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"},\"type\":\"content_block_start\"}\n\nevent: ping\ndata: {\"type\":\"ping\"}\n\nevent: content_block_delta\ndata: {\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Synthetic documented metadata response.\"},\"type\":\"content_block_delta\"}\n\nevent: content_block_stop\ndata: {\"index\":0,\"type\":\"content_block_stop\"}\n\nevent: message_delta\ndata: {\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":100,\"output_tokens\":10,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0}},\"type\":\"message_delta\"}\n\nevent: ping\ndata: {\"type\":\"ping\"}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+    }
+  ]
+}

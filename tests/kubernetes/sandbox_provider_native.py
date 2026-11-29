@@ -9,15 +9,18 @@ import sys
 import time
 import uuid
 
-from runtimes import ISOLATED, BINARIES
+from runtimes import ISOLATED, BINARIES, is_native_task
 
 adapter = json.loads(Path("/opt/test/native-runtime.json").read_text())["adapter"]
 if adapter not in ISOLATED:
     raise SystemExit("unverified native fixture runtime")
-prefix = ISOLATED[adapter]["task_prefix"]
-is_task = sys.argv[1:1 + len(prefix)] == prefix
+runtime = ISOLATED[adapter]
+is_task = is_native_task(runtime, sys.argv[1:])
 if is_task:
-    path = Path(".agentmoor-native-count.json")
+    # A native private controller cwd is separate from the assigned business
+    # workspace. This immutable image fixture config supplies that location;
+    # the counter still records only actual invocations of the assigned CLI.
+    path = Path(runtime.get("counter_workspace", ".")) / ".agentmoor-native-count.json"
     pod = socket.gethostname()
     previous = json.loads(path.read_text()) if path.is_file() else {}
     record = {"pod": pod, "nonce": str(uuid.uuid4()), "count": 1,

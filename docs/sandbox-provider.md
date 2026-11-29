@@ -144,3 +144,9 @@ QUOTA_OUTPUT=/absolute/new/quota.json make test-k8s-sandbox-quota
 各 guest 的实际 Pod/CRI/Sentry、资源限制和物理停止清理均有记录；自有节点、外部 fixture 和临时镜像标签独立确认已删除，原有三个节点身份保持。仍使用同一 Linux ARM64 参考运行时、SQLite/本地对象、私有 CA 和脚本模型，不将本轮结论扩大为真实模型质量、生产 HA、任意逃逸或自然到期。[原生接线、拒绝反例与范围](claude-adapter.md)
 
 同源码的 Codex、OpenCode 隔离 ALL 各另通过 14 个实际 guest，合计 42 个；完整六 CLI 受信文本矩阵另通过 24 组检查、12 次新 Pod 追问及全部取消。失败的依赖获取与构建缓存重试保留原来源；成功重跑使用原固定版本且不放宽 TLS 或断言。[完整来源、结果与原始/派生归档](evidence/claude-gvisor-execution-2026-11-29.json)
+
+## 2026-11-29：Gemini 全场景
+
+源码 `fc062b9` 的固定 Gemini CLI 0.70.0 / adapter 0.4.0 已完成 14 个真实 gVisor guest 全场景：文件、固定 Skill、文本各三轮同 UUID，取消（约 0.943 秒）、精确 guest 丢失恢复、原 UUID 重投和缺 pin 拒绝。新增 `generate-content.v1` 使用唯一原生 X-Goog-Api-Key 限权 capability，模型固定在受信 profile；共享 key 留在网关。
+
+首次 Skill 空凭据环境覆盖失败及修复后完整重跑分别保留；原始会话/Skill 不改写，工具错误与成功摘要并存时拒绝结果。三份脚本 proof、CRI/Sentry 与停止清理、Codex/OpenCode/Claude 三协议回归及六 CLI 普通文本矩阵各有独立来源。[Gemini 配置、版本和范围](gemini-adapter.md) · [证据](evidence/gemini-gvisor-execution-2026-11-29.json)

@@ -65,6 +65,14 @@ Pi 固定原生版本仍为 1.7.0，adapter 升为 0.2.0，新增文件任务和
 
 同源码 Codex、OpenCode 隔离全场景回归各通过 14 个实际 guest，三协议合计 42 个；完整六 CLI 受信文本矩阵通过 24 组公开 HTTP 检查、12 次新 Pod 追问及全部取消。四个成功验收使用的专属集群与镜像标签、矩阵的 15 个构建容器均独立确认清理；首次构建失败的集群另有清理记录。构建 cache restore 重试、Codex 首次依赖下载 EOF 及原失败来源保持，不混写为应用成功。[全部来源及公开归档](evidence/claude-gvisor-execution-2026-11-29.json)
 
+### 2026-11-29：Gemini CLI 0.4.0 强隔离
+
+固定 CLI 0.70.0 新增原生 GenerateContent 限权网关、文件 MCP 和单个显式 Skill。最终源码 `fc062b9b1d3951c173d3e534cef61e4f4d2b62ba` 的 fmt/check/demo、标准原生往返、真实 Go 文件/Skill 各三轮、typed 文本三轮及 TLS 检查通过。原 JSONL 前缀保持，合法原生工具更新和内容规范化按派生视图校验，拒绝历史改写、错配结果及工具错误被最终 done 掩盖。
+
+真实 ALL 通过 14 个 gVisor guest，文件/Skill/文本各三轮新 Pod 原 UUID；取消约 0.943 秒、精确 UID 丢失/恢复、幂等重投和缺 pin 无成功资产/checkpoint 均通过。三份原包脚本 proof、实际 CRI/Sentry、只读根、凭据和控制面网络拒绝及物理清理独立核对。首次9f的空凭据变量误配置导致 Skill 失败，第二次e4的原生文本空函数声明被网关误拒400；两次原件及补存在性/真实typed文本三轮检查后的完整重跑分别保留。
+
+同源码 Codex/OpenCode/Claude ALL 各 14 guest，连同 Gemini 共 56 个成功隔离 guest；另有完整六 CLI 24组/12次新 Pod 文本回归及全部取消。模型仍为脚本 TLS 端点；本机错误 CA 是截止诊断终止/零 HTTP，不冒称自然退出。文档构造的响应元数据与实际原生 SSE 分别标记，真实供应商调用仍后补。[配置与具体边界](gemini-adapter.md) · [全部证据及原始归档](evidence/gemini-gvisor-execution-2026-11-29.json)
+
 ## PRD 验收对应表
 
 | 条目 | 已实现行为 | 复验入口 |

@@ -33,8 +33,8 @@ P1 的资产生命周期、冻结发布重试、历史引用保护和可选增�
 
 ## 2026-11-29：Agent 隔离覆盖与真实使用
 
-[INT-102](https://linear.app/intsheep/issue/INT-102) 按 Pi、OpenCode、Claude Code、Gemini CLI、Kimi Code 逐项扩展不可信执行，每项独立验收、PR、合并后继续。Pi、OpenCode 已通过并合并；[Claude Code](claude-adapter.md) 的源码 `15becb1` 已完成自身及 Codex/OpenCode 共 42 个真实 gVisor guest、完整六 CLI 回归和独立清理，交付记录随 PR 更新。未完成的适配器继续拒绝隔离执行。真实模型按既定安排后补，普通文本矩阵不能代替 gVisor 证据。
+[INT-102](https://linear.app/intsheep/issue/INT-102) 按 Pi、OpenCode、Claude Code、Gemini CLI、Kimi Code 逐项扩展不可信执行，每项独立验收、PR、合并后继续。Pi、OpenCode、Claude 已合并；[Gemini](gemini-adapter.md) 的 `fc062b9` 已完成自身及 Codex/OpenCode/Claude 四协议共 56 个真实 gVisor guest、完整六 CLI 回归和独立清理。Kimi 接着按相同门槛推进。真实模型按既定安排后补，普通文本矩阵不能代替 gVisor 证据。
 
-从实际集成者视角补三项需求：[INT-105](https://linear.app/intsheep/issue/INT-105) 已合并清晰的 checkpoint 未就绪原因；[INT-104](https://linear.app/intsheep/issue/INT-104) 正实际演练从部署到三轮公开任务的起步包，并修复首用发现的构建、日志与接线问题；[INT-112](https://linear.app/intsheep/issue/INT-112) 将验证修改项目、执行原生测试和跨 Pod 继续修复，不能用报告脚本替代代码开发验收。
+从实际集成者视角：[INT-105](https://linear.app/intsheep/issue/INT-105) 已合并清晰的 checkpoint 未就绪原因；[INT-104](https://linear.app/intsheep/issue/INT-104) 的[公开起步包](first-task.md)已合并并完成真实 Codex/gVisor 三轮部署演练；[INT-112](https://linear.app/intsheep/issue/INT-112) 接着验证上传代码项目、真实修改/测试、下载 patch/日志以及两个新 Pod 继续修复，不能用报告脚本替代。随后 [INT-113](https://linear.app/intsheep/issue/INT-113) 补起步客户端断网后原 UUID 恢复，避免重复执行。
 
-热门运行时候选为 [Qwen Code](https://linear.app/intsheep/issue/INT-106) 与 [Copilot CLI](https://linear.app/intsheep/issue/INT-107)，先做固定版本原生探针，再按相同集群门槛接入测试。SDK 仍为 0.x；[真实独立接入反馈](https://linear.app/intsheep/issue/INT-99)到位后才评审 1.0，维护者和 agent 演练不替代该门槛。
+热门运行时候选优先 [Copilot CLI](https://linear.app/intsheep/issue/INT-107)，再评估 [Qwen Code](https://linear.app/intsheep/issue/INT-106)；固定版本可信探针与正式支持分开。Copilot 已有不同绝对目录下原会话恢复探针；Qwen 暂受逻辑 cwd 绑定限制，不改原 Session 绕过。正式接入仍须原生、单 CLI 集群、完整矩阵及 gVisor 逐项验收。SDK 仍为 0.x；[真实独立接入反馈](https://linear.app/intsheep/issue/INT-99)到位后才评审 1.0，维护者和 agent 演练不替代该门槛。

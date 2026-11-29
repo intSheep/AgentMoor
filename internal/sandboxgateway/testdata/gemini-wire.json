@@ -1,0 +1,3099 @@
+{
+  "schema": "agentmoor.gemini-generate-golden.v1",
+  "runtime_version": "0.70.0",
+  "fixture_kind": "derived",
+  "source_requests_sha256": "b0dfa20adb45b31abf2deac8f576ba440efcd41837fa6c1c598f88a58c37ae3d",
+  "source_model_script_sha256": "7740e56610757fd3cde67f881716c6ba8c2dea552015a2b7ce1170b34b2ea9b3",
+  "provenance": "17 actual bounded native requests from trusted local ordinary-Docker file/Skill three-round restores plus real tool error. Source original system prose is replaced, session_context text is synthetic; roles, protocol types, local tool schemas, business and original synthetic Skill result content remain. SSE here is reconstructed synthetic data from captured response_parts and the exact source model recipe consumed by native CLI; original raw SSE bytes were not retained, so this is not raw response/request replay or gVisor/live-model evidence. Authentication values are absent from source captures. Original /tmp files unchanged.",
+  "captures": [
+    {
+      "index": 0,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "0e41fe320be2d7d4d8744c97c08aebc5838ccd56308cc242d7af9e0f31b1ccf2",
+      "derived_body_canonical_sha256": "3646bad6c3f06730124d65fbf2102fc5d5d1125daba3cf6bc4c1e72f2b285ab9",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_9997b5a7769c4897affd21971092e6c2. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"mcp_report_render\", \"args\": {\"operation\": \"produce\"}, \"id\": \"call_6ec0802311ac451a8292dc9ba246e811\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 1,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "1e4df2a02ce4f10daea1bc8d347024781534b2f5bd6870e60f4f4310336437d6",
+      "derived_body_canonical_sha256": "d963423f217f8308077ac0160713c104301f91d23b920948070dc464d45b78ca",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_9997b5a7769c4897affd21971092e6c2. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "args": {
+                    "operation": "produce"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"text\": \"done\"}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 2,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "aad466898aa933819b963a316bd7e11816a0feca8133ad385926c2c3665e4dbb",
+      "derived_body_canonical_sha256": "2443b260db4b4095e5f50d28b03e38d04b73a999814b86d27236985220c71e3d",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_9997b5a7769c4897affd21971092e6c2. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "args": {
+                    "operation": "produce"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_be59a1c0268e45bcbccb984562360d95. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"mcp_report_render\", \"args\": {\"operation\": \"revise\"}, \"id\": \"call_da8bb055c9034163a24c65a489a80199\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 3,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "b7d359ca25f5ac2ddc7e3daf42dac3c6225ac99b245eee466b9c1a47b3424c37",
+      "derived_body_canonical_sha256": "72cf3de4e714863bc2cf1e7f6e3a4ecb7d2c64ccf28e1a921d6a1ed731b28a98",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_9997b5a7769c4897affd21971092e6c2. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "args": {
+                    "operation": "produce"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_be59a1c0268e45bcbccb984562360d95. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_da8bb055c9034163a24c65a489a80199",
+                  "args": {
+                    "operation": "revise"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_da8bb055c9034163a24c65a489a80199",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"text\": \"done\"}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 4,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "a6d018e02a5b95b703097cfcf4d5ca793004a7b071f6022ce066016a3a5a9b80",
+      "derived_body_canonical_sha256": "982c9952cbcba64f96d0786129494ba00be0f500d79928e9350ccdff7d2cd38f",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_9997b5a7769c4897affd21971092e6c2. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "args": {
+                    "operation": "produce"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_be59a1c0268e45bcbccb984562360d95. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_da8bb055c9034163a24c65a489a80199",
+                  "args": {
+                    "operation": "revise"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_da8bb055c9034163a24c65a489a80199",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=audit. FOLLOWUP_SYNTHETIC_b3a38bd4def84203952fca0196897b15. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"mcp_report_render\", \"args\": {\"operation\": \"audit\"}, \"id\": \"call_f182021d86f9498bab5294ae5f80b412\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 5,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "7e5bf7ddaac762849eacad97abdaae193e0cc02aa9ac465ad7ea8d9acf22d08b",
+      "derived_body_canonical_sha256": "c7d679537f277b9d1f3bab8a319e3a0cd2bc68632b855777ea331d8e37f525fb",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_9997b5a7769c4897affd21971092e6c2. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "args": {
+                    "operation": "produce"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_6ec0802311ac451a8292dc9ba246e811",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_be59a1c0268e45bcbccb984562360d95. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_da8bb055c9034163a24c65a489a80199",
+                  "args": {
+                    "operation": "revise"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_da8bb055c9034163a24c65a489a80199",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=audit. FOLLOWUP_SYNTHETIC_b3a38bd4def84203952fca0196897b15. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_f182021d86f9498bab5294ae5f80b412",
+                  "args": {
+                    "operation": "audit"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_f182021d86f9498bab5294ae5f80b412",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"text\": \"done\"}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 6,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "bc2d9f1ce43910d702113720ba2b9dee48bec222d3045a64889ce6176dcdab84",
+      "derived_body_canonical_sha256": "867cc2e7dc7e77cc3273558265570a4c0051741823c6eb9eb78f46680a13e987",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"activate_skill\", \"args\": {\"name\": \"pinned-report\"}, \"id\": \"call_15fa304f50e349a0b134945fbf69e546\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 7,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "d391fc8f2793a0d071c3013c942cefaf9143c11a3b6ebb2859d2938edc37ec6a",
+      "derived_body_canonical_sha256": "744cf1920a499d13cc81f5e095a7699f50bdc9b94a47182da10c0d91af77e086",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-0/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"mcp_report_render\", \"args\": {\"operation\": \"produce\", \"policy\": \"policy-67518efd7cff46c9bb58c8fdd2e9cebb\"}, \"id\": \"call_d96935b69bfa423b8fcbdb73f8a14f27\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 8,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "e1760618fc9c351c0941c1d3ef49be99140c3344b8bd50b3e97c0054bc72fe6e",
+      "derived_body_canonical_sha256": "057244ec9e64e141514616c6a04c2379b677333d2bfd933afba3c0d99d973c3a",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-0/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "args": {
+                    "operation": "produce",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"text\": \"done\"}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 9,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "5de44540d76f242e93b788030d59a9bb30c32f8fb4da8968291869764065bbcd",
+      "derived_body_canonical_sha256": "eddca25d49a2796ebc41e6d2602cd78654d509dbebd298745cecd2b98cb32356",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-0/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "args": {
+                    "operation": "produce",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_3df97d3b77144f589612ad0731e68bcb. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"activate_skill\", \"args\": {\"name\": \"pinned-report\"}, \"id\": \"call_c60a403dee7d4b47900fee0558dc6f86\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 10,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "965d622f06928d76c5cafba6dde0628e4b86ecbc679edaff82dde4b5965b7f2d",
+      "derived_body_canonical_sha256": "37822e7b5f66219d8ea6f40da75382bfdc23e3d267bce779e825cc73f41426c0",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-0/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "args": {
+                    "operation": "produce",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_3df97d3b77144f589612ad0731e68bcb. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-1/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"mcp_report_render\", \"args\": {\"operation\": \"revise\", \"policy\": \"policy-67518efd7cff46c9bb58c8fdd2e9cebb\"}, \"id\": \"call_0bdc5662dc064ee2a3c5af17dcef2f76\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 11,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "22bb38ec3fdd22d59614b8cf24f25bf8b190b744a98a5190d2fe85a969155e68",
+      "derived_body_canonical_sha256": "477a40a103ad9b210497d2e31e1af6fb61da8f9ba129c2f6c7fb900211db86b5",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-0/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "args": {
+                    "operation": "produce",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_3df97d3b77144f589612ad0731e68bcb. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-1/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_0bdc5662dc064ee2a3c5af17dcef2f76",
+                  "args": {
+                    "operation": "revise",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_0bdc5662dc064ee2a3c5af17dcef2f76",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"text\": \"done\"}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 12,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "6e73b0d51d7285ce1cad011e29c0062d7f1c7433be628efcb36ecedb00a299e6",
+      "derived_body_canonical_sha256": "b76962adafe4edaf486ef2f5bcee06e26e646b9e5fcb652dbe63e09a691cd43a",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-0/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "args": {
+                    "operation": "produce",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_3df97d3b77144f589612ad0731e68bcb. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-1/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_0bdc5662dc064ee2a3c5af17dcef2f76",
+                  "args": {
+                    "operation": "revise",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_0bdc5662dc064ee2a3c5af17dcef2f76",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=audit. FOLLOWUP_SYNTHETIC_ccad8d0d768b444fa8df016232b748e1. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"activate_skill\", \"args\": {\"name\": \"pinned-report\"}, \"id\": \"call_ef96fa9489d24aa89cf1289271339180\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 13,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "7908af6815fd1f9ffe75519cad9f0b62d08bdec5316485269a9fa000c1e7a076",
+      "derived_body_canonical_sha256": "600bb9175876515fb5d6e0f3b88332f98807d30166255e1155471ace5a96bcd3",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-0/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "args": {
+                    "operation": "produce",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_3df97d3b77144f589612ad0731e68bcb. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-1/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_0bdc5662dc064ee2a3c5af17dcef2f76",
+                  "args": {
+                    "operation": "revise",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_0bdc5662dc064ee2a3c5af17dcef2f76",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=audit. FOLLOWUP_SYNTHETIC_ccad8d0d768b444fa8df016232b748e1. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_ef96fa9489d24aa89cf1289271339180",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_ef96fa9489d24aa89cf1289271339180",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-2/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"mcp_report_render\", \"args\": {\"operation\": \"audit\", \"policy\": \"policy-67518efd7cff46c9bb58c8fdd2e9cebb\"}, \"id\": \"call_91a1ca2a2bc64097812bc2df13b9d8a5\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 14,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "d83b412f4177ed453a3f1b710cbb4fd65600bb3559b77f1d8b5f9d851ce9104d",
+      "derived_body_canonical_sha256": "270ad751987a7e96755b50382b8b8ba765a02e30788cbd889601073b356086e3",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description",
+        "tools[0].functionDeclarations[1].description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_2c9c298d9d874d91ba73cfed806a6ecd. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_15fa304f50e349a0b134945fbf69e546",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-0/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "args": {
+                    "operation": "produce",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_d96935b69bfa423b8fcbdb73f8a14f27",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=revise. FOLLOWUP_SYNTHETIC_3df97d3b77144f589612ad0731e68bcb. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_c60a403dee7d4b47900fee0558dc6f86",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-1/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_0bdc5662dc064ee2a3c5af17dcef2f76",
+                  "args": {
+                    "operation": "revise",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_0bdc5662dc064ee2a3c5af17dcef2f76",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "text": "done"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "text": "operation=audit. FOLLOWUP_SYNTHETIC_ccad8d0d768b444fa8df016232b748e1. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_ef96fa9489d24aa89cf1289271339180",
+                  "args": {
+                    "name": "pinned-report"
+                  },
+                  "name": "activate_skill"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_ef96fa9489d24aa89cf1289271339180",
+                  "name": "activate_skill",
+                  "response": {
+                    "output": "<activated_skill name=\"pinned-report\">\n  <instructions>\n    SKILL_POLICY=policy-67518efd7cff46c9bb58c8fdd2e9cebb\nUse this exact policy in every report render.\n  </instructions>\n\n  <available_resources>\n    Showing up to 200 items (files + folders).\n\n/probe/full-r2-bounded/skill/round-2/home/.gemini/skills/pinned-report/\n├───SKILL.md\n├───references/\n│   └───rule.json\n└───scripts/\n    └───check.py\n  </available_resources>\n</activated_skill>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_91a1ca2a2bc64097812bc2df13b9d8a5",
+                  "args": {
+                    "operation": "audit",
+                    "policy": "policy-67518efd7cff46c9bb58c8fdd2e9cebb"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_91a1ca2a2bc64097812bc2df13b9d8a5",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "output": "<untrusted_context>\nwritten\n</untrusted_context>"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "policy": {
+                      "type": "string"
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "policy"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "name": "activate_skill",
+                "description": "Activate the assigned synthetic skill.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "pinned-report"
+                      ],
+                      "description": "The name of the skill to activate."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"text\": \"done\"}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 15,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "f694ae0cee28699c0c3d9f1d10ffad5bf98e62ebdc04fb4511c1df685b4a818f",
+      "derived_body_canonical_sha256": "654ff7a443f6dc98a02f647980b8e76e8c1b8b3a20dfceaa460818f0cd254e33",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_306e0e9f7dc74ef09f227149b24bef07. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"functionCall\": {\"name\": \"mcp_report_render\", \"args\": {\"operation\": \"produce\"}, \"id\": \"call_7b4152822ab74e57818606b66b89a1bc\"}}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    },
+    {
+      "index": 16,
+      "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      "api_key_verified": true,
+      "header_names": [
+        "host",
+        "connection",
+        "User-Agent",
+        "x-goog-api-client",
+        "Content-Type",
+        "x-goog-api-key",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "original_body_canonical_sha256": "3821a115a93446b3ce0ca468b2d5d4a4ca9de9c70bceaa5549c37b6ea41b37a5",
+      "derived_body_canonical_sha256": "39805cbf2166159b9277af92efdfe222528bc772a086c4c6e49c1812f5df6cae",
+      "changed_fields": [
+        "systemInstruction.parts[0].text",
+        "contents[0].parts[0].text session_context only",
+        "tools[0].functionDeclarations[0].parametersJsonSchema.properties.wait_for_previous.description"
+      ],
+      "body": {
+        "contents": [
+          {
+            "parts": [
+              {
+                "text": "<session_context>\nSynthetic session context.\n</session_context>"
+              },
+              {
+                "text": "operation=produce. ORIGINAL_SYNTHETIC_306e0e9f7dc74ef09f227149b24bef07. Use the approved report tool."
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "call_7b4152822ab74e57818606b66b89a1bc",
+                  "args": {
+                    "operation": "produce"
+                  },
+                  "name": "mcp_report_render"
+                },
+                "thoughtSignature": "skip_thought_signature_validator"
+              }
+            ],
+            "role": "model"
+          },
+          {
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "call_7b4152822ab74e57818606b66b89a1bc",
+                  "name": "mcp_report_render",
+                  "response": {
+                    "error": "MCP tool 'render' reported tool error for function call: {\"name\":\"render\",\"args\":{\"operation\":\"produce\"}} with response: [{\"functionResponse\":{\"name\":\"render\",\"response\":{\"content\":[{\"type\":\"text\",\"text\":\"synthetic report tool failed: FileNotFoundError\"}],\"isError\":true}}}]"
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Synthetic system instructions."
+            }
+          ],
+          "role": "user"
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "mcp_report_render",
+                "description": "Render the synthetic report from the local input file.",
+                "parametersJsonSchema": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "produce",
+                        "revise",
+                        "audit"
+                      ]
+                    },
+                    "wait_for_previous": {
+                      "type": "boolean",
+                      "description": "Synthetic local tool ordering parameter."
+                    }
+                  },
+                  "required": [
+                    "operation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "temperature": 1,
+          "topP": 0.95,
+          "topK": 64,
+          "maxOutputTokens": 2048,
+          "thinkingConfig": {
+            "includeThoughts": false,
+            "thinkingBudget": 0
+          }
+        }
+      },
+      "derived_sse": "data: {\"candidates\": [{\"index\": 0, \"content\": {\"role\": \"model\", \"parts\": [{\"text\": \"done\"}]}, \"finishReason\": \"STOP\"}], \"usageMetadata\": {\"promptTokenCount\": 100, \"candidatesTokenCount\": 10, \"totalTokenCount\": 110}, \"modelVersion\": \"gemini-2.5-flash\"}\n\n"
+    }
+  ]
+}

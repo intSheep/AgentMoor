@@ -65,6 +65,7 @@ type Config struct {
 type boundProfile struct {
 	profile        Profile
 	protocol       modelProtocol
+	modelPath      string
 	policy         platform.SandboxModelPolicy
 	client         *http.Client
 	transport      *http.Transport
@@ -89,8 +90,9 @@ func New(catalog *platform.Catalog, config *Config) (*Gateway, error) {
 	g := &Gateway{catalog: catalog, profiles: make(map[string]*boundProfile), active: make(chan struct{}, 32), requestLog: config.RequestLog}
 	for _, p := range config.Profiles {
 		protocol, supported := modelProtocolFor(p.Protocol)
+		modelPath, validPath := protocol.pathFor(p.Model)
 		u, err := url.Parse(p.UpstreamURL)
-		if !supported || err != nil || u.Scheme != "https" || u.Hostname() == "" || !validUpstreamPort(u) || u.User != nil || u.Path != protocol.path || u.RawPath != "" || !protocol.validQuery(u.RawQuery, u.ForceQuery) || u.Fragment != "" || u.Opaque != "" || u.String() != p.UpstreamURL ||
+		if !supported || !validPath || err != nil || u.Scheme != "https" || u.Hostname() == "" || !validUpstreamPort(u) || u.User != nil || u.Path != modelPath || u.RawPath != "" || !protocol.validQuery(u.RawQuery, u.ForceQuery) || u.Fragment != "" || u.Opaque != "" || u.String() != p.UpstreamURL ||
 			!p.Scope.Valid() || !digestPattern.MatchString(p.ExecutionProfileSHA256) || !modelPattern.MatchString(p.Model) || p.ModelConcurrency < 1 || p.ModelConcurrency > 4 || p.MaxOutputTokens < 1 || p.MaxOutputTokens > MaxOutputTokens ||
 			p.MaxRequests < 1 || p.MaxRequests > platform.SandboxModelMaxRequests || p.MaxInputBytes < 1 || p.MaxInputBytes > platform.SandboxModelMaxInputBytes || p.MaxOutputBytes < 1 || p.MaxOutputBytes > platform.SandboxModelMaxOutputBytes || p.PerRequestOutputBytes < 1 || p.PerRequestOutputBytes > platform.SandboxModelMaxRequestOutput || p.PerRequestOutputBytes > p.MaxOutputBytes {
 			g.Close()
@@ -119,7 +121,7 @@ func New(catalog *platform.Catalog, config *Config) (*Gateway, error) {
 		sum := sha256.Sum256(raw)
 		transport := &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}, DialContext: (&net.Dialer{Timeout: 5 * time.Second}).DialContext,
 			TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: 5 * time.Second, MaxResponseHeaderBytes: 32 << 10, DisableKeepAlives: true, DisableCompression: true, MaxConnsPerHost: p.ModelConcurrency}
-		g.profiles[key] = &boundProfile{profile: p, protocol: protocol, policy: platform.SandboxModelPolicy{Fingerprint: hex.EncodeToString(sum[:]), MaxRequests: p.MaxRequests, MaxInputBytes: p.MaxInputBytes, MaxOutputBytes: p.MaxOutputBytes, PerRequestOutputBytes: p.PerRequestOutputBytes},
+		g.profiles[key] = &boundProfile{profile: p, protocol: protocol, modelPath: modelPath, policy: platform.SandboxModelPolicy{Fingerprint: hex.EncodeToString(sum[:]), MaxRequests: p.MaxRequests, MaxInputBytes: p.MaxInputBytes, MaxOutputBytes: p.MaxOutputBytes, PerRequestOutputBytes: p.PerRequestOutputBytes},
 			transport: transport, client: &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, handoff: make(chan struct{}, 2), model: make(chan struct{}, p.ModelConcurrency)}
 	}
 	return g, nil
@@ -188,6 +190,9 @@ func readKey(path string) (string, error) {
 	return key, nil
 }
 func bearer(r *http.Request) (string, bool) {
+	if len(r.Header.Values("X-Goog-Api-Key")) != 0 {
+		return "", false
+	}
 	values := r.Header.Values("Authorization")
 	if len(values) != 1 || len(values[0]) != 55 || !strings.HasPrefix(values[0], "Bearer sbx1.") {
 		return "", false
@@ -235,6 +240,7 @@ func (g *Gateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var purpose platform.SandboxPurpose
+	var route modelProtocol
 	switch r.Method + " " + r.URL.Path {
 	case "GET /input":
 		purpose = platform.SandboxInput
@@ -243,12 +249,14 @@ func (g *Gateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		purpose = platform.SandboxOutput
 		httptrace.Route(r.Context(), "PUT /output")
 	default:
-		if r.Method != http.MethodPost || !modelRoute(r.URL.Path) {
+		var ok bool
+		route, ok = modelProtocolAtPath(r.URL.Path)
+		if r.Method != http.MethodPost || !ok || !route.validQuery(r.URL.RawQuery, r.URL.ForceQuery) {
 			replyError(w, 404)
 			return
 		}
 		purpose = platform.SandboxModel
-		httptrace.Route(r.Context(), "POST "+r.URL.Path)
+		httptrace.Route(r.Context(), "POST "+route.path)
 	}
 	headerBytes := len(r.RequestURI) + len(r.Method) + len(r.Host) + 16
 	for name, values := range r.Header {
@@ -272,6 +280,9 @@ func (g *Gateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	token, ok := bearer(r)
+	if purpose == platform.SandboxModel && route.credentialHeader != "" {
+		token, ok = headerCapability(r, route.credentialHeader)
+	}
 	if !ok {
 		replyError(w, 401)
 		return
@@ -283,7 +294,7 @@ func (g *Gateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	httptrace.Capability(r.Context(), run.Scope, run.ID, run.TurnID, string(purpose))
 	profile := g.profiles[profileKey(run.Scope, run.ProfileFingerprint)]
-	if profile == nil || purpose == platform.SandboxModel && r.URL.Path != profile.protocol.path {
+	if profile == nil || purpose == platform.SandboxModel && r.URL.Path != profile.modelPath {
 		replyError(w, 403)
 		return
 	}

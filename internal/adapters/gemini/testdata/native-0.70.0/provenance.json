@@ -1,0 +1,133 @@
+{
+  "version": "0.70.0",
+  "source_probe": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y",
+  "scope": "Trusted local native Docker captures only. Public native journal derivatives omit native environment prose and retain synthetic business/tool data. Native execution always validates/restores original raw bytes, never these derivatives. No gVisor/live key. Request recipes are not raw SSE.",
+  "files": [
+    {
+      "path": "file-0-stdout.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/file/round-0/native-stdout.txt",
+      "kind": "raw native capture; no system prose in this format",
+      "source_sha256": "0c7ae40620f49c581672145e4b0ddfacfdf25c870367d457a7570d4d848b44f4",
+      "derived_sha256": "0c7ae40620f49c581672145e4b0ddfacfdf25c870367d457a7570d4d848b44f4"
+    },
+    {
+      "path": "file-0-native.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/file/round-0/session-2026-11-29T07-32-5652ce9f.jsonl",
+      "kind": "derived native journal; original environment prose replaced; JSON serialization canonicalized; no native execution uses this derivative",
+      "source_sha256": "26d291005ade9ec05472cc5ae70a90932cac431dec59c22ef0019dd988b823df",
+      "derived_sha256": "2630bad425a9cbf41533e4df913a2fcdaa6cfe92261209e521138a6e16f2355f",
+      "transforms": [
+        "Replace native session_context prose with explicit public placeholder, including resume content patches",
+        "Canonical JSONL encoding for reproducible derivative prefix checks"
+      ]
+    },
+    {
+      "path": "file-1-stdout.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/file/round-1/native-stdout.txt",
+      "kind": "raw native capture; no system prose in this format",
+      "source_sha256": "2bffd26c77ecd57894710d18c57e4865b9ce2768f6421936568909a965baf055",
+      "derived_sha256": "2bffd26c77ecd57894710d18c57e4865b9ce2768f6421936568909a965baf055"
+    },
+    {
+      "path": "file-1-native.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/file/round-1/session-2026-11-29T07-32-5652ce9f.jsonl",
+      "kind": "derived native journal; original environment prose replaced; JSON serialization canonicalized; no native execution uses this derivative",
+      "source_sha256": "1c5b9681be8bd20be694d8c1936b4495bc410c25f86c4370c228eddc35f50e78",
+      "derived_sha256": "e7f8fa8e85bd48a33c924d1795cb7328b1e51079690c87f4e487cd6ee039491a",
+      "transforms": [
+        "Replace native session_context prose with explicit public placeholder, including resume content patches",
+        "Canonical JSONL encoding for reproducible derivative prefix checks"
+      ]
+    },
+    {
+      "path": "file-2-stdout.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/file/round-2/native-stdout.txt",
+      "kind": "raw native capture; no system prose in this format",
+      "source_sha256": "27c59f710cba645908912e99bfb9eb5aab8a9859d419f9b876d19c3b9bc147d0",
+      "derived_sha256": "27c59f710cba645908912e99bfb9eb5aab8a9859d419f9b876d19c3b9bc147d0"
+    },
+    {
+      "path": "file-2-native.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/file/round-2/session-2026-11-29T07-32-5652ce9f.jsonl",
+      "kind": "derived native journal; original environment prose replaced; JSON serialization canonicalized; no native execution uses this derivative",
+      "source_sha256": "bff76c3625170a3f00914ba1f0379f9f603c51868c1bd9aa3c5a78b8aa11c316",
+      "derived_sha256": "e9730b0836c5d756efb71b3bb9546c68284491733bb13734b446bca9ac7fac41",
+      "transforms": [
+        "Replace native session_context prose with explicit public placeholder, including resume content patches",
+        "Canonical JSONL encoding for reproducible derivative prefix checks"
+      ]
+    },
+    {
+      "path": "skill-0-stdout.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/skill/round-0/native-stdout.txt",
+      "kind": "raw native capture; no system prose in this format",
+      "source_sha256": "c1ad275c6e645a13719e138455a448cbbca61f064732e0a4726b3ac144a47d1a",
+      "derived_sha256": "c1ad275c6e645a13719e138455a448cbbca61f064732e0a4726b3ac144a47d1a"
+    },
+    {
+      "path": "skill-0-native.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/skill/round-0/session-2026-11-29T07-33-79076a4f.jsonl",
+      "kind": "derived native journal; original environment prose replaced; JSON serialization canonicalized; no native execution uses this derivative",
+      "source_sha256": "09a984bd351c8b42e7994d119a248ffa69c3c23e9e4d9cc9717eb905f7a9533e",
+      "derived_sha256": "b4a63498c6f5a6f818c6a5b9743b491438871161d6ab83670170db66256dd78c",
+      "transforms": [
+        "Replace native session_context prose with explicit public placeholder, including resume content patches",
+        "Canonical JSONL encoding for reproducible derivative prefix checks"
+      ]
+    },
+    {
+      "path": "skill-1-stdout.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/skill/round-1/native-stdout.txt",
+      "kind": "raw native capture; no system prose in this format",
+      "source_sha256": "8e8247b1544078add48dee0b3d9fd3078a4ef94be53d55250f111c7aded8448e",
+      "derived_sha256": "8e8247b1544078add48dee0b3d9fd3078a4ef94be53d55250f111c7aded8448e"
+    },
+    {
+      "path": "skill-1-native.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/skill/round-1/session-2026-11-29T07-33-79076a4f.jsonl",
+      "kind": "derived native journal; original environment prose replaced; JSON serialization canonicalized; no native execution uses this derivative",
+      "source_sha256": "d5fa0b11d6380ca8528ff890df2a2f0c2d71e03f7a04f00b101a981bd61e56e4",
+      "derived_sha256": "4c1df081298c5dd041d90fb41ea5dc2cb79fee6e88924672fc8a3e8de0a5c013",
+      "transforms": [
+        "Replace native session_context prose with explicit public placeholder, including resume content patches",
+        "Canonical JSONL encoding for reproducible derivative prefix checks"
+      ]
+    },
+    {
+      "path": "skill-2-stdout.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/skill/round-2/native-stdout.txt",
+      "kind": "raw native capture; no system prose in this format",
+      "source_sha256": "2688b06d791a7c63075515ee322bcda29f97008e40221fd4d7cba157f2f317fc",
+      "derived_sha256": "2688b06d791a7c63075515ee322bcda29f97008e40221fd4d7cba157f2f317fc"
+    },
+    {
+      "path": "skill-2-native.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/skill/round-2/session-2026-11-29T07-33-79076a4f.jsonl",
+      "kind": "derived native journal; original environment prose replaced; JSON serialization canonicalized; no native execution uses this derivative",
+      "source_sha256": "1c7a14a7dfa68c92a0df46ebcfc07bff353ff080932adbad3f8b6f70dad58d66",
+      "derived_sha256": "2f247cc3b8e55a757cd6fcdffa08a5053514537c287b67c5474de3a5b61faa6f",
+      "transforms": [
+        "Replace native session_context prose with explicit public placeholder, including resume content patches",
+        "Canonical JSONL encoding for reproducible derivative prefix checks"
+      ]
+    },
+    {
+      "path": "file-error-0-stdout.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/file-error/round-0/native-stdout.txt",
+      "kind": "raw native capture; no system prose in this format",
+      "source_sha256": "64defd82dfc842bbc784a2a4ebec50eb21d1b877c5b056786d5cc3c466fe6716",
+      "derived_sha256": "64defd82dfc842bbc784a2a4ebec50eb21d1b877c5b056786d5cc3c466fe6716"
+    },
+    {
+      "path": "file-error-0-native.jsonl",
+      "source": "/private/tmp/agentmoor-gemini-file-skill-wire-20261129-mjflan3y/full-r2-bounded/file-error/round-0/session-2026-11-29T07-33-a5017223.jsonl",
+      "kind": "derived native journal; original environment prose replaced; JSON serialization canonicalized; no native execution uses this derivative",
+      "source_sha256": "d8e871db3ddb5228e3bf97ac122d29b5968e2e44d24ad2b4c7f230e56c5d9a46",
+      "derived_sha256": "a25e36cea4145811cdab42c942e5f90e64c907be622839f659d0af5e361201d3",
+      "transforms": [
+        "Replace native session_context prose with explicit public placeholder, including resume content patches",
+        "Canonical JSONL encoding for reproducible derivative prefix checks"
+      ]
+    }
+  ]
+}

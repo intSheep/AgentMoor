@@ -8,10 +8,11 @@ const (
 	ModelResponses       ModelProtocol = "responses.v1"
 	ModelChatCompletions ModelProtocol = "chat-completions.v1"
 	ModelMessages        ModelProtocol = "messages.v1"
+	ModelGenerateContent ModelProtocol = "generate-content.v1"
 )
 
 func (p ModelProtocol) Valid() bool {
-	return p == ModelResponses || p == ModelChatCompletions || p == ModelMessages
+	return p == ModelResponses || p == ModelChatCompletions || p == ModelMessages || p == ModelGenerateContent
 }
 
 // IsolatedRuntime is implemented only after the adapter's native file, Skill

@@ -42,7 +42,7 @@ type Sink func(Event)
 
 var logger = log.New(os.Stderr, "", 0)
 var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
-var routePattern = regexp.MustCompile(`^(GET|HEAD|POST|PUT|DELETE|PATCH|OPTIONS) /[A-Za-z0-9/{}/._-]*$`)
+var routePattern = regexp.MustCompile(`^(GET|HEAD|POST|PUT|DELETE|PATCH|OPTIONS) /[A-Za-z0-9/{}/._:-]*$`)
 
 type contextKey struct{}
 type trace struct{ event Event }

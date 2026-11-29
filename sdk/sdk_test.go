@@ -18,6 +18,9 @@ import (
 )
 
 func TestSDKTypeIdentity(t *testing.T) {
+	if sdk.ModelGenerateContent != task.ModelGenerateContent || !sdk.ModelGenerateContent.Valid() {
+		t.Fatal("public GenerateContent protocol differs from the core contract")
+	}
 	if sdk.ModelMessages != task.ModelMessages || !sdk.ModelMessages.Valid() {
 		t.Fatal("public Messages protocol differs from the core contract")
 	}
