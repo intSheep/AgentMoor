@@ -13,7 +13,8 @@ For a consumer-side example, see [Import a verified report](examples/report-cons
 To deploy on an existing, verified Linux/gVisor cluster and submit your first
 SaaS task, follow [Your first task and two follow-ups](docs/first-task.md).
 It includes the initial Worker Job, model and credential configuration, and a
-public HTTP client that downloads checksum-verified replies.
+public HTTP client that downloads checksum-verified replies. Both public clients
+support [resuming the original request after a disconnect](docs/client-resume.md).
 
 For code changes, follow [Upload a project, run tests and continue editing](docs/code-workflow.md). The Codex preview uses native edit and exec tools inside verified gVisor guests, and downloads a patch, test receipt and logs. It preserves the last successful checkpoint when tests fail or work is cancelled. This code mode has separate acceptance from the report and text paths below.
 

@@ -10,9 +10,11 @@ import sys
 import tarfile
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 import urllib.error
+import urllib.parse
 import uuid
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -267,6 +269,22 @@ class CodeOffline(unittest.TestCase):
         self.assertEqual(client.route,'/v1/tasks/code-job')
         with self.assertRaises(AssertionError):client.request('GET','https://other.invalid/v1/content')
 
+    def test_remote_checkpoint_ids_follow_platform_bounds_not_local_filenames(self):
+        state=_public._state
+        def reference(kind,key):
+            return {'kind':kind,'id':key,'version':1,'sha256':'a'*64,
+                    'content_path':'/v1/content?'+urllib.parse.urlencode({'id':key,'kind':kind,'version':1})}
+        long_id='catalog/'+'a'*1090+' 文件'
+        cp={'session_id':'native-session','session':reference('session','native-session'),
+            'workspace':reference('workspace','root'),
+            'skills':[{'name':'skill_'+str(i),'source':reference('skill',long_id+str(i))} for i in range(16)]}
+        self.assertIs(state.checkpoint(cp),cp)
+        self.assertEqual(state.ref(reference('skill','a'*4096))['id'],'a'*4096)
+        with self.assertRaises(state.StateError):state.relative(long_id)
+        for key in ('a'*4097,'/absolute','a/../b','a//b','a\\b','a:b','a\x00b','a\nb'):
+            value=reference('skill',key)
+            with self.subTest(key=key[:20]),self.assertRaises(state.StateError):state.ref(value)
+
 
 class QuietServer(ThreadingHTTPServer):
     daemon_threads=True
@@ -274,10 +292,30 @@ class QuietServer(ThreadingHTTPServer):
 
 
 class HTTPFixture(BaseHTTPRequestHandler):
+    operation='1'*64
     def log_message(self,*args):pass
-    def respond(self,value,kind='application/json'):
+    def respond(self,value,kind='application/json',status=200):
         raw=value if isinstance(value,bytes) else json.dumps(value).encode()
-        self.send_response(200);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+        self.send_response(status);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+    def refs(self,turn=None):
+        prefix='turns/'+turn+'/' if turn else ''
+        result=[]
+        for kind in ('artifact','workspace','session'):
+            key=prefix+('out/delivery.tar' if kind=='artifact' else self.server.session if kind=='session' else 'root')
+            result.append({'kind':kind,'id':key,'version':1,'sha256':sha(self.server.assets[kind]),
+                'content_path':'/v1/content?'+urllib.parse.urlencode({'id':key,'kind':kind,'version':1})})
+        return result
+    def checkpoint(self,record):
+        return {'session_id':self.server.session,**{ref['kind']:ref for ref in record['assets'] if ref['kind'] in ('session','workspace')}}
+    @staticmethod
+    def normalized_parent(value):
+        result=dict(value)
+        if not result.get('skills'):result.pop('skills',None)
+        return result
+    def record(self,turn=None,spec=None,parent=None):
+        row={'id':'code-job','state':'succeeded','spec':spec if spec is not None else self.server.spec,'assets':self.refs(turn)}
+        if turn:row.update(turn_id=turn,parent=copy.deepcopy(parent))
+        return row
     def do_POST(self):
         self.server.calls.append(('POST',self.path,self.headers.get('Authorization')))
         raw=self.rfile.read(int(self.headers.get('Content-Length','0')))
@@ -286,20 +324,35 @@ class HTTPFixture(BaseHTTPRequestHandler):
             if not all(self.server.metadata.get(key) for key in ('name','origin')):
                 error=getattr(self.server,'metadata_error_body',b'invalid request or checksum\n')
                 self.send_response(400);self.send_header('Content-Length',str(len(error)));self.end_headers();self.wfile.write(error);return
-            return self.respond({'id':'op1','upload':True})
-        assert self.path=='/v1/changes/op1/commit' and self.headers['Authorization']=='Bearer write-token';return self.respond({'id':'op1','version':1})
+            return self.respond({'id':self.operation,'upload':True})
+        assert self.path=='/v1/changes/'+self.operation+'/commit' and self.headers['Authorization']=='Bearer write-token';return self.respond({'id':self.operation,'upload':False,'version':1})
     def do_PUT(self):
         self.server.calls.append(('PUT',self.path,self.headers.get('Authorization')))
         raw=self.rfile.read(int(self.headers['Content-Length']))
-        if self.path=='/v1/changes/op1/content':
+        if self.path=='/v1/changes/'+self.operation+'/content':
             assert self.headers['Authorization']=='Bearer write-token' and sha(raw)==self.server.metadata['sha256'];self.server.uploaded=raw;return self.respond(b'')
         assert self.headers['Authorization']=='Bearer read-token'
         body=json.loads(raw)
         if '/turns/' in self.path:
-            self.server.turn=self.path.rsplit('/',1)[1];self.server.turn_messages.append(body);return self.respond({'turn_id':self.server.turn,'parent':{'session_id':self.server.session}})
-        self.server.spec=body;return self.respond({'id':'code-job','spec':body})
+            turn=self.path.rsplit('/',1)[1]
+            if turn in self.server.records:
+                if self.server.questions[turn]!=body:return self.respond({},status=409)
+                return self.respond(self.server.records[turn])
+            parent=self.server.current_checkpoint
+            if 'expected_parent' in body and self.normalized_parent(body['expected_parent'])!=self.normalized_parent(parent):return self.respond({},status=409)
+            self.server.turn=turn;self.server.turn_messages.append(body);self.server.questions[turn]=body
+            spec={'mode':'code-turn.v1','instruction':body['message'],'input':'','output':self.server.spec['output']}
+            row=self.record(turn,spec,parent);self.server.records[turn]=row;self.server.current_checkpoint=self.checkpoint(row)
+            return self.respond(row)
+        if hasattr(self.server,'spec') and self.server.spec!=body:return self.respond({},status=409)
+        self.server.spec=body;row=self.record();self.server.records['initial']=row;self.server.current_checkpoint=self.checkpoint(row)
+        return self.respond(row)
     def do_GET(self):
         self.server.calls.append(('GET',self.path,self.headers.get('Authorization')))
+        if self.path=='/v1/context':
+            write=self.headers.get('Authorization')=='Bearer write-token'
+            return self.respond({'scope':{'tenant':'synthetic','project':'code','runtime':'code-job','adapter':'codex'},
+                'read':True,'write':write,'submit':not write,'expires':int(time.time())+3600})
         if self.path=='/v1/content?large=1':
             self.send_response(200);self.send_header('Content-Length',str(33<<20));self.end_headers()
             for _ in range(33):self.wfile.write(b'X'*(1<<20))
@@ -307,19 +360,24 @@ class HTTPFixture(BaseHTTPRequestHandler):
         if self.path=='/v1/content?redirect=1':
             self.send_response(302);self.send_header('Location','http://127.0.0.1:'+str(self.server.server_port)+'/trap');self.end_headers();return
         if self.path.startswith('/v1/content?'):
-            key=self.path.split('?',1)[1];return self.respond(self.server.assets[key],'application/octet-stream')
+            query=self.path.split('?',1)[1];values=urllib.parse.parse_qs(query);key=values.get('kind',[query])[0]
+            if values.get('id')==['initial/project']:return self.respond(self.server.uploaded,'application/octet-stream')
+            return self.respond(self.server.assets[key],'application/octet-stream')
         if hasattr(self.server,'terminal_record'):return self.respond(self.server.terminal_record)
-        if self.path.endswith('/checkpoint'):return self.respond({'session_id':self.server.session})
+        if self.path.endswith('/checkpoint'):
+            if not self.server.current_checkpoint:return self.respond({},status=409)
+            return self.respond(self.server.current_checkpoint)
         turn=self.path.rsplit('/',1)[1] if '/turns/' in self.path else None
-        prefix='turns/'+turn+'/' if turn else ''
-        refs=[{'kind':kind,'id':prefix+('out/delivery.tar' if kind=='artifact' else self.server.session if kind=='session' else 'workspace'),
-               'version':1,'sha256':sha(self.server.assets[kind]),'content_path':'/v1/content?'+kind} for kind in ('artifact','workspace','session')]
-        self.respond({'id':'code-job','state':'succeeded','spec':self.server.spec,'assets':refs,**({'turn_id':turn} if turn else {})})
+        key=turn or 'initial'
+        if key in self.server.records:return self.respond(self.server.records[key])
+        if turn or not hasattr(self.server,'spec'):return self.respond({},status=404)
+        return self.respond(self.record())
 
 
 class CodeHTTP(unittest.TestCase):
     def setUp(self):
         self.server=QuietServer(('127.0.0.1',0),HTTPFixture);self.server.calls=[];self.server.session=str(uuid.UUID(int=5));self.server.turn_messages=[]
+        self.server.records={};self.server.questions={};self.server.current_checkpoint=None
         slots={'changes.patch':b'# synthetic patch\n','tests.json':b'{}\n','tests.stdout':b'OK\n','tests.stderr':b''}
         self.server.assets={'artifact':pack(slots),'workspace':pack({'src/unit.py':b'data only\n'}),'session':pack({'rollout.jsonl':b'{}\n'})}
         self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start();self.origin='http://127.0.0.1:'+str(self.server.server_port)
@@ -342,7 +400,12 @@ class CodeHTTP(unittest.TestCase):
             self.assertEqual(self.server.spec['initial_workspace']['sha256'],sha(source.read_bytes()))
             self.assertEqual(self.server.metadata['format'],'workspace-tar.v1')
             self.assertEqual([m['session_id'] for m in self.server.turn_messages],[self.server.session]*2)
-            self.assertTrue(all(set(m)=={'session_id','message'} for m in self.server.turn_messages))
+            self.assertTrue(all(set(m)=={'session_id','message','expected_parent'} for m in self.server.turn_messages))
+            turn_ids=list(self.server.questions)
+            for index,message in enumerate(self.server.turn_messages):
+                previous=self.server.records['initial' if index==0 else turn_ids[index-1]]
+                expected={'session_id':self.server.session,**{ref['kind']:ref for ref in previous['assets'] if ref['kind'] in ('session','workspace')}}
+                self.assertEqual(HTTPFixture.normalized_parent(message['expected_parent']),expected)
             self.assertTrue(all(token=='Bearer write-token' for method,path,token in self.server.calls if '/changes' in path))
 
     def test_workspace_metadata_and_fixed_error_body_remain_explicit(self):
@@ -473,12 +536,13 @@ class CodeDeploymentControls(unittest.TestCase):
             (root/'leaf.json').symlink_to(root/'real/new.json')
             with self.assertRaises(RuntimeError):output_path(root/'leaf.json')
 
-    def test_code_copy_sources_require_both_explicit_docker_context_exceptions(self):
+    def test_code_copy_sources_require_explicit_docker_context_exceptions(self):
         from code_smoke import code_copy_sources,CODE_FILES,ROOT
         self.assertIn('.dockerignore',CODE_FILES)
-        sources=code_copy_sources();self.assertIn('tests/code_contract.py',sources);self.assertIn('examples/code-task/client.py',sources)
+        sources=code_copy_sources()
+        for name in ('tests/code_contract.py','examples/code-task/client.py','examples/client_state.py'):self.assertIn(name,sources)
         rules=(ROOT/'.dockerignore').read_text()
-        for name in ('tests/code_contract.py','examples/code-task/client.py'):
+        for name in ('tests/code_contract.py','examples/code-task/client.py','examples/client_state.py'):
             changed=rules.replace('!'+name+'\n','')
             with self.subTest(source=name),self.assertRaises(RuntimeError):code_copy_sources(changed)
 

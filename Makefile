@@ -14,8 +14,9 @@
 .PHONY: test-first-task
 .PHONY: test-first-task-model
 .PHONY: test-first-task-smoke-local
+.PHONY: test-client-resume
 
-check: test-file-report test-code-local
+check: test-file-report test-code-local test-client-resume
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p native_roundtrip_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 examples/first-task/test_example.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p first_task_model_test.py -v
@@ -162,6 +163,9 @@ test-k8s-sandbox-persistent:
 # Synthetic HTTP and pure data checks; never runs uploaded project code on host.
 test-code-local:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p code_workflow_test.py -v
+
+test-client-resume:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p client_resume_test.py -v
 
 # Separate fixed Codex code path and new gVisor oracles; old report ALL/default8 unchanged.
 test-k8s-code:

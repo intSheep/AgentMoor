@@ -56,3 +56,9 @@ SDK 仍为 0.x；[下一次不可变预览发布](https://linear.app/intsheep/is
 [INT-112](https://linear.app/intsheep/issue/INT-112) 在固定 `471a979` 完成真实代码修改/测试：7 个 native gVisor guest、4 个独立新 gVisor oracle，三轮同会话修改、两类失败诊断、取消与从旧成功 CP 恢复通过。同源码旧 Codex ALL 14 guest、八 Agent 普通文本 32 检查/16 次新 Pod 追问与全部取消通过；这些范围分别记录。公开客户端补齐真实 API 所需上传元数据，部署指南改为一套独立初始化与 scope，失败现场有界保留。见[使用指南](code-workflow.md)与[源码/历史失败/清理索引](evidence/codex-code-workflow-2026-11-29.json)。
 
 合并后继续 [INT-113](https://linear.app/intsheep/issue/INT-113)：断网后沿原 UUID 补齐结果，完整父 checkpoint 条件在服务端原子校验，防止竞争导致重复或接错版本。之后按现有队列发布不可变 0.x 预览、补首次下载进度并接入 Goose。异步长命令的真实等待与结果绑定由 INT-119 单列，真实模型及独立 SDK 用户反馈仍按既定安排后补。
+
+## 2026-11-29 UTC：起步客户端支持原请求恢复
+
+[INT-113](https://linear.app/intsheep/issue/INT-113) 的 `0332a34` 已完成两公开客户端 `--resume`、准确请求/UUID/完整父版本持久化与冲突拒绝。已冻结终态只补下载，不因服务器随后 404 重新提交；合法长远端资产身份与严格本地文件路径分开验证。真实 HTTPS 故障、平台 HTTP 原子父版本竞争、PG/S3 及默认八 Agent 32/16 回归分别通过，范围见[恢复指南](client-resume.md)和[证据](evidence/client-resume-2026-11-29.json)。
+
+合并后继续 INT-115：以根模块的新 0.x 标签发布代码接口和迁移说明，保留全部旧标签；再补固定 CLI 下载进度和 Goose 接入。真实模型与 INT-99 独立用户反馈继续保持各自验收门槛。

@@ -18,7 +18,7 @@ Worker 的受信部署配置另可指定 `control_dir`，仅在明确的 `execut
 
 这些名称尚未进入 `alpha.2`。发布后另记确切版本、来源提交、校验和和仓库外接入结果；本页不提前声明外部用户验收完成。
 
-## 代码任务接口（实现中）
+## 代码任务接口（源码预览）
 
 新增可选 `CodeExecutor` / `CodeTurn`，与现有报告文件接口分别声明。`Environment.Code *CodeConfig` 只接受受信部署固定的最终检查命令和输出上限；客户代码必须经已验证的 gVisor 提供方执行，声明接口或配置本身不授予本地执行权限。
 
@@ -33,3 +33,7 @@ Worker 的受信部署配置另可指定 `control_dir`，仅在明确的 `execut
 新增可选 `RuntimeVersionNormalizer` 接口，方法为 `NormalizeRuntimeVersion(string) (string, bool)`。输入是私有版本探针获得并去除首尾空白的原生 stdout；仅映射已验证的完整输出形状并返回 true，未知输出原样返回 false。`Inspect` 要求形状已识别且规范版本与 `Descriptor.TestedRuntime` 精确匹配，不实现该接口的旧适配器行为保持。
 
 这让带固定版本提示行的 CLI 可以使用规范版本号，同时拒绝截断、额外输出和不同版本；没有增加 RuntimeInfo 字段或强制适配器方法。该接口是当前源码的 0.x 预览增量，尚未包含在 `alpha.2`，历史标签不移动。
+
+## 公开 HTTP 客户端恢复
+
+文字/代码示例新增显式 `--resume`，依赖同版本 `examples/client_state.py`。旧的仅含 requests/receipts 的目录不能自动导入；新目录在首次发送前保存完整请求与 UUID，下载冲突不会覆盖。追问新增可选 `expected_parent` 数据条件，旧省略 wire 保持；使用新客户端需要支持该字段的服务器，不回退为无条件追问。此变更没有给 Adapter SDK 添加 Question/Checkpoint 别名，也没有发布或移动既有标签。

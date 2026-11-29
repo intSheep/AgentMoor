@@ -2,6 +2,7 @@
 """Submit one text task, download it, then continue twice through public HTTP."""
 
 import argparse
+import importlib.util
 import hashlib
 import ipaddress
 import json
@@ -17,13 +18,27 @@ import urllib.request
 import uuid
 
 
+def load_state():
+    for path in (Path(__file__).resolve().parents[1] / 'client_state.py', Path(__file__).with_name('client_state.py')):
+        if path.is_file():
+            module = sys.modules.get('agentmoor_client_state')
+            if module is not None: return module
+            spec = importlib.util.spec_from_file_location('agentmoor_client_state', path)
+            module = importlib.util.module_from_spec(spec); sys.modules[spec.name] = module; spec.loader.exec_module(module)
+            return module
+    raise RuntimeError('client_state.py must be installed beside the client or in its examples parent')
+
+_state = load_state()
+
+
 MAX_JSON = 1 << 20
 MAX_ARTIFACT = 8 << 20
 COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z")
 
 
 class ClientError(Exception):
-    pass
+    def __init__(self, message, status=None):
+        super().__init__(message); self.status = status
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -63,7 +78,7 @@ class Client:
     def request(self, method, path, value=None, limit=MAX_JSON):
         if not path.startswith("/") or path.startswith("//"):
             raise ClientError("invalid API path")
-        data = None if value is None else json.dumps(value).encode()
+        data = value if isinstance(value, bytes) else None if value is None else json.dumps(value).encode()
         request = urllib.request.Request(self.endpoint + path, data=data, method=method,
                                          headers={"Authorization": "Bearer " + self.token,
                                                   "Content-Type": "application/json"})
@@ -75,7 +90,7 @@ class Client:
             # 409s as a retryable checkpoint response.
             status = error.code
             error.close()
-            raise ClientError(f"{method} {path.split('?')[0]}: HTTP {status}") from None
+            raise ClientError(f"{method} {path.split('?')[0]}: HTTP {status}", status) from None
         if len(data) > limit:
             raise ClientError("response exceeds example download limit")
         return data
@@ -124,74 +139,97 @@ class Client:
         return ref, data
 
 
+TEXT_SPEC = {"mode": "text-turn.v1", "instruction": "Total amount_cents by region. Return the totals and briefly explain your calculation.",
+             "input": "region,amount_cents\neast,105\nwest,31\neast,-7\n", "output": "reply.txt"}
+TEXT_QUESTIONS = ["Explain how you calculated east, using the original input.",
+                  "What are the original east and west totals together? Use the original conversation."]
+
+
+def poll_saved(client, journal, index, request, timeout, interval):
+    saved = journal.data['records'].get(str(index))
+    if saved is not None:
+        _state.record(saved, journal.intent, index, request)
+        return saved
+    route = request['path']
+    try: row = client.json('GET', route)
+    except ClientError as error:
+        if error.status != 404: raise
+        if index:
+            latest = client.json('GET', '/v1/tasks/' + journal.intent['task'] + '/checkpoint')
+            _state.require(_state.same_checkpoint(latest, request['expected_parent']), 'saved parent is no longer current; request was not resubmitted')
+        row = client.json('PUT', route, request['body'].encode())
+    deadline = time.monotonic() + timeout
+    while True:
+        _state.record(row, journal.intent, index, request)
+        if row['state'] in _state.TERMINAL:
+            journal.freeze_record(index, row); return row
+        if time.monotonic() >= deadline: raise ClientError('poll deadline reached; use --resume with this directory')
+        time.sleep(min(interval, max(0, deadline - time.monotonic())))
+        row = client.json('GET', route)
+
+
 def run(args):
-    if not COMPONENT.fullmatch(args.task):
-        raise ClientError("invalid task ID")
-    if not all(math.isfinite(value) and value > 0 for value in (args.timeout, args.interval)):
-        raise ClientError("timeout and interval must be positive")
-    token = Path(args.token_file).read_text().strip()
-    client = Client(args.endpoint, token, args.ca)
-    output = Path(args.output_dir)
-    output.mkdir(mode=0o700)  # A fresh directory also protects earlier receipts.
-    route = "/v1/tasks/" + args.task
-    spec = {"mode": "text-turn.v1", "instruction": "Total amount_cents by region. Return the totals and briefly explain your calculation.",
-            "input": "region,amount_cents\neast,105\nwest,31\neast,-7\n", "output": "reply.txt"}
-    questions = ["Explain how you calculated east, using the original input.",
-                 "What are the original east and west totals together? Use the original conversation."]
-    turns = [{"id": str(uuid.uuid4()), "message": question} for question in questions]
-    # Keep exact requests and IDs before sending; a transport error must not
-    # silently allocate another turn or change an immutable task's spec.
-    (output / "requests.json").write_text(json.dumps({"task": args.task, "spec": spec, "turns": turns}, indent=2) + "\n")
-    client.json("PUT", route, spec)
-    receipts, session = [], None
-    for index, turn in enumerate([None] + turns):
-        turn_id = "" if turn is None else turn["id"]
-        turn_route = route if turn is None else route + "/turns/" + turn_id
-        if turn is not None:
-            client.json("PUT", turn_route, {"session_id": session, "message": turn["message"]})
-        record = client.wait(turn_route, args.timeout, args.interval)
-        checkpoint = client.json("GET", route + "/checkpoint")
-        current = checkpoint.get("session_id")
-        if not isinstance(current, str) or not current or (session is not None and current != session):
-            raise ClientError("native session ID missing or changed")
-        if turn is not None and record.get("parent", {}).get("session_id") != session:
-            raise ClientError("follow-up parent session does not match")
-        for kind in ("session", "workspace"):
-            expected_id = ("turns/" + turn_id + "/" if turn_id else "") + (current if kind == "session" else "root")
-            ref = checkpoint.get(kind)
-            if not isinstance(ref, dict) or ref.get("kind") != kind or ref.get("id") != expected_id or ref not in record.get("assets", []):
-                raise ClientError("checkpoint does not match this successful round")
-        session = current
-        ref, data = client.download(record, turn_id)
-        name = f"{index + 1:02d}-reply.txt"
-        (output / name).write_bytes(data)
-        receipts.append({"turn_id": turn_id, "session_id": session, "artifact": ref,
-                         "checkpoint": checkpoint, "file": name})
-        (output / "receipts.json").write_text(json.dumps(receipts, indent=2) + "\n")
-        print(f"round {index + 1}: succeeded; {name}; session {session}", flush=True)
-    print("Downloaded three checksum-verified replies. Check their answers before using them.")
+    _state.require(all(math.isfinite(v) and v > 0 for v in (args.timeout, args.interval)), 'timeout and interval must be positive')
+    token = _state.credential(args.token_file)
+    resume = getattr(args, 'resume', None)
+    if resume:
+        journal = _state.State(resume, 'text')
+    else:
+        _state.require(args.endpoint, '--endpoint required for a new run')
+        task = args.task or 'report-job'
+        client = Client(_state.endpoint(args.endpoint), token, args.ca)
+        current = _state.scope(client.json('GET', '/v1/context'))
+        intent = {'schema': 'agentmoor.client-intent.v1', 'client': 'text', 'endpoint': client.endpoint,
+                  'task': task, 'scope': current, 'spec': TEXT_SPEC,
+                  'turns': [{'id': str(uuid.uuid4()), 'message': q} for q in TEXT_QUESTIONS], 'source': None}
+        journal = _state.State(args.output_dir, 'text', intent)
+    with journal:
+        intent = journal.intent
+        if args.endpoint is not None: _state.require(_state.endpoint(args.endpoint) == intent['endpoint'], 'endpoint differs from saved intent')
+        if args.task is not None: _state.require(args.task == intent['task'], 'task differs from saved intent')
+        _state.require(intent['spec'] == TEXT_SPEC and [q['message'] for q in intent['turns']] == TEXT_QUESTIONS, 'saved example business request changed')
+        client = Client(intent['endpoint'], token, args.ca)
+        _state.require(_state.scope(client.json('GET', '/v1/context')) == intent['scope'], 'credential scope differs from saved intent')
+        journal.publish('requests.json', _state.encode({'task': intent['task'], 'spec': intent['spec'], 'turns': intent['turns']}))
+        receipts = []
+        for index in range(1 + len(intent['turns'])):
+            parent = journal.data['receipts'][str(index - 1)]['checkpoint'] if index else None
+            body = {'session_id': parent['session_id'], 'message': intent['turns'][index - 1]['message'], 'expected_parent': parent} if index else intent['spec']
+            request = journal.prepare(index, body, parent)
+            row = poll_saved(client, journal, index, request, args.timeout, args.interval)
+            if row['state'] != 'succeeded':
+                journal.finish(index, [], None)
+                print('task ended as ' + row['state'] + '; original request preserved', file=sys.stderr); return 2
+            cp = _state.record_checkpoint(row, intent, index, request)
+            turn_id = intent['turns'][index - 1]['id'] if index else ''
+            artifact_id = ('turns/' + turn_id + '/' if index else '') + 'out/reply.txt'
+            refs = [r for r in row.get('assets', []) if r['kind'] == 'artifact' and r['id'] == artifact_id]
+            _state.require(len(refs) == 1, 'missing or duplicate reply artifact'); ref = refs[0]
+            name = f'{index + 1:02d}-reply.txt'; raw = journal.cached(name, ref['sha256'], MAX_ARTIFACT)
+            if raw is None:
+                raw = client.request('GET', ref['content_path'], limit=MAX_ARTIFACT)
+                _state.require(_state.sha(raw) == ref['sha256'], 'artifact SHA-256 mismatch')
+                journal.publish(name, raw)
+            journal.finish(index, [name], cp)
+            receipts.append({'turn_id': turn_id, 'session_id': cp['session_id'], 'artifact': ref, 'checkpoint': cp, 'file': name})
+            print(f'round {index + 1}: succeeded; {name}; session {cp["session_id"]}', flush=True)
+        journal.publish('receipts.json', _state.encode(receipts))
+        print('Downloaded three checksum-verified replies. Check their answers before using them.')
+    return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--endpoint", required=True)
-    parser.add_argument("--token-file", required=True)
-    parser.add_argument("--ca", help="public platform CA PEM; default is system trust")
-    parser.add_argument("--task", default="report-job")
-    parser.add_argument("--output-dir", required=True, help="must not exist")
-    parser.add_argument("--timeout", type=float, default=900, help="seconds per round")
-    parser.add_argument("--interval", type=float, default=1, help="seconds between polls")
+    parser.add_argument('--endpoint'); parser.add_argument('--token-file', required=True)
+    parser.add_argument('--ca', help='public platform CA PEM; default is system trust'); parser.add_argument('--task')
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--output-dir', help='new private directory'); group.add_argument('--resume', help='existing directory created by this journal version')
+    parser.add_argument('--timeout', type=float, default=900); parser.add_argument('--interval', type=float, default=1)
     args = parser.parse_args()
-    try:
-        run(args)
-    except (ClientError, OSError, urllib.error.URLError) as error:
-        # URLError can contain a URL from a lower layer. The endpoint has been
-        # validated, but keep transport failures generic anyway.
-        message = "transport failed; inspect saved request IDs before retrying" if isinstance(error, urllib.error.URLError) else str(error)
-        print("first-task: " + message, file=sys.stderr)
-        return 1
-    return 0
+    try: return run(args)
+    except (ClientError, _state.StateError, OSError, urllib.error.URLError, ValueError, KeyError, TypeError) as error:
+        message = 'transport failed; use --resume with the saved directory' if isinstance(error, urllib.error.URLError) else str(error)
+        print('first-task: ' + message, file=sys.stderr); return 1
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__ == '__main__': sys.exit(main())

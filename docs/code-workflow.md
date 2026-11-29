@@ -181,7 +181,7 @@ kubectl -n agentmoor get job first-code-task
 kubectl -n agentmoor port-forward service/agentmoor 7401:7401 --address 127.0.0.1
 ```
 
-本例的源码 tar、SaaS 脚本和配置生成器在本地固定 checkout 中。**第二节镜像构建上下文只包含 go.mod/go.sum、cmd、internal、install_native.py 和公开 CA，不包含 examples/code-task、deploy 模板或 SaaS 客户端。** 不要尝试从运行镜像调用示例脚本。独立 SaaS 可以只取得公开 `client.py`/示例项目，并单独保存两份作用域 token 和公开 CA；不能复制整个 CODE_TASK_DIR。
+本例的源码 tar、SaaS 脚本和配置生成器在本地固定 checkout 中。**第二节镜像构建上下文只包含 go.mod/go.sum、cmd、internal、install_native.py 和公开 CA，不包含 examples/code-task、deploy 模板或 SaaS 客户端。** 不要尝试从运行镜像调用示例脚本。独立 SaaS 可以取得公开 `client.py`、同版本 `examples/client_state.py`（放在脚本旁）和示例项目，并单独保存两份作用域 token 和公开 CA；不能复制整个 CODE_TASK_DIR。
 
 下面仍在该 checkout 根运行。tar 是未压缩格式，根只包含 `src/` 和 `tests/`；不含 `.git`、`.codex`、`.env` 或平台文件。输出目录必须不存在。
 
@@ -198,7 +198,7 @@ python3 examples/code-task/client.py \
   --output-dir "$CODE_TASK_DIR/downloads"
 ```
 
-客户端只使用公开 HTTPS：用 Write 凭据 POST `/v1/changes`、PUT bytes、POST commit 得到固定 workspace 引用；用 Submit 凭据 PUT `/v1/tasks/code-job`（`code-turn.v1` + `initial_workspace`），GET 轮询和固定版本下载；成功后 GET checkpoint，使用同一 `session_id` 和新 UUID PUT 两条 `/turns/<UUID>`。SaaS 不调用 claim/finish、模型或 Kubernetes，不传 native 命令。
+客户端只使用公开 HTTPS：用 Write 凭据 POST `/v1/changes`、PUT bytes、POST commit 得到固定 workspace 引用；用 Submit 凭据 PUT `/v1/tasks/code-job`（`code-turn.v1` + `initial_workspace`），GET 轮询和固定版本下载；使用上一轮固定收据中的完整 checkpoint，并在提交前核当前版本，以同一 `session_id`、预先保存的 UUID 和 `expected_parent` PUT 两条 `/turns/<UUID>`。SaaS 不调用 claim/finish、模型或 Kubernetes，不传 native 命令。
 
 成功有 `round-0`、`round-1`、`round-2`。每轮保存 record、`delivery.tar`、`workspace.tar`、`session.tar`，并只解开四槽 `changes.patch`、`tests.json`、`tests.stdout`、`tests.stderr`。客户端核下载 SHA 和封包，不执行下载项目。请检查修复、原测试保留、新增测试以及 tests.json 的实际原生账本和独立最终 check exit0；模型说“通过”不等于真实 check 结果。
 
@@ -208,7 +208,7 @@ python3 examples/code-task/client.py \
 
 - `queued/running` 继续等；`succeeded` 才读成功 checkpoint。409 不能笼统当“继续等待”，先查任务状态/immutable request/资产或父 checkpoint 冲突。
 - 完整失败会下载独立 `diagnostics.tar` 五槽：receipt.json/check.stdout/check.stderr/native.stdout/native.stderr，不成为成功工作区或 checkpoint。预检 phase/reason 帮助区分模型、项目和历史拒绝；中断未完整封包时明确 unavailable。
-- 失败/客户端超时后先查原任务与已知 UUID，不能靠重跑脚本改出新任务。网络中断不自动取消服务端执行；取消用 Submit 的公开 POST task/turn `/cancel` 并等待终态，停止证明由部署者确认。
+- 断网或客户端超时后，用 `--resume "$CODE_TASK_DIR/downloads"` 及原作用域 token/CA 沿原 UUID 补齐结果；初始上传未完成才需要 upload token。不会重跑已接受的请求，冲突也不会覆盖。见[完整恢复用法](client-resume.md)。网络中断不自动取消服务端执行；取消用 Submit 的公开 POST task/turn `/cancel` 并等待终态，停止证明由部署者确认。
 - 首轮失败修好配置后分配新 scope；追问失败从最近成功 checkpoint 发新 UUID。失败草稿不参与恢复，旧固定版本仍可下载。
 
 首版支持最多256 regular文件、单文件8MiB、合计32MiB，UTF-8文本修改、patch最多8MiB。原 tests 文件 bytes/mode 不能删改，允许新增；拒绝符号链接、`.git`、`.codex`、`.env` / `.env.*` 及不支持的路径字符。`AGENTS.md` 原字节可保留，但自动读取项目规则关闭。patch/清单排除 out 和测试缓存，不代表整个 tar 每个字节可由 patch 重建。

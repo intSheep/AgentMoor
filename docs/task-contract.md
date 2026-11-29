@@ -168,3 +168,9 @@ Codex `0.6.0` 新增可选 `code-turn.v1`，使用同一套提交、追问、取
 仅部署方配置的 verified gVisor code profile 可接收该模式；没有配置时拒绝，没有本地/runc 降级。检查命令、模型、镜像和网络固定在受信配置。成功产物 `delivery.tar` 为 patch、tests.json、stdout/stderr 四槽；完整业务失败的可选 `diagnostics` Ref 指向独立五槽 `code-diagnostics-tar.v1`，不进入 `assets` 或成功 CP，使用原作用域 Read 权限按固定版本下载。取消/超时未完成封包时可缺省，客户端不得据模型最终回答推断成功。
 
 `471a979` 的代码 7+4、旧 Codex ALL 14 及八 Agent 普通文本 32/16 通过；具体源码、字段和限制见[代码任务](code-workflow.md)。新模式当前只注册 Codex，不将八种 CLI 的文本或报告能力泛称为代码编辑支持。
+
+### 可选的完整父版本条件
+
+追问可在原 `session_id` / `message` 外传 `expected_parent`（完整 Checkpoint，含 session/workspace 固定 Ref 和 Skill pins）。新 UUID 在已有分配锁中与最新成功 CP 完整比较；合法但不同则 409，零插入、零调度。已存在 UUID 则比较其固定 Parent，不要求仍是 latest。省略字段保持旧 JSON 和原行为；显式 null 或缺失身份的对象返回 400，不转成无条件提交。Skill 空列表与省略等价。
+
+条件请求最多 1 MiB，以容纳已支持的完整 Skill pin 身份；旧省略请求仍为 64 KiB，message/session 原限额不变。该字段只防止接错数据版本，不选择运行时、执行命令或权限。公开客户端恢复流程见[断线恢复](client-resume.md)。

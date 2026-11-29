@@ -150,6 +150,10 @@ type RestoreHistory interface {
 type Question struct {
 	SessionID string `json:"session_id"`
 	Message   string `json:"message"`
+	// ExpectedParent optionally makes a new turn conditional on the complete
+	// last successful checkpoint. A retry of an existing turn compares its
+	// immutable Parent instead, even after the session has moved forward.
+	ExpectedParent *Checkpoint `json:"expected_parent,omitempty"`
 }
 
 type Checkpoint struct {
@@ -157,6 +161,15 @@ type Checkpoint struct {
 	Session   Ref        `json:"session"`
 	Workspace Ref        `json:"workspace"`
 	Skills    []SkillPin `json:"skills,omitempty"`
+}
+
+// Valid requires the immutable identities needed by a conditional submission.
+// It does not grant access to assets or select execution inputs.
+func (c Checkpoint) Valid() bool {
+	return asset.SafePath(c.SessionID) && len(c.SessionID) <= 128 &&
+		c.Session.Kind == "session" && c.Session.Key.Valid() && c.Session.Version > 0 &&
+		skillDigest.MatchString(c.Session.SHA256) && c.Session.ContentPath == c.Session.Key.ContentPath(c.Session.Version) &&
+		c.Workspace.ValidWorkspace() && ValidSkillPins(c.Skills) == nil
 }
 
 func TurnKey(turn string, key asset.Key) asset.Key {

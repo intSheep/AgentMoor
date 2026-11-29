@@ -49,6 +49,7 @@ func TestPostgresAndS3(t *testing.T) {
 	checkTarPartsStorage(t, c, scope("integration-parts"))
 	checkTarPartsCollection(t, c, scope("integration-parts-gc"))
 	checkTurnQueue(t, c, scope("followup"))
+	checkExpectedParentHTTP(t, c, scope("expected-parent-integration"))
 	checkHistoricalReferencesSurviveGC(t, c, objects, scope("history-integration"))
 	s := scope("integration")
 	spec := task.Spec{Instruction: "summarize rows", Input: "one,two", Output: "summary.txt"}

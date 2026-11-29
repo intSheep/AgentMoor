@@ -1,7 +1,10 @@
 package platform
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strings"
 
@@ -58,9 +61,33 @@ func (a *API) taskRoutes(handle func(string, string, apiHandler)) {
 		if a.TurnEnabled == nil || !a.TurnEnabled(s.Scope) {
 			return task.Record{}, errNoTurnProfile
 		}
-		var q task.Question
-		if !decodeInput(w, r, &q, 64<<10) || strings.TrimSpace(q.Message) == "" || len(q.Message) > 8192 || !asset.SafePath(q.SessionID) || len(q.SessionID) > 128 {
+		var input struct {
+			SessionID      string          `json:"session_id"`
+			Message        string          `json:"message"`
+			ExpectedParent json.RawMessage `json:"expected_parent"`
+		}
+		// A full checkpoint can contain the already-supported pinned Skill
+		// identities. Only conditional requests receive the larger bound;
+		// omitted conditions retain the original 64 KiB request limit.
+		const limit = 1 << 20
+		var raw bytes.Buffer
+		body := &io.LimitedReader{R: io.TeeReader(http.MaxBytesReader(w, r.Body, limit), &raw), N: limit + 1}
+		decoder := json.NewDecoder(body)
+		decoder.DisallowUnknownFields()
+		if decoder.Decode(&input) != nil || decoder.Decode(&struct{}{}) != io.EOF ||
+			input.ExpectedParent == nil && limit+1-body.N > 64<<10 ||
+			strings.TrimSpace(input.Message) == "" || len(input.Message) > 8192 || !asset.SafePath(input.SessionID) || len(input.SessionID) > 128 {
 			return task.Record{}, errBadRequest
+		}
+		q := task.Question{SessionID: input.SessionID, Message: input.Message}
+		if input.ExpectedParent != nil {
+			// Decode this new condition separately so an explicit null cannot
+			// silently turn a conditional request into a legacy submission.
+			// The existing strict decoder also rejects duplicate or aliased
+			// members throughout the new condition-bearing request.
+			if strictAuthJSON(raw.Bytes(), &q) != nil || q.ExpectedParent == nil || !q.ExpectedParent.Valid() {
+				return task.Record{}, errBadRequest
+			}
 		}
 		original, err := a.Catalog.readTask(r.Context(), taskAddress{Scope: s.Scope})
 		if err != nil {

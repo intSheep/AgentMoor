@@ -19,4 +19,4 @@ python3 examples/code-task/client.py \
   --output-dir /tmp/agentmoor-code-downloads
 ```
 
-下载目录必须是新路径。客户端校验下载摘要并只解开固定的交付槽，不执行项目。测试失败时保存独立 `diagnostics.tar`；没有完整诊断包时写明 unavailable。失败草稿不会成为下一轮 checkpoint。
+首次下载目录必须是新路径；中断后使用 `--resume <原目录>`。独立复制客户端时，把同版本 `examples/client_state.py` 放在脚本旁。[断线恢复与冲突处理](../../docs/client-resume.md)。客户端校验下载摘要并只解开固定的交付槽，不执行项目。测试失败时保存独立 `diagnostics.tar`；没有完整诊断包时写明 unavailable。失败草稿不会成为下一轮 checkpoint。

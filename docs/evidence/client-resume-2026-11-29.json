@@ -1,0 +1,340 @@
+{
+  "schema": "agentmoor.client-resume-acceptance.v1",
+  "status": "passed",
+  "execution_source": "0332a34059e462baa46e7fcaf2cdf71fa2de2c15",
+  "base_commit": "c422ea4b66139a5caa3c52c10574c895c129c170",
+  "scope": {
+    "client_fault_tests": "Real loopback HTTPS, synthetic fixed tar/text bytes, no downloaded code execution. Unique fixture accepts are logical requests, not Worker/native execution counts.",
+    "atomic_parent_condition": "Real platform HTTP/catalog stale-parent 409 with zero allocation/dispatch/audit. PG/S3 TestPostgresAndS3 includes the same HTTP condition check; the uncached entire integration test passed, not a separate per-subcase timing.",
+    "matrix": "Eight pinned native CLIs, trusted synthetic text only. Not new gVisor Code or live-model acceptance.",
+    "prior_code_gvisor": "Actual Code7+4 remains source471a979; not relabeled as this source.",
+    "logs": "All raw logs and local reports are hash-only; no tokens, PKI, private source paths or native/model payloads copied."
+  },
+  "formal": {
+    "source_input_count": 606,
+    "source_inputs": {
+      "bytes": 70797,
+      "sha256": "35fb61dde70a906b41d9e51d1512af00ef333feab4bddceaaf42b59c9a302e24"
+    },
+    "commands": [
+      {
+        "label": "fmt",
+        "argv": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "started_at": "2026-11-29T22:18:42.536650+00:00",
+        "finished_at": "2026-11-29T22:18:42.580643+00:00",
+        "log": {
+          "bytes": 68,
+          "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a"
+        }
+      },
+      {
+        "label": "check",
+        "argv": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "started_at": "2026-11-29T22:18:42.634523+00:00",
+        "finished_at": "2026-11-29T22:20:32.139450+00:00",
+        "log": {
+          "bytes": 41800,
+          "sha256": "5f8d45c96212322b8b97ded0b0c470eca2b9736fbd40b1631c8b9f0011652b8c"
+        }
+      },
+      {
+        "label": "demo",
+        "argv": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "started_at": "2026-11-29T22:20:32.204188+00:00",
+        "finished_at": "2026-11-29T22:20:33.950620+00:00",
+        "log": {
+          "bytes": 10159,
+          "sha256": "7771810c3aa0c4764bffc0610092f6f6d3b8144dfc602dbe32c58244e47fccd0"
+        }
+      },
+      {
+        "label": "services",
+        "argv": [
+          "make",
+          "test-services"
+        ],
+        "exit_code": 0,
+        "started_at": "2026-11-29T22:20:34.003883+00:00",
+        "finished_at": "2026-11-29T22:21:24.106858+00:00",
+        "log": {
+          "bytes": 1355,
+          "sha256": "ec44ae0bf58043248be07c34400fc23386d57f37203b5abdd47279fd0ab06e14"
+        }
+      }
+    ]
+  },
+  "public_client_checks": {
+    "https_fault_test_methods": 23,
+    "code_workflow_controls": 29,
+    "first_task_real_platform_http_positive": true,
+    "complete_parent_new_uuid_conflict_409_zero_insert_dispatch_audit": true,
+    "old_omitted_question_json_unchanged": true,
+    "existing_uuid_replay_compares_its_fixed_parent": true,
+    "frozen_terminal_server_404_zero_mutations": true,
+    "downloaded_files_keep_sha_and_mtime": true,
+    "remote_asset_ids_match_platform_4096_byte_safe_path": true,
+    "local_output_paths_remain_strict_no_follow": true
+  },
+  "matrix_and_cleanup": {
+    "schema": "agentmoor.int113-independent-full8-receipt.v1",
+    "status": "passed",
+    "source_commit": "0332a34059e462baa46e7fcaf2cdf71fa2de2c15",
+    "saas_checks": 32,
+    "fresh_pod_followups": 16,
+    "native_cancellation_seconds": {
+      "codex": 3.8,
+      "gemini-cli": 3.9,
+      "opencode": 3.9,
+      "claude-code": 3.8,
+      "pi": 3.8,
+      "kimi": 3.8,
+      "copilot": 3.8,
+      "qwen-code": 2.3
+    },
+    "source_606_inputs_match_formal_Git_bindings": true,
+    "owned_cluster_and_node_absent": true,
+    "owned_image_tags_absent": 8,
+    "owned_legacy_build_IDs_absent": 42,
+    "original_clusters_unchanged": 3,
+    "original_node_IDs_unchanged": 3,
+    "public_cache_IDs_unchanged": 15,
+    "api_kimi_cache_5802_unchanged": true,
+    "final_inventory_matches_current_inspection": true,
+    "resource_mutations_performed": 0,
+    "raw_evidence": {
+      "result.json": {
+        "bytes": 823,
+        "sha256": "8cc5068dc4dbcab0bef7fb8e7aaa586f7616bf84f6e653a089c1f6ae3a0f7d29"
+      },
+      "matrix.log": {
+        "bytes": 29220,
+        "sha256": "e0da985c385bc3597754b0e449a38b3d27899edea3923c15bdc4805d1c470931"
+      },
+      "baseline.json": {
+        "bytes": 3351,
+        "sha256": "ff6d4d5f072268e348fbebf273b02afd15524bfafb1c0c2533d9a9bfe00761d7"
+      },
+      "verified.json": {
+        "bytes": 2160,
+        "sha256": "ae174815710cc35a6c89066029ff0010427747938a7c6a92fab6e555baab86a1"
+      },
+      "final-inventory.json": {
+        "bytes": 3351,
+        "sha256": "7ea4416e81ec288216147d8c3744acee38223e8f88eb798b251d66ac65d9e384"
+      }
+    },
+    "scope": "Eight fixed native CLIs, trusted synthetic text compatibility/lifecycle matrix. HTTP resume faults and atomic parent race have separate evidence. Not live-model or new gVisor-Code acceptance. Raw logs are hash-only."
+  },
+  "history": [
+    {
+      "source": "39be344d046251768c8c1d6e7dc57b91b72c5379",
+      "status": "failed",
+      "formal_commands_attempted": [
+        "fmt",
+        "check"
+      ],
+      "check_exit_code": 2,
+      "cause": "Existing fixture AST test still looked for former local request variables after immutable business requests moved to constants. One test-only fix; no production code change. Demo and services were not run at this failed source.",
+      "receipt": {
+        "bytes": 1276,
+        "sha256": "10ad03143231195ff92408590ec4e4c46e2161e124de60221c75839833d45760"
+      }
+    },
+    {
+      "finding": "completed-terminal-404",
+      "before": "A resume attempted one PUT after an artificial missing task read; logical fixture accepts stayed3, not proof of duplicate actual execution.",
+      "after": "Use locally frozen terminal record; resume has zero PUT/POST and preserves download bytes/mtime."
+    },
+    {
+      "finding": "remote-ref-local-filename-mismatch",
+      "before": "Valid long platform Skill Ref IDs were incorrectly restricted by local output filename validation.",
+      "after": "Separate remote SafePath/4096-byte checks; keep local no-follow paths and permissions unchanged."
+    }
+  ],
+  "changed_source_files": {
+    ".dockerignore": {
+      "bytes": 310,
+      "sha256": "edcbb124dae7e324a7cea2fb5295d374e1178c9f328e5e469002ead97401cc41"
+    },
+    "Makefile": {
+      "bytes": 9122,
+      "sha256": "e644f29a1b2c404a3ea3485b9b09be411df490b0ce7664e13f77abf585a3184b"
+    },
+    "README.md": {
+      "bytes": 11768,
+      "sha256": "95076f41170b1d291b32a2553b720d073b4bb3b95922510d5bfdd9e027a2a2e6"
+    },
+    "cmd/agentmoor/first_task_example_test.go": {
+      "bytes": 7190,
+      "sha256": "6a3f38d27567b8ba9aeaa91290c51b66902ffc300d1d8b2bc12a9439120b95be"
+    },
+    "docs/client-resume.md": {
+      "bytes": 4229,
+      "sha256": "5c534572990e5480a586cad0d4612b207720b04eacf4f149d8cfe1fd134c87e8"
+    },
+    "docs/code-workflow.md": {
+      "bytes": 19915,
+      "sha256": "ea86b49f4787c956ece4cab26722f4df8604ffb2aed93a57f6ceaf9388b0265f"
+    },
+    "docs/first-task.md": {
+      "bytes": 20283,
+      "sha256": "bcabbc709362f5826ad4293321a3d88215caa6a96d098c146d880d0beb243401"
+    },
+    "docs/releases/unreleased-preview.md": {
+      "bytes": 4955,
+      "sha256": "31c0d865c0051f90754ef2c2baa3702472ede013215c035aebb687bfd6141e61"
+    },
+    "docs/task-contract.md": {
+      "bytes": 26491,
+      "sha256": "c5158bd7d1e5695583825068e6dde3032837385df427318e26502611bbca2a06"
+    },
+    "examples/client_state.py": {
+      "bytes": 26337,
+      "sha256": "0797f0e182b41ede263137dc9a31dd360d37d245e4cb45a692da34c79f6f747f"
+    },
+    "examples/code-task/README.md": {
+      "bytes": 1958,
+      "sha256": "0da48d4b9454dbd0adba7efc9614dcf67041c937f69ab968fafc85495c5b0669"
+    },
+    "examples/code-task/client.py": {
+      "bytes": 19630,
+      "sha256": "ffb33c4a26187cfd70f9ce6632fd8a75fce23dcb6c67f5f2859ac9e54018597b"
+    },
+    "examples/first-task/client.py": {
+      "bytes": 12341,
+      "sha256": "1f236a4a6652c61863b1c566696bc2f483b9e5a22ebee5695a1099b3878653ca"
+    },
+    "internal/platform/expected_parent_test.go": {
+      "bytes": 14478,
+      "sha256": "a2e2a10c02fa28b3b52d138e46bc8410e5d481c1c912a9cc375edc08c0ae3c25"
+    },
+    "internal/platform/services_test.go": {
+      "bytes": 12519,
+      "sha256": "14715ee64c0708beacc294f395c282de16e4b166f9885e054202332f07f8f507"
+    },
+    "internal/platform/task_http.go": {
+      "bytes": 6702,
+      "sha256": "384e5260145281303cb84992a6324b7967353468c03e707230e154c862149c48"
+    },
+    "internal/platform/turns.go": {
+      "bytes": 5035,
+      "sha256": "5a23b93c8073883dfadba080c6c8ed5843759c1fbb72546934d99d4d121bd81c"
+    },
+    "internal/task/question_test.go": {
+      "bytes": 1555,
+      "sha256": "e7daccc4ca0e8520e8ca9e1b98d3249d0eb426e8c3c01a649095b823ce31a2c7"
+    },
+    "internal/task/task.go": {
+      "bytes": 7922,
+      "sha256": "301321bb6698a54620a477b75d078c5622872ef6cdf684b5e787bcebe6bcbfec"
+    },
+    "tests/client_resume_test.py": {
+      "bytes": 48872,
+      "sha256": "11824e2e50281aa628d0fe4d34830cf0bfb38927139efb14fa59cfe5173a0b81"
+    },
+    "tests/kubernetes/Dockerfile.code": {
+      "bytes": 887,
+      "sha256": "38f8516c07fd80d7f6d30cc2d4fc3c04c25f556186783f27a0444de24e837f5a"
+    },
+    "tests/kubernetes/code_smoke.py": {
+      "bytes": 37939,
+      "sha256": "141c22e4bb3f06ff742955dc0cf9def9ee99574d3e959b6365d7e02cd033cc7b"
+    },
+    "tests/kubernetes/code_workflow_test.py": {
+      "bytes": 61598,
+      "sha256": "387de6c532ca5aa6d7ae89f9f97bb8965ff29de871fd6e46d6631ad9bbd675fb"
+    },
+    "tests/kubernetes/first_task_model_test.py": {
+      "bytes": 10526,
+      "sha256": "fabd38a03ba791f6e210ba9e18514c15060fea31cd171ab95493915f4eb591b8"
+    },
+    "tests/kubernetes/first_task_smoke.py": {
+      "bytes": 53579,
+      "sha256": "bd99b42b4d0c303244db2ca9087eeb8dfb3ed9f1a01510d710b636793456d024"
+    }
+  },
+  "private_originals": {
+    "formal-receipt": {
+      "bytes": 2130,
+      "sha256": "e024aa26f31d0e9b6d961d790b8484d8c924a4209055d024dd602e81337ba225"
+    },
+    "formal-input-manifest": {
+      "bytes": 70797,
+      "sha256": "35fb61dde70a906b41d9e51d1512af00ef333feab4bddceaaf42b59c9a302e24"
+    },
+    "formal-independent": {
+      "bytes": 5116,
+      "sha256": "61c9e2fee73dbdb605f4ea863e9f8faeee06f99a01712513fb0706468ee85997"
+    },
+    "core-freeze": {
+      "bytes": 4637,
+      "sha256": "01b67f86096b37e1b13a926eeec567bb82e1418b3bd403588cce7438ca0306f4"
+    },
+    "core-independent": {
+      "bytes": 5485,
+      "sha256": "adb2ab256f0b9204fb263c977c35673a2bc54f2da57e7633e282e3dcc46d46e4"
+    },
+    "client-freeze-r3": {
+      "bytes": 3768,
+      "sha256": "a2c2e4f5fa521fced9b9d1b8922cba9c6e1244917ea0a80d25b66351bee71dd3"
+    },
+    "client-independent": {
+      "bytes": 6251,
+      "sha256": "a9add0ac9c7838b5de6e652e914f1965381537b0277898d70dd0837f914528dc"
+    },
+    "completed-record-404-before": {
+      "bytes": 1227,
+      "sha256": "6aad25639d12198c644984c5a0df32c60728c5d2fcc7d6ff8a742960c8f977e4"
+    },
+    "completed-record-404-after": {
+      "bytes": 1183,
+      "sha256": "fb69965e868fe0c6476806149b18caf0a8ceab9677a9780a9dee14e0eb84beaa"
+    },
+    "actual-long-parent-checkpoint": {
+      "bytes": 132197,
+      "sha256": "8f1275b5eeb18ef8344cf1e97a7ca3f9c2d15b179556b19178cd52a0224192b1"
+    },
+    "historical-formal-39be344": {
+      "bytes": 1276,
+      "sha256": "10ad03143231195ff92408590ec4e4c46e2161e124de60221c75839833d45760"
+    },
+    "matrix-independent": {
+      "bytes": 8519,
+      "sha256": "fef3287cead5b8cad5f3312efe3f66844c655e3eba5a2836b24fd18b2f4b92ae"
+    },
+    "formal-fmt-log": {
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a"
+    },
+    "formal-check-log": {
+      "bytes": 41800,
+      "sha256": "5f8d45c96212322b8b97ded0b0c470eca2b9736fbd40b1631c8b9f0011652b8c"
+    },
+    "formal-demo-log": {
+      "bytes": 10159,
+      "sha256": "7771810c3aa0c4764bffc0610092f6f6d3b8144dfc602dbe32c58244e47fccd0"
+    },
+    "formal-services-log": {
+      "bytes": 1355,
+      "sha256": "ec44ae0bf58043248be07c34400fc23386d57f37203b5abdd47279fd0ab06e14"
+    }
+  },
+  "not_claimed": [
+    "live supplier model quality",
+    "independent human SDK feedback",
+    "new native format or execution capability",
+    "daemon-wide orphan cleanup"
+  ]
+}

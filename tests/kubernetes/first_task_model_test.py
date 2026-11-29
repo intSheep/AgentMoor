@@ -73,12 +73,11 @@ class FirstTaskModelTests(unittest.TestCase):
 
     def test_fixture_matches_exact_public_client_questions(self):
         source = Path(__file__).resolve().parents[2] / "examples/first-task/client.py"
-        function = next(node for node in ast.parse(source.read_text()).body if isinstance(node, ast.FunctionDef) and node.name == "run")
-        values = {node.targets[0].id: ast.literal_eval(node.value) for node in function.body
-                  if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("spec", "questions")}
-        self.assertEqual(values["spec"]["instruction"], INSTRUCTION)
-        self.assertEqual(values["spec"]["input"], CSV)
-        self.assertEqual(values["questions"], QUESTIONS)
+        values = {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(source.read_text()).body
+                  if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("TEXT_SPEC", "TEXT_QUESTIONS")}
+        self.assertEqual(values["TEXT_SPEC"]["instruction"], INSTRUCTION)
+        self.assertEqual(values["TEXT_SPEC"]["input"], CSV)
+        self.assertEqual(values["TEXT_QUESTIONS"], QUESTIONS)
 
     def test_three_rounds_require_each_restored_native_answer(self):
         value = body()
