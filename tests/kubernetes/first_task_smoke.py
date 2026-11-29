@@ -83,12 +83,76 @@ def sha(data):
 def run_logged(command, log, metadata, timeout):
     """Keep original stdout/stderr even when the command itself fails."""
     metadata["log_path"] = str(log)
-    with log.open("x") as stream:
+    stream, primary = log.open("x"), None
+    try:
+        result = subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
+        metadata["command_exit_code"] = result.returncode
+    except BaseException as error:
+        primary = error
+        metadata["command_exit_code"] = getattr(error, "returncode", None)
+    failures, raw = finish_log(stream, log, metadata)
+    if raw is not None:
         try:
-            subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
-        finally:
-            stream.flush()
-            metadata.update(log_sha256=sha(log.read_bytes()), log_size=log.stat().st_size)
+            metadata.update(log_sha256=sha(raw), log_size=len(raw))
+        except Exception as error:
+            failures.append(error)
+            metadata.setdefault("log_preservation_errors", []).append(str(error))
+    if primary is not None:
+        raise primary
+    if failures:
+        raise failures[0]
+
+
+def finish_log(stream, path, metadata):
+    """Logging I/O errors are secondary to a command's original failure."""
+    failures, raw = [], None
+    for operation in (stream.flush, stream.close):
+        try:
+            operation()
+        except OSError as error:
+            failures.append(error)
+    try:
+        raw = path.read_bytes()
+    except OSError as error:
+        failures.append(error)
+    if failures:
+        metadata.setdefault("log_preservation_errors", []).extend(str(error) for error in failures)
+    return failures, raw
+
+
+def run_client_logged(command, artifacts, metadata, timeout):
+    """Write client output durably from startup, including partial timeouts."""
+    stdout_path, stderr_path = artifacts / "client-stdout.txt", artifacts / "client-stderr.txt"
+    stdout, stderr = stdout_path.open("x"), stderr_path.open("x")
+    primary, result = None, None
+    try:
+        result = subprocess.run(command, cwd=ROOT, check=True, stdout=stdout, stderr=stderr, timeout=timeout)
+        metadata["exit_code"] = result.returncode
+    except BaseException as error:
+        primary = error
+        metadata["exit_code"] = getattr(error, "returncode", None)
+        if isinstance(error, subprocess.TimeoutExpired):
+            metadata["timeout_seconds"] = error.timeout
+        # Redirected real subprocesses already wrote to these files. Preserve
+        # partial captured bytes too when a launcher supplies them explicitly.
+        for stream, value in ((stdout, getattr(error, "stdout", None)), (stderr, getattr(error, "stderr", None))):
+            if value:
+                try:
+                    if stream.tell() == 0:
+                        stream.write(value.decode(errors="replace") if isinstance(value, bytes) else value)
+                except OSError as io_error:
+                    metadata.setdefault("log_preservation_errors", []).append(str(io_error))
+    failures = []
+    for name, stream, path in (("stdout", stdout, stdout_path), ("stderr", stderr, stderr_path)):
+        errors, raw = finish_log(stream, path, metadata)
+        failures.extend(errors)
+        if raw is not None:
+            metadata[name] = raw.decode(errors="replace")
+    if primary is not None:
+        raise primary
+    if failures:
+        raise failures[0]
+    return result
 
 
 def load_example():
@@ -396,12 +460,8 @@ class FirstTaskSmoke:
             with forward(self.p.base, CONTROL) as endpoint:
                 output = self.directory / "downloads"
                 command = client_command(endpoint, self.ca, self.private / "submit-token", output)
-                result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=1000)
-                (self.artifacts / "client-stdout.txt").write_text(result.stdout)
-                (self.artifacts / "client-stderr.txt").write_text(result.stderr)
-                self.result["public_client"] = {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr,
-                                                "script_sha256": sha((ROOT / "examples/first-task/client.py").read_bytes())}
-                require(result.returncode == 0, "original public HTTP client failed")
+                self.result["public_client"] = {"script_sha256": sha((ROOT / "examples/first-task/client.py").read_bytes())}
+                run_client_logged(command, self.artifacts, self.result["public_client"], 1000)
                 client = load_example().Client(str(endpoint), (self.private / "submit-token").read_text(), str(self.ca))
                 receipts = json.loads((output / "receipts.json").read_text())
                 requests = json.loads((output / "requests.json").read_text())
@@ -641,6 +701,10 @@ def main():
         except (Exception, KeyboardInterrupt) as error:
             smoke.result["status"] = "failed"
             smoke.result["failure"] = {"type": type(error).__name__, "message": str(error)}
+            if isinstance(error, subprocess.CalledProcessError):
+                smoke.result["failure"]["returncode"] = error.returncode
+            if isinstance(error, subprocess.TimeoutExpired):
+                smoke.result["failure"]["timeout_seconds"] = error.timeout
             if probe.created:
                 smoke.diagnostics()
         finally:

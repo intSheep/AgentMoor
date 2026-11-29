@@ -9,9 +9,10 @@ import tarfile
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 from first_task_model import INSTRUCTION, QUESTIONS
-from first_task_smoke import EXPECTED, ROOT, FirstTaskSmoke, run_logged, sha, verify_history, verify_network
+from first_task_smoke import EXPECTED, ROOT, FirstTaskSmoke, run_client_logged, run_logged, sha, verify_history, verify_network
 
 
 SESSION = "22650cbf-1069-4f75-88b3-dd189d0d3b6e"
@@ -40,6 +41,37 @@ def session_archive(rows):
 
 
 class FirstTaskSmokeTests(unittest.TestCase):
+    def test_original_build_exit_survives_secondary_log_read_or_hash_error(self):
+        for operation in ("read", "hash"):
+            with tempfile.TemporaryDirectory() as directory:
+                path, metadata = Path(directory) / "build.log", {}
+                patch = mock.patch.object(Path, "read_bytes", side_effect=OSError("secondary read failure")) if operation == "read" else mock.patch("first_task_smoke.sha", side_effect=OSError("secondary hash failure"))
+                with patch, self.assertRaises(subprocess.CalledProcessError) as caught:
+                    run_logged([sys.executable, "-c", "print('original output'); raise SystemExit(7)"], path, metadata, 10)
+                self.assertEqual(caught.exception.returncode, 7)
+                self.assertEqual(metadata["command_exit_code"], 7)
+                self.assertTrue(metadata["log_preservation_errors"])
+                self.assertIn(b"original output", path.read_bytes())
+
+    def test_client_timeout_preserves_real_and_launcher_partial_output(self):
+        for launcher_partial in (False, True):
+            with tempfile.TemporaryDirectory() as directory:
+                artifacts, metadata = Path(directory), {}
+                if launcher_partial:
+                    primary = subprocess.TimeoutExpired(["client"], 3, output=b"partial stdout", stderr=b"partial stderr")
+                    with mock.patch("first_task_smoke.subprocess.run", side_effect=primary), self.assertRaises(subprocess.TimeoutExpired) as caught:
+                        run_client_logged(["client"], artifacts, metadata, 3)
+                    self.assertIs(caught.exception, primary)
+                else:
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        run_client_logged([sys.executable, "-c", "import sys,time; print('partial stdout',flush=True); print('partial stderr',file=sys.stderr,flush=True); time.sleep(5)"], artifacts, metadata, .3)
+                self.assertIn("partial stdout", (artifacts / "client-stdout.txt").read_text())
+                self.assertIn("partial stderr", (artifacts / "client-stderr.txt").read_text())
+                self.assertIn("partial stdout", metadata["stdout"])
+                self.assertIn("partial stderr", metadata["stderr"])
+                self.assertIsNone(metadata["exit_code"])
+                self.assertIn("timeout_seconds", metadata)
+
     def test_failed_build_keeps_original_stdout_stderr_after_scratch_removal(self):
         with tempfile.TemporaryDirectory() as directory:
             parent = Path(directory)
