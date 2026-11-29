@@ -1,6 +1,6 @@
-# 上传代码、修改并运行测试（验收中）
+# 上传代码、修改并运行测试
 
-代码工作流正在验收。下面给出独立的部署步骤；真实 gVisor 结果、固定源码和适用范围以文末完成记录为准。
+固定版本的代码工作流已完成 Linux ARM64/gVisor 合成模型验收。下面给出独立部署步骤；实际执行源码和适用范围见文末。
 
 这条路径使用 Codex `0.171.0-alpha.13`、adapter `0.6.0` 和固定 `gpt-5.5` Responses 工具格式。SaaS 上传一个固定版本的项目，下载实际修改、测试收据和原生会话，再用同一会话追问两次。每轮由新的受信 Worker Job 接手，项目和原生 CLI 只在已验证的外层 gVisor guest 执行。
 
@@ -241,6 +241,15 @@ kubectl -n agentmoor delete pvc agentmoor-data
 
 ## 实际验收与源码
 
-本项尚未完成真实 gVisor 验收。`884df759` 的仓库检查和三轮原生测试通过；首轮集群在公开上传字段校验被拒，未启动代码 guest。上传修复后的 `3afe834` 已通过真实 API 数据路径和仓库检查，但首个 gVisor 代码 guest 的结果被原生账本校验拒绝，正在保留 Linux 原件定位，不能计为代码工作流通过。
+`471a979` 已通过 `make fmt`、`make check`、`make demo`、固定 Codex 原生会话往返和真实代码三轮往返。独立 Linux ARM64/gVisor 代码验收完成 7 个 native guest 和 4 个独立 oracle guest：
 
-现有 first-task 的 `944bd45` 三轮是文本/合成模型验收，不代替本项。文档提交也不替换实际执行源码。真实模型测试、生产仓库 push/pull、Linux x64 执行和真实独立接入反馈仍需各自证据；SDK 保持 0.x。
+- 三轮修复后，再从取消前的成功版本完成一轮恢复；每次使用新的 Pod/HOME/工作卷，原 Session 和旧字节前缀保持。
+- 四份下载 patch 在独立的新 gVisor Pod 应用，核源码字节、文件模式、原测试和额外断言；oracle 实际拒绝访问网关、平台 API 和 Kubernetes API。
+- 最终测试失败、删除原测试均不推进成功 checkpoint，完整诊断可按原作用域下载；执行中取消耗时 1.646 秒，原 checkpoint 不变，取消诊断未形成完整包，明确缺省。
+- 7 个 native guest 与 4 个 oracle 均核 Pod 删除、CRI 非 Ready 和无存活 runsc/Sentry/Gofer/shim。另有 26 个实际网关上游请求；上游捕获是网关规范化后的 body，SSE 的 server-write 记录不能单独代替原生消费证明。
+
+同一执行源码的旧 Codex 报告/Skill/文本 ALL 14 guest 通过；八 Agent 普通受信文本矩阵通过 32 检查、16 次新 Pod 追问及八个活跃取消。普通文本矩阵不替代强隔离或其他 Agent 的代码编辑验收；当前 `code-turn.v1` 只注册 Codex。
+
+[公开源码、结果和清理索引](evidence/codex-code-workflow-2026-11-29.json)保留两次历史失败：`884df759` 首轮上传字段缺失，0 native；`3afe834` 首个 gVisor 原生账本被拒，1 native / 0 oracle，当时未保留完整原件。后续独立可信 Linux 探针实际证明 `/usr/bin/bash` 规范化差异，修复后重新验收；不把普通容器探针重标为 gVisor，也不补造旧失败现场。
+
+本地初始化、严格 TLS 证书校验、三类凭据签发和五份公开配置生成另有数据路径演练；生产仓库 push/pull、实际供应商模型和 Linux x64 执行未验证。SDK 仍为 0.x；新接口暂属源码预览，旧发行标签不改写。现有 first-task 的 `944bd45` 文本演练不代替本项，文档提交也不替换实际执行源码。

@@ -50,3 +50,9 @@ SDK 仍为 0.x；[下一次不可变预览发布](https://linear.app/intsheep/is
 更多 Agent 按入口、恢复和授权边界实际验证。[Goose INT-117](https://linear.app/intsheep/issue/INT-117) 已列为下一项固定版本可行性探针，Mistral Vibe、Cline CLI 为后续候选；它们尚未注册或通过原生/gVisor 验收。这是实施顺序，不是实时热度排行。原生工具、hooks、插件和 Skill 能否关闭、原始会话能否恢复，都须通过实际正反例后才声明支持。
 
 [INT-118](https://linear.app/intsheep/issue/INT-118) 补模型配置错误及时报错，依据本次 `store:false` 漏接后连续 400、429 与等待超时的实际问题，提供可用诊断。
+
+## 2026-11-29 UTC：代码工作流已验收
+
+[INT-112](https://linear.app/intsheep/issue/INT-112) 在固定 `471a979` 完成真实代码修改/测试：7 个 native gVisor guest、4 个独立新 gVisor oracle，三轮同会话修改、两类失败诊断、取消与从旧成功 CP 恢复通过。同源码旧 Codex ALL 14 guest、八 Agent 普通文本 32 检查/16 次新 Pod 追问与全部取消通过；这些范围分别记录。公开客户端补齐真实 API 所需上传元数据，部署指南改为一套独立初始化与 scope，失败现场有界保留。见[使用指南](code-workflow.md)与[源码/历史失败/清理索引](evidence/codex-code-workflow-2026-11-29.json)。
+
+合并后继续 [INT-113](https://linear.app/intsheep/issue/INT-113)：断网后沿原 UUID 补齐结果，完整父 checkpoint 条件在服务端原子校验，防止竞争导致重复或接错版本。之后按现有队列发布不可变 0.x 预览、补首次下载进度并接入 Goose。异步长命令的真实等待与结果绑定由 INT-119 单列，真实模型及独立 SDK 用户反馈仍按既定安排后补。
