@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 import base64
 import hashlib
+import json
 import platform
 import shutil
 import sys
@@ -106,6 +107,56 @@ def kimi_bundle(architecture):
     Path("/usr/local/bin/kimi").symlink_to(executable)
 
 
+def copilot_bundle(architecture):
+    # Official NPM platform packages, not the conflicting standalone channel.
+    # These archive SHA256 pins were also checked against fixed official SHA512.
+    packages = {
+        "arm64": ("43b8636625afff2a7fa5045988d9ee099f5ab151adf15ef939224f01c38ff70f",
+                  "51464060afd2e80fbd1b3b4bd6dc56e59c8d870d6fe486d3fd104036980a03e3"),
+        "x64": ("bf4e4f2bdcbc266add80ae12759509e7307c6f7dd60b01987957a4c24884613d",
+                "4f93eefa76204698601ed4d695cd2c679dc9b52f2c14baa0938cc8f1b4ffa280"),
+    }
+    archive_sha, executable_sha = packages[architecture]
+    name = "copilot-linux-" + architecture
+    url = f"https://registry.npmjs.org/@github/{name}/-/{name}-1.0.117.tgz"
+    with tempfile.TemporaryFile() as archive, urllib.request.urlopen(url, timeout=120) as response:
+        size = 0
+        while chunk := response.read(1 << 20):
+            size += len(chunk)
+            if size > 256 << 20:
+                raise ValueError("Copilot package exceeds download bound")
+            archive.write(chunk)
+        archive.seek(0)
+        if hashlib.file_digest(archive, "sha256").hexdigest() != archive_sha:
+            raise ValueError("Copilot NPM archive checksum mismatch")
+        archive.seek(0)
+        with tarfile.open(fileobj=archive, mode="r:gz") as tar:
+            members = tar.getmembers()
+            expected = {"package/copilot", "package/package.json", "package/LICENSE.md",
+                        "package/README.md", "package/Unicode.LICENSE.txt"}
+            if (len(members) != len(expected) or {entry.name for entry in members} != expected
+                    or any(not entry.isfile() or entry.size > 512 << 20 for entry in members)):
+                raise ValueError("unexpected Copilot NPM platform package")
+            metadata = tar.getmember("package/package.json")
+            if metadata.size > 8192:
+                raise ValueError("Copilot package metadata exceeds bound")
+            package = json.load(tar.extractfile(metadata))
+            if (package.get("name") != "@github/" + name or package.get("version") != "1.0.117"
+                    or package.get("os") != ["linux"] or package.get("cpu") != [architecture]
+                    or package.get("libc") != ["glibc"] or package.get("bin") != {name: "copilot"}):
+                raise ValueError("Copilot NPM platform/version mismatch")
+            destination = Path("/opt/copilot")
+            destination.mkdir(parents=True, exist_ok=False)
+            executable = destination / "copilot"
+            with tar.extractfile("package/copilot") as source, executable.open("xb") as out:
+                shutil.copyfileobj(source, out)
+            with executable.open("rb") as source:
+                if hashlib.file_digest(source, "sha256").hexdigest() != executable_sha:
+                    raise ValueError("Copilot executable checksum mismatch")
+    executable.chmod(0o755)
+    Path("/usr/local/bin/copilot").symlink_to(executable)
+
+
 arch = {"aarch64": "arm64", "x86_64": "x64"}[platform.machine()]
 
 agent = sys.argv[1]
@@ -152,6 +203,9 @@ elif agent == "pi":
     sys.exit(0)
 elif agent == "kimi":
     kimi_bundle(arch)
+    sys.exit(0)
+elif agent == "copilot":
+    copilot_bundle(arch)
     sys.exit(0)
 else:
     raise ValueError(agent)

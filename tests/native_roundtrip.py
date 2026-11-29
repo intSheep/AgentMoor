@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import uuid
@@ -47,6 +48,22 @@ def platform_service(root, env):
 def runtime_env(state, endpoint, agent=None):
     # Give the child process its own genuine user/config directories and no inherited credentials.
     state.mkdir(parents=True, exist_ok=True)
+    if agent == "copilot":
+        home = state / "home"
+        env = {"PATH": os.environ["PATH"], "LANG": "en_US.UTF-8", "HOME": str(home), "CI": "true", "NO_COLOR": "1",
+               "TMPDIR": str(state / "tmp"), "COPILOT_HOME": str(home / ".copilot"), "COPILOT_CACHE_HOME": str(state / "cache"),
+               "GH_CONFIG_DIR": str(state / "gh"), "XDG_CONFIG_HOME": str(state / "config"), "XDG_DATA_HOME": str(state / "data"),
+               "XDG_STATE_HOME": str(state / "state"), "XDG_CACHE_HOME": str(state / "xdg-cache"),
+               "COPILOT_OFFLINE": "true", "COPILOT_AUTO_UPDATE": "false", "COPILOT_PLUGIN_DIR_ONLY": "true",
+               "COPILOT_DISABLE_LOGIN_SHELL_ENV": "true", "COPILOT_DISABLE_RESUME_AUTO_CD": "true",
+               "COPILOT_MCP_TOOL_CACHE": "false", "COPILOT_TELEMETRY_DISABLED": "true", "USE_TGREP": "false",
+               "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null", "NO_PROXY": "127.0.0.1,localhost",
+               "COPILOT_PROVIDER_TYPE": "openai", "COPILOT_PROVIDER_WIRE_API": "completions", "COPILOT_PROVIDER_BASE_URL": endpoint + "/v1",
+               "COPILOT_PROVIDER_MODEL_ID": "gpt-4.1", "COPILOT_PROVIDER_WIRE_MODEL": "gpt-4.1", "COPILOT_PROVIDER_API_KEY": "fixture",
+               "COPILOT_PROVIDER_MAX_PROMPT_TOKENS": "131072", "COPILOT_PROVIDER_MAX_OUTPUT_TOKENS": "1024"}
+        for key in ("HOME", "TMPDIR", "COPILOT_HOME", "COPILOT_CACHE_HOME", "GH_CONFIG_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"):
+            Path(env[key]).mkdir(parents=True, exist_ok=True, mode=0o700)
+        return env
     env = {"PATH": os.environ["PATH"], "LANG": "en_US.UTF-8", "HOME": str(state),
            "TMPDIR": str(state / "tmp"), "CI": "true", "NO_COLOR": "1", "TERM": "dumb",
            "XDG_CONFIG_HOME": str(state / "config"), "XDG_STATE_HOME": str(state / "state"),
@@ -254,7 +271,49 @@ def validate_kimi_turn(output, native, workspace, session=None, previous_wire=b"
 
 
 def turn(agent, exe, prompt, env, workspace, endpoint, session=None):
-    if agent == "claude-code":
+    if agent == "copilot":
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "kubernetes"))
+        from copilot_journal import current_turn, check_stdout
+        import io
+        import tarfile
+        native = Path(env["COPILOT_HOME"])
+        control = native.parents[1] / "controller"
+        control.mkdir(mode=0o700, exist_ok=True)
+        settings = {"autoUpdate": False, "remoteExport": False, "ide": {"autoConnect": False}, "toolSearch": False,
+                    "contextManagementTools": False, "disableAllHooks": True, "imageGeneration": False, "askUser": False,
+                    "sessionManagementTools": {"enabled": False}, "disabledSkills": ["customize-cloud-agent", "github-pr-media", "pr-stack"],
+                    "ignoredSkillsLocations": [str(workspace), str(Path(env["HOME"]) / ".agents/skills")]}
+        (native / "settings.json").write_text(json.dumps(settings))
+        previous = b""
+        args = ["--no-auto-update", "--disable-client-telemetry", "--disable-builtin-mcps", "--no-ask-user", "--no-bash-env",
+                "--no-experimental", "--sync-session=off", "--log-level", "none", "--dynamic-retrieval", "skills=off",
+                "--secret-env-vars", "COPILOT_PROVIDER_API_KEY", "--model", "gpt-4.1", "--output-format", "json",
+                "--no-custom-instructions", "--available-tools", "agentmoor_no_builtin_tools"]
+        if session:
+            previous = (native / "session-state" / session / "events.jsonl").read_bytes()
+            args += ["--resume", session]
+        else:
+            session = str(uuid.uuid4())
+            args += ["--session-id", session]
+        args += ["-p", prompt]
+        output = call(exe, *args, cwd=control, env=env)
+        directory = native / "session-state" / session
+        wire = (directory / "events.jsonl").read_bytes()
+        assert wire.startswith(previous) and len(wire) > len(previous)
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            for path in sorted(directory.rglob("*")):
+                if path.is_file():
+                    assert not path.is_symlink()
+                    raw = path.read_bytes()
+                    entry = tarfile.TarInfo(session + "/" + str(path.relative_to(directory)))
+                    entry.size = len(raw)
+                    archive.addfile(entry, io.BytesIO(raw))
+        proof = current_turn(stream.getvalue(), session)
+        assert proof["turn"]["question"] == prompt
+        check_stdout(output, proof, session)
+        return output
+    elif agent == "claude-code":
         args = ["--bare", "--setting-sources", "", "--tools", "", "--model", "claude-sonnet-4-6",
                 "--output-format", "json", "-p", prompt]
         if session:
@@ -357,6 +416,8 @@ max_attempts_per_step = 1
 
 
 def session_root(agent, state, workspace, exe, env):
+    if agent == "copilot":
+        return Path(env["COPILOT_HOME"]) / "session-state"
     if agent == "codex":
         return state / "codex/sessions"
     if agent == "gemini-cli":
@@ -385,6 +446,8 @@ def verify(agent, exe, root):
         (ws / "example.txt").write_text("workspace content")
         env = runtime_env(state, endpoint, agent)
         version = call(exe, "--version", cwd=ws, env=env)
+        if agent == "copilot" and version != "GitHub Copilot CLI 1.0.117.\nRun 'copilot update' to check for updates.":
+            raise ValueError("unexpected fixed Copilot raw version output")
         first = turn(agent, exe, "Remember " + evidence["nonce"], env, ws, endpoint)
         if not evidence["first_seen"]:
             raise AssertionError("native CLI did not send the first turn to the fixture: " + first[-1200:])
@@ -431,7 +494,7 @@ def verify(agent, exe, root):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("agent", choices=("claude-code", "codex", "gemini-cli", "opencode", "pi", "kimi"))
+    p.add_argument("agent", choices=("claude-code", "codex", "gemini-cli", "opencode", "pi", "kimi", "copilot"))
     p.add_argument("executable", type=Path)
     args = p.parse_args()
     with tempfile.TemporaryDirectory(prefix="agentmoor-native-") as tmp:

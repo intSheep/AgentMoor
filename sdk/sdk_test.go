@@ -39,6 +39,7 @@ func TestSDKTypeIdentity(t *testing.T) {
 		{"NativeSessions", reflect.TypeFor[sdk.NativeSessions](), reflect.TypeFor[adapter.NativeSessions]()},
 		{"Registry", reflect.TypeFor[sdk.Registry](), reflect.TypeFor[adapter.Registry]()},
 		{"RuntimeInfo", reflect.TypeFor[sdk.RuntimeInfo](), reflect.TypeFor[adapter.RuntimeInfo]()},
+		{"RuntimeVersionNormalizer", reflect.TypeFor[sdk.RuntimeVersionNormalizer](), reflect.TypeFor[adapter.RuntimeVersionNormalizer]()},
 		{"Entry", reflect.TypeFor[sdk.Entry](), reflect.TypeFor[snapshot.Entry]()},
 		{"Executor", reflect.TypeFor[sdk.Executor](), reflect.TypeFor[task.Executor]()},
 		{"Continuation", reflect.TypeFor[sdk.Continuation](), reflect.TypeFor[task.Continuation]()},

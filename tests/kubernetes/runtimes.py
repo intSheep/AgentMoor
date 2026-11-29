@@ -5,9 +5,10 @@ import tarfile
 
 from gemini_journal import current_turn as gemini_current_turn, file_turn as gemini_file_turn
 from kimi_journal import current_turn as kimi_current_turn, file_turn as kimi_file_turn
+from copilot_journal import current_turn as copilot_current_turn, file_turn as copilot_file_turn
 
 ENDPOINT = "http://model:8080"
-BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi", "kimi": "kimi"}
+BINARIES = {"claude-code": "claude", "codex": "codex", "gemini-cli": "gemini", "opencode": "opencode", "pi": "pi", "kimi": "kimi", "copilot": "copilot"}
 
 # Fixed test-image profiles. No task payload supplies a runtime or tool path.
 ISOLATED = {
@@ -26,6 +27,10 @@ ISOLATED = {
              "task_prefix": ["--skills-dir"], "task_required_args": ["-p"], "task_exclude_args": ["--version", "-V"],
              "counter_workspace": "/run/guest/run/workspace",
              "cache": "provider-kimi-2.8.1", "render": "mcp__report__render", "skill": "Skill"},
+    "copilot": {"protocol": "chat-completions.v1", "model_path": "/v1/chat/completions", "model": "gpt-4.1",
+                "task_prefix": ["--no-auto-update"], "task_required_args": ["-p"],
+                "counter_workspace": "/run/guest/run/workspace", "cache": "provider-copilot-1.0.117",
+                "render": "report-render", "skill": "skill"},
 }
 
 
@@ -35,7 +40,7 @@ def is_native_task(runtime, arguments):
             and not any(arg in arguments for arg in runtime.get("task_exclude_args", [])))
 
 
-def native_file_check(agent):
+def native_file_check(agent, expected_skill_manifest=None, expected_skill_members=None):
     """Checks downloaded native bytes; the SaaS client has no CLI knowledge."""
     if agent == "codex":
         return codex_file_session
@@ -49,10 +54,25 @@ def native_file_check(agent):
         return gemini_file_session
     if agent == "kimi":
         return kimi_file_turn
+    if agent == "copilot":
+        original_events, observed = {}, set()
+        def check(raw, session, arguments):
+            proof = copilot_file_turn(raw, session, arguments, expected_skill_manifest, expected_skill_members)
+            wire = proof["raw_events_bytes"]
+            if (session, wire) not in observed and session in original_events:
+                assert wire.startswith(original_events[session]), "Copilot changed or omitted previously observed original history"
+            if (session, wire) not in observed:
+                original_events[session] = wire
+                observed.add((session, wire))
+            return proof
+        return check
     raise ValueError("unverified file runtime: " + agent)
 
 
 def native_text_check(agent, raw, session):
+    if agent == "copilot":
+        copilot_current_turn(raw, session)
+        return
     if agent == "kimi":
         kimi_current_turn(raw, session)
         return
@@ -192,6 +212,11 @@ def claude_current_turn(events, session):
 
 
 def environment(agent):
+    if agent == "copilot":
+        return {"COPILOT_PROVIDER_TYPE": "openai", "COPILOT_PROVIDER_WIRE_API": "completions",
+                "COPILOT_PROVIDER_BASE_URL": ENDPOINT + "/v1", "COPILOT_PROVIDER_API_KEY": "fixture",
+                "COPILOT_PROVIDER_MODEL_ID": "gpt-4.1", "COPILOT_PROVIDER_WIRE_MODEL": "gpt-4.1",
+                "COPILOT_PROVIDER_MAX_PROMPT_TOKENS": "131072", "COPILOT_PROVIDER_MAX_OUTPUT_TOKENS": "1024"}
     if agent == "kimi":
         return {"OPENAI_BASE_URL": ENDPOINT + "/v1", "OPENAI_API_KEY": "fixture", "KIMI_MODEL": "agentmoor-test"}
     if agent == "pi":

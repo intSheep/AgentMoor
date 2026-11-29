@@ -119,6 +119,7 @@ class ProviderSmoke:
                     "tests/kubernetes/sandbox_provider_generate.py",
                     "tests/kubernetes/gemini_journal.py",
                     "tests/kubernetes/kimi_journal.py",
+                    "tests/kubernetes/copilot_journal.py",
                     "tests/kubernetes/sandbox_provider_skill.py", "tests/kubernetes/sandbox_provider_quota.py",
                     "tests/kubernetes/runtimes.py", "tests/saas_file_contract.py", "tests/kubernetes/contract.py",
                     "tests/kubernetes/skill_report_contract.py", "tests/kubernetes/Dockerfile", "tests/kubernetes/install_native.py", "tests/kubernetes/install_rg.py",
@@ -133,14 +134,14 @@ class ProviderSmoke:
         context = self.p.directory / "provider-public-build"
         context.mkdir()
         shutil.copyfile(self.ca, context / "ca.crt")
-        for name in ("sandbox_provider_native.py", "sandbox_provider_model.py", "sandbox_provider_chat.py", "sandbox_provider_messages.py", "sandbox_provider_generate.py", "gemini_journal.py", "kimi_journal.py", "runtimes.py"):
+        for name in ("sandbox_provider_native.py", "sandbox_provider_model.py", "sandbox_provider_chat.py", "sandbox_provider_messages.py", "sandbox_provider_generate.py", "gemini_journal.py", "kimi_journal.py", "copilot_journal.py", "runtimes.py"):
             shutil.copyfile(ROOT / "tests/kubernetes" / name, context / name)
         (context / "native-runtime.json").write_text(json.dumps({"adapter": self.adapter_id}))
         dockerfile = "\n".join(["FROM " + self.base_image, "USER 0:0",
             "COPY ca.crt /usr/local/share/ca-certificates/agentmoor-provider.crt",
             "COPY ca.crt /etc/agentmoor/gateway-ca.pem", "RUN update-ca-certificates",
             "RUN printf 'owned-readonly-sentinel\\n' > /etc/agentmoor/readonly-sentinel && chmod 666 /etc/agentmoor/readonly-sentinel",
-            "COPY sandbox_provider_native.py sandbox_provider_model.py sandbox_provider_chat.py sandbox_provider_messages.py sandbox_provider_generate.py gemini_journal.py kimi_journal.py runtimes.py native-runtime.json /opt/test/",
+            "COPY sandbox_provider_native.py sandbox_provider_model.py sandbox_provider_chat.py sandbox_provider_messages.py sandbox_provider_generate.py gemini_journal.py kimi_journal.py copilot_journal.py runtimes.py native-runtime.json /opt/test/",
             "RUN chmod 755 /opt/test/sandbox_provider_native.py", "USER 65532:65532", ""])
         (context / "Dockerfile").write_text(dockerfile)
         build_log = self.p.directory / "provider-image-build.log"
@@ -350,7 +351,9 @@ class ProviderSmoke:
             self.configmap(scenario + "-worker", {"worker.json": json.dumps(worker)})
         cls = SkillReportClient if catalog else FileReportClient
         options = {"catalog": catalog} if catalog else {}
-        options["native_file_check"] = native_file_check(self.adapter_id)
+        options["native_file_check"] = native_file_check(
+            self.adapter_id, expected_skill_manifest=catalog.members["SKILL.md"] if catalog else None,
+            expected_skill_members=tuple(catalog.members) if catalog else None)
         client = cls(endpoint, self.token(scope, "--submit"), scope["runtime"], context, **options)
         self.launch(scenario)
         client.submit()

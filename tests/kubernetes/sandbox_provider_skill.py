@@ -28,7 +28,8 @@ MODEL_ENV_CHECK = r'''
 def audit_model_environment(environment):
     if any((name.startswith("AGENTMOOR_") and name != "AGENTMOOR_SKILLS") or
            name.startswith(("AWS", "PG", "KUBERNETES")) or
-           name in ("KUBECONFIG", "GOOGLE_APPLICATION_CREDENTIALS", "CLAUDE_CODE_OAUTH_TOKEN")
+           name in ("KUBECONFIG", "GOOGLE_APPLICATION_CREDENTIALS", "CLAUDE_CODE_OAUTH_TOKEN",
+                    "COPILOT_PROVIDER_API_KEY", "COPILOT_PROVIDER_BEARER_TOKEN", "GH_TOKEN", "GITHUB_TOKEN", "COPILOT_GITHUB_TOKEN")
            for name in environment):
         raise RuntimeError("a forbidden private environment variable was inherited")
     names = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GEMINI_API_KEY",
@@ -243,6 +244,14 @@ def check():
             assert "synthetic" not in str(error) and capability not in str(error)
         else:
             raise AssertionError("a nondelegated or private credential was accepted")
+    for name in ("COPILOT_PROVIDER_API_KEY", "COPILOT_PROVIDER_BEARER_TOKEN", "GH_TOKEN", "GITHUB_TOKEN", "COPILOT_GITHUB_TOKEN"):
+        for value in ("", capability, "synthetic-account-token"):
+            try:
+                audit({name: value})
+            except RuntimeError as error:
+                assert value not in str(error) if value else True
+            else:
+                raise AssertionError("Copilot model/account variable presence was accepted")
     proof = {"version": "sandbox-isolation-proof.v1", "probe_nonce": "a" * 32,
              "probe_sha256": hashlib.sha256(PROBE_SOURCE.encode()).hexdigest(),
              "private_paths_unreadable": {path: True for path in PRIVATE_PATHS},

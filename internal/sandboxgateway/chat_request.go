@@ -4,7 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"regexp"
 )
+
+// A zero mantissa is exact even when a nonzero float would underflow to zero.
+// Restrict these optional native fields without admitting provider tuning.
+var chatZeroLiteral = regexp.MustCompile(`^-?0(?:\.0+)?(?:[eE][+-]?[0-9]+)?$`)
 
 // validateChatRequest admits self-contained text and caller-owned functions,
 // not provider resources, remote tools, images or guest-selected routing.
@@ -14,7 +19,7 @@ func validateChatRequest(raw []byte, p Profile, cacheKey string) ([]byte, error)
 		return nil, err
 	}
 	invalid := func() ([]byte, error) { return nil, fmt.Errorf("unsupported stateless chat model request") }
-	if !keys(m, "model messages stream stream_options store max_tokens max_completion_tokens tools tool_choice parallel_tool_calls temperature top_p n prompt_cache_key response_format") ||
+	if !keys(m, "model messages stream stream_options store max_tokens max_completion_tokens tools tool_choice parallel_tool_calls temperature top_p frequency_penalty presence_penalty n prompt_cache_key response_format") ||
 		m["model"] != p.Model || !optionalBool(m, "parallel_tool_calls") {
 		return invalid()
 	}
@@ -59,6 +64,14 @@ func validateChatRequest(raw []byte, p Profile, cacheKey string) ([]byte, error)
 	for field, max := range map[string]float64{"temperature": 2, "top_p": 1} {
 		if value, ok := m[field]; ok && !chatNumber(value, 0, max) {
 			return invalid()
+		}
+	}
+	for _, field := range []string{"frequency_penalty", "presence_penalty"} {
+		if value, exists := m[field]; exists {
+			n, number := value.(json.Number)
+			if !number || !chatZeroLiteral.MatchString(n.String()) {
+				return invalid()
+			}
 		}
 	}
 	if value, ok := m["response_format"]; ok {

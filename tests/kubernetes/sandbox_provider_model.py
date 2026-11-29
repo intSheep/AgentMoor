@@ -145,8 +145,8 @@ class SandboxProviderModel(Handler):
             return self.send_error(401, "model fixture authentication rejected")
         if generate and (self.headers.get_all("Authorization") or self.headers.get_all("X-Api-Key")):
             return self.send_error(401, "unexpected upstream credential")
-        if self.server.adapter == "kimi" and any(self.headers.get_all(name) for name in ("X-Api-Key", "X-Goog-Api-Key", "Proxy-Authorization", "Cookie")):
-            return self.send_error(401, "unexpected Kimi upstream credential")
+        if self.server.adapter in ("kimi", "copilot") and any(self.headers.get_all(name) for name in ("X-Api-Key", "X-Goog-Api-Key", "Proxy-Authorization", "Cookie")):
+            return self.send_error(401, "unexpected native upstream credential")
         if messages:
             if self.headers.get_all("Authorization"):
                 return self.send_error(401, "unexpected upstream bearer credential")
@@ -457,6 +457,75 @@ def check():
         assert json.loads(kimi_chat(text)["content"]) == {"totals_cents": {"east": 12, "west": 7}}
         for change in ({"max_tokens": 2049}, {"model": "foreign"}, {"tools": None}, {"tools": [{"type": "function", "function": {"name": "Bash"}}]}):
             assert request({**text, **change}, path="/v1/chat/completions")[0] == 400
+        assert request(text, token="wrong", path="/v1/chat/completions")[0] == 401
+        assert request(text, path="/v1/chat/completions", headers={"Authorization": "Bearer " + key, "X-Api-Key": "extra"})[0] == 401
+        assert request(text, path="/v1/responses")[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        assert not thread.is_alive()
+    server = make_server(("127.0.0.1", 0), key, "copilot")
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    origin = "http://127.0.0.1:" + str(server.server_port)
+    try:
+        def copilot_body(question, skill=False, policy=False, required_policy=False, text_only=False):
+            parameters = {"type": "object", "properties": {"operation": {"type": "string"}}, "required": ["operation"], "additionalProperties": False}
+            if skill or policy or required_policy:
+                parameters["properties"]["policy"] = {"type": "string"}
+            if required_policy:
+                parameters["required"].append("policy")
+            tools = [] if text_only else [{"type": "function", "function": {"name": "report-render", "description": "synthetic report", "parameters": parameters}}]
+            if skill:
+                tools.insert(0, {"type": "function", "function": {"name": "skill", "parameters": {"type": "object", "properties": {"skill": {"type": "string"}}, "required": ["skill"]}}})
+            return {"model": "gpt-4.1", "messages": [{"role": "user", "content": "<current_datetime>2026-11-29T00:00:00Z</current_datetime>\n\n" + question}],
+                    "temperature": 0, "top_p": .95, "frequency_penalty": 0, "presence_penalty": 0, "max_tokens": 2048,
+                    "stream": True, "stream_options": {"include_usage": True}, **({"tools": tools} if not text_only else {})}
+
+        def copilot_chat(value):
+            status, raw = request(value, path="/v1/chat/completions")
+            assert status == 200 and raw.endswith(b"data: [DONE]\n\n")
+            return [json.loads(line[6:]) for line in raw.decode().splitlines() if line.startswith("data: {")][0]["choices"][0]["delta"]
+
+        value = copilot_body("Produce the file report from input.txt.", policy=True)
+        call, = copilot_chat(value)["tool_calls"]
+        assert call["function"]["name"] == "report-render" and json.loads(call["function"]["arguments"]) == {"operation": "produce"}
+        native_tool(value, call, "written")
+        assert copilot_chat(value)["content"] == "done"
+        missing = copilot_body("Produce the file report from input.txt.", required_policy=True)
+        call, = copilot_chat(missing)["tool_calls"]
+        assert json.loads(call["function"]["arguments"]) == {"operation": "produce", "policy": "missing-native-skill"}
+        native_tool(missing, call, "synthetic report failed: no assigned skill")
+        captured = io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            assert copilot_chat(missing)["content"] == "done"
+        assert "SKILL_MODEL produce failed" in captured.getvalue()
+
+        value = copilot_body("Produce the file report from input.txt.", skill=True)
+        call, = copilot_chat(value)["tool_calls"]
+        assert call["function"]["name"] == "skill" and json.loads(call["function"]["arguments"]) == {"skill": "pinned-report"}
+        native_tool(value, call, 'Skill "pinned-report" loaded successfully. Follow the instructions in the skill context.')
+        # Synthetic reproduction of the captured native context envelope. The
+        # running model reads actual request text, never the original package.
+        value["messages"].append({"role": "user", "content": '<skill-context name="pinned-report">\nBase directory for this skill: /private/home/.copilot/pinned-plugin/skills/pinned-report\n\nSKILL_POLICY=policy-current\n\n</skill-context>\n'})
+        call, = copilot_chat(value)["tool_calls"]
+        assert call["function"]["name"] == "report-render" and json.loads(call["function"]["arguments"]) == {"operation": "produce", "policy": "policy-current"}
+        native_tool(value, call, "written")
+        assert copilot_chat(value)["content"] == "done"
+        value["messages"].extend([{"role": "assistant", "content": "done"}, {"role": "user", "content": "<current_datetime>2026-11-29T00:01:00Z</current_datetime>\n\nAudit the saved report and restored marker."}])
+        call, = copilot_chat(value)["tool_calls"]
+        assert call["function"]["name"] == "report-render" and json.loads(call["function"]["arguments"]) == {"operation": "audit", "policy": "policy-current"}, "restored native context must not force another Skill loader"
+        native_tool(value, call, "synthetic tool failure")
+        captured = io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            assert copilot_chat(value)["content"] == "done"
+        assert "SKILL_MODEL audit failed" in captured.getvalue()
+        spec = {"instruction": "Group region,amount_cents CSV and return totals_cents JSON.", "input": "region,amount_cents\neast,12\nwest,7\n"}
+        text = copilot_body(json.dumps(spec), text_only=True)
+        assert json.loads(copilot_chat(text)["content"]) == {"totals_cents": {"east": 12, "west": 7}}
+        for changed in ({"max_tokens": 2049}, {"frequency_penalty": .001}, {"presence_penalty": None}, {"frequency_penalty": False}, {"tools": None}, {"model": "foreign"}, {"tools": [{"type": "function", "function": {"name": "bash", "parameters": {}}}]}):
+            assert request({**text, **changed}, path="/v1/chat/completions")[0] == 400
         assert request(text, token="wrong", path="/v1/chat/completions")[0] == 401
         assert request(text, path="/v1/chat/completions", headers={"Authorization": "Bearer " + key, "X-Api-Key": "extra"})[0] == 401
         assert request(text, path="/v1/responses")[0] == 404

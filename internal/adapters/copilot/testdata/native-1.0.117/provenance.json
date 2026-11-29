@@ -1,0 +1,209 @@
+{
+  "scope": "Explicit derived parser fixtures only. Actual original restore used unmodified private r8 files. Builtin prose omitted and temp allocation root renamed. Not evidence of gVisor or real model quality.",
+  "source_directory": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8",
+  "native_binary_sha256": "154302a5260fa6970b9ff5e887bf3fbc37b42363ac2ba8a9b8ecd99ed261a13a",
+  "transforms": [
+    "Canonical JSON reserialization",
+    "Go temporary root replaced by /synthetic/copilot",
+    "Native system.message/instruction.update prose and builtin Skill descriptions omitted"
+  ],
+  "files": {
+    "file-0-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/file-0-session/abf586ca-56f8-41cb-a259-3d7fecdd9ddc/events.jsonl",
+      "original_sha256": "de02696e816d2048d9a22e72c743ef497fe97c71013ac7414c0083b1e0dc4fb6",
+      "derived_sha256": "7a558d166f09fdee1268534b110f78f6e5df55258df1555e38f7dd698d7c56cf"
+    },
+    "file-0-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/file-0-home-stdout.jsonl",
+      "original_sha256": "d9eacd22f8313cfaec06aeed7216a1ea5ca83c54c6d5ef9c3ca3140604e6c74c",
+      "derived_sha256": "9c04af57a77a578b0bd7729b7c7c8e35ba68ad42d027030ec09d5f2580a647de"
+    },
+    "file-1-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/file-1-session/abf586ca-56f8-41cb-a259-3d7fecdd9ddc/events.jsonl",
+      "original_sha256": "3ab7cc9cd7fc5acd7b3af2e511a2e7a096653c173189e3e3d3546962c0f70035",
+      "derived_sha256": "7819dbedeef6d1e66a8063ff42ff6a6377417cc1a50d7b11ea8c895001cc1514"
+    },
+    "file-1-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/file-1-home-stdout.jsonl",
+      "original_sha256": "f4197cf84953a85ca762ce692a20684d3b075d5bf6475f20c32018b438ffc380",
+      "derived_sha256": "cde2d2de9f549614da087da54bd64d5fab0634a7229f67fdf28f0dd7119adbeb"
+    },
+    "file-2-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/file-2-session/abf586ca-56f8-41cb-a259-3d7fecdd9ddc/events.jsonl",
+      "original_sha256": "238d27eadc0cea4ca70efe5e5972d81d1d11ba4ac6cb5a2e76000b0f0d6719b4",
+      "derived_sha256": "06453e01410bcfe0e4475543aaddb4429e2bd4d18a89c64a04d725da44c92890"
+    },
+    "file-2-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/file-2-home-stdout.jsonl",
+      "original_sha256": "9ecedd41d847a65b43f4365200a1f171bdd58e8ade1e733d5d61bcecca88d75c",
+      "derived_sha256": "f59eb554964d149b1377c70c48a1fe169b4bb164b0053c696e1fe12f84701663"
+    },
+    "skill-0-assigned-SKILL.md": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-0-assigned-skill/SKILL.md",
+      "original_sha256": "e940d29198ddf04368c13e51b188d72bce4bfba79f5ac5f400ba14f76372018d",
+      "derived_sha256": "e940d29198ddf04368c13e51b188d72bce4bfba79f5ac5f400ba14f76372018d"
+    },
+    "skill-0-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-0-session/3bafcbad-09b1-41eb-9e03-81218595e460/events.jsonl",
+      "original_sha256": "ce65d381f216376636a9351710b4a9f136a0cbbf0de58072ffdd67dc1132147d",
+      "derived_sha256": "93a9b01ae1339b50bd68cbdf39098bd6b675256941cca2311acc0be1db468996"
+    },
+    "skill-0-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-0-home-stdout.jsonl",
+      "original_sha256": "569a494ccacf1acb494900b098576915d041fdc6c27a8861df31876f0bb8d849",
+      "derived_sha256": "dd4ece60b1cce4edb1984f49ca252844fbade62ad130e52f42500ac0525369a8"
+    },
+    "skill-1-assigned-SKILL.md": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-1-assigned-skill/SKILL.md",
+      "original_sha256": "e940d29198ddf04368c13e51b188d72bce4bfba79f5ac5f400ba14f76372018d",
+      "derived_sha256": "e940d29198ddf04368c13e51b188d72bce4bfba79f5ac5f400ba14f76372018d"
+    },
+    "skill-1-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-1-session/3bafcbad-09b1-41eb-9e03-81218595e460/events.jsonl",
+      "original_sha256": "e7181492f6ec6478bc03ced2fdf56bd484e851a680ddef6e35478a4cee1fdb2d",
+      "derived_sha256": "c18c4d36b459c8dbe12d25e5ba38d1879c8e568d10f80db9eaa1940d0acd37e4"
+    },
+    "skill-1-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-1-home-stdout.jsonl",
+      "original_sha256": "cb0765a5b32283ad05f3462a239194b545982fcedbff9885fdbe45b820f193e9",
+      "derived_sha256": "bec8d17184ea79c71b90d203b8ceda706bd15de4145863df52a84df5be1edabb"
+    },
+    "skill-2-assigned-SKILL.md": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-2-assigned-skill/SKILL.md",
+      "original_sha256": "e940d29198ddf04368c13e51b188d72bce4bfba79f5ac5f400ba14f76372018d",
+      "derived_sha256": "e940d29198ddf04368c13e51b188d72bce4bfba79f5ac5f400ba14f76372018d"
+    },
+    "skill-2-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-2-session/3bafcbad-09b1-41eb-9e03-81218595e460/events.jsonl",
+      "original_sha256": "9b6e905d388dd7893dd39b88bd1546078e2a508574dd969afaca5108969739d2",
+      "derived_sha256": "71664ad937428b32814a8663943aeec7a9c03eaa2091b36b49acbac6b86f8bd0"
+    },
+    "skill-2-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/skill-2-home-stdout.jsonl",
+      "original_sha256": "409fdbf090c7b7c0b38623a04d1e0e93e8e0d84ced7b4165c7a7be8014a1bfce",
+      "derived_sha256": "14638629c911d4d41b714c759ff3649cbdd06f217ed133caf503f24ef8993a9e"
+    },
+    "text-0-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/text-0-session/d9f9c216-d0cc-43a4-95d9-5cf4d4dd2f7a/events.jsonl",
+      "original_sha256": "d9b21db22d1b931abe494104d7bcdbcd823119b7b3356a7e0fe54d5dd2f5da53",
+      "derived_sha256": "c56d1dd23cc722948cdda37db1e155bfcc6f74c1946edb215ee36ebf98bc4a03"
+    },
+    "text-0-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/text-0-home-stdout.jsonl",
+      "original_sha256": "01cbdbcbc8fe68ff0fb970295575c08002df715e413141b88377530bc270d15d",
+      "derived_sha256": "92e058bb336cdf65b0bfa09d6ed337185af6912b93c3f830d3c21041e1cce42a"
+    },
+    "text-1-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/text-1-session/d9f9c216-d0cc-43a4-95d9-5cf4d4dd2f7a/events.jsonl",
+      "original_sha256": "9b31d5cd00a2d6a2a727c75fea693e94c70ee8e04bbe08263bb6b71b6bf4c1b9",
+      "derived_sha256": "73a300b2a24953e64a8323a75f1d823839638ff9ad5210ef67c9bfa3f3183ef6"
+    },
+    "text-1-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/text-1-home-stdout.jsonl",
+      "original_sha256": "9ab6e69a5f2f100909cc51049585a9ae374bffc4aaf8f0981c46b1ba0f32fd3b",
+      "derived_sha256": "ddd9f6a9bebfca440a302128182ee1de92ad27c243298e60961c096410091b6f"
+    },
+    "text-2-events.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/text-2-session/d9f9c216-d0cc-43a4-95d9-5cf4d4dd2f7a/events.jsonl",
+      "original_sha256": "bd6ab86ee2deb8880a9e972daa3713a9b26c0fb63b9b71601db11a64a55efb1a",
+      "derived_sha256": "28b90a1d9b3883beaca16fd8028cbab518014a17168b4563400214c77ccb580d"
+    },
+    "text-2-stdout.jsonl": {
+      "source": "/private/tmp/agentmoor-copilot-adapter-native-20261129-1ce29nn4/r8/text-2-home-stdout.jsonl",
+      "original_sha256": "aab6793c354d78dc4916b285e408a115ff0a22de10ec957ca9f44aff22e45a35",
+      "derived_sha256": "c2b5528ead6d149ce010da1595d80f27ed2bb1c1981cc34996e9ebfc7ad597eb"
+    }
+  },
+  "cases": {
+    "file-0": {
+      "id": "abf586ca-56f8-41cb-a259-3d7fecdd9ddc",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/file-0-controller",
+      "prompt": null,
+      "skill": null
+    },
+    "file-1": {
+      "id": "abf586ca-56f8-41cb-a259-3d7fecdd9ddc",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/file-1-controller",
+      "prompt": null,
+      "skill": null
+    },
+    "file-2": {
+      "id": "abf586ca-56f8-41cb-a259-3d7fecdd9ddc",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/file-2-controller",
+      "prompt": null,
+      "skill": null
+    },
+    "skill-0": {
+      "id": "3bafcbad-09b1-41eb-9e03-81218595e460",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/skill-0-controller",
+      "prompt": null,
+      "skill": {
+        "name": "pinned-report",
+        "manifest": "/synthetic/copilot/skill-0-home/.copilot/pinned-plugin/skills/pinned-report/SKILL.md",
+        "body": "SKILL_POLICY=policy-d74eb908a5bd4e8a8b953780af5c15c3\nUse this exact policy for every approved render.\n",
+        "description": "Original assigned synthetic report policy",
+        "resources": [
+          "references/rule.json",
+          "scripts/check.py"
+        ]
+      }
+    },
+    "skill-1": {
+      "id": "3bafcbad-09b1-41eb-9e03-81218595e460",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/skill-1-controller",
+      "prompt": null,
+      "skill": {
+        "name": "pinned-report",
+        "manifest": "/synthetic/copilot/skill-1-home/.copilot/pinned-plugin/skills/pinned-report/SKILL.md",
+        "body": "SKILL_POLICY=policy-d74eb908a5bd4e8a8b953780af5c15c3\nUse this exact policy for every approved render.\n",
+        "description": "Original assigned synthetic report policy",
+        "resources": [
+          "references/rule.json",
+          "scripts/check.py"
+        ]
+      }
+    },
+    "skill-2": {
+      "id": "3bafcbad-09b1-41eb-9e03-81218595e460",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/skill-2-controller",
+      "prompt": null,
+      "skill": {
+        "name": "pinned-report",
+        "manifest": "/synthetic/copilot/skill-2-home/.copilot/pinned-plugin/skills/pinned-report/SKILL.md",
+        "body": "SKILL_POLICY=policy-d74eb908a5bd4e8a8b953780af5c15c3\nUse this exact policy for every approved render.\n",
+        "description": "Original assigned synthetic report policy",
+        "resources": [
+          "references/rule.json",
+          "scripts/check.py"
+        ]
+      }
+    },
+    "text-0": {
+      "id": "d9f9c216-d0cc-43a4-95d9-5cf4d4dd2f7a",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/text-0-controller",
+      "prompt": null,
+      "skill": null
+    },
+    "text-1": {
+      "id": "d9f9c216-d0cc-43a4-95d9-5cf4d4dd2f7a",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/text-1-controller",
+      "prompt": null,
+      "skill": null
+    },
+    "text-2": {
+      "id": "d9f9c216-d0cc-43a4-95d9-5cf4d4dd2f7a",
+      "model": "gpt-4.1",
+      "controller": "/synthetic/copilot/text-2-controller",
+      "prompt": null,
+      "skill": null
+    }
+  }
+}

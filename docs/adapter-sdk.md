@@ -36,6 +36,8 @@ python3 scripts/check-sdk-release.py v0.1.0-alpha.2 --output /absolute/new/sdk-r
 
 当前源码的模型协议常量为 `ModelResponses`、`ModelChatCompletions`、`ModelMessages` 和 `ModelGenerateContent`。Messages 与 GenerateContent 分别使用 Claude 和 Gemini 的原生请求，BaseURL 为网关 origin；另两种协议保留 `/v1` BaseURL。它们同样尚未发布到 `alpha.2`；消费者不能把当前 checkout 的接口当成旧标签已有的能力，下一次预览发布须另记版本与迁移说明。
 
+当前源码另有可选 `RuntimeVersionNormalizer`，由适配器实现 `NormalizeRuntimeVersion(string) (string, bool)`。通用 `Inspect` 仍在私有目录运行 `--version`；适配器可将已验证的完整原生输出形状规范为固定版本并返回 true，未知或截断输出原样返回 false，继续标为未验证，即使原字符串恰好等于规范版本号。未实现该能力的适配器保持原有逐字匹配；它不新增任务字段或运行权限，也不替代固定发行摘要和真实 CLI 验收。这一接口尚未发布到 `alpha.2`。
+
 冻结 1.0 前，需要真实外部接入者仅凭公开文档和已发布模块完成接入，处理其中的阻碍，并明确公开 API、升级方法及兼容维护规则。声明原生任务能力的接入还须通过对应固定 CLI 版本和规定的集群验收。维护者测试与独立 agent 演练用于提前发现问题，不能替代真实第三方接入；当前不预设参与者数量或冻结日期。
 
 ## 从可运行示例开始
