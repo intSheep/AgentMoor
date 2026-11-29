@@ -1,0 +1,105 @@
+{
+  "native_version": "2.1.330",
+  "official_metadata_url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/2.1.330",
+  "native_sha256": "f7c5093b9dd6560d08af28bc27b123fb55091deae3180ac39df199522da86815",
+  "scope": "Trusted synthetic localhost native CLI file and explicit pinned Skill probes; not TLS or gVisor acceptance. Six fresh homes were destroyed and original UUID resumed twice per scenario.",
+  "sanitization": [
+    "Absolute private probe prefix replaced with /synthetic/claude.",
+    "Non-message opaque native request/cost records reduced to their original identity/version fields to omit native system prose; original full captures remain in the private temporary probe directory.",
+    "Captured assistant/user/tool result and terminal event shapes preserved. All business content, Skill source and tool programs are synthetic.",
+    "Authentication values and headers were never included in stdout/native fixtures."
+  ],
+  "members": [
+    {
+      "file": "file-0-stdout.jsonl",
+      "source": "six-rounds-2b04a618/file/round-0/stdout.jsonl",
+      "original_sha256": "426f36e9780e37ef6bb0bce35747922f701327f8fdda73bf5c036a71247d31eb",
+      "sha256": "1fc83bb3e220688a3810459791d005ca543c8cf3a70f269327930a97b96c71bb",
+      "bytes": 6803
+    },
+    {
+      "file": "file-0-native.jsonl",
+      "source": "six-rounds-2b04a618/file/round-0/native.jsonl",
+      "original_sha256": "6273ba77489ae7e80cc9f329b4bad6cb9db756205767e2fdd2ed16cfe7584741",
+      "sha256": "02af3eee141db6244bfa4ed6f3177646e09fe171c71dbe9b87965d463e0e9395",
+      "bytes": 5985
+    },
+    {
+      "file": "file-1-stdout.jsonl",
+      "source": "six-rounds-2b04a618/file/round-1/stdout.jsonl",
+      "original_sha256": "6ab3f4de81d707d1ef1b3b93bfa88b5c30557b66b21d0c250f432f1001f7a596",
+      "sha256": "087d421f55fb2a4d65578c6dad10979d87eb8f817bd00ba36a7fe906cf750586",
+      "bytes": 6636
+    },
+    {
+      "file": "file-1-native.jsonl",
+      "source": "six-rounds-2b04a618/file/round-1/native.jsonl",
+      "original_sha256": "361d2a20e4a6209142ee71749a5f877699d343b79366bea36d940d7f9c9993f5",
+      "sha256": "85c179cc7f1e586e0c6c09f54d8d86efc97ad5d5e9338591016db7b64cd9c669",
+      "bytes": 10933
+    },
+    {
+      "file": "file-2-stdout.jsonl",
+      "source": "six-rounds-2b04a618/file/round-2/stdout.jsonl",
+      "original_sha256": "b92c5a69801161c56b51dc2db660c8596f2303d1b205376f0e539271c26fb4fb",
+      "sha256": "dcf4dc040fb4f0748b86227e0789fd36c11380c15a0b546d320045e0953c7e34",
+      "bytes": 6603
+    },
+    {
+      "file": "file-2-native.jsonl",
+      "source": "six-rounds-2b04a618/file/round-2/native.jsonl",
+      "original_sha256": "97167c109717f553e8a498f0e7b3ebbe398911d94c7a95c2cf914900d4dd8466",
+      "sha256": "63636151a552d3b2a5ccd729106570ed0c9310c82f60f0e8ae436c0f2dfa5078",
+      "bytes": 15810
+    },
+    {
+      "file": "skill-0-stdout.jsonl",
+      "source": "six-rounds-2b04a618/skill/round-0/stdout.jsonl",
+      "original_sha256": "ee00bc1e7b940699ac4902b0b5c4197c9c890b8ded2e75711bfd04ad3e7f7380",
+      "sha256": "a9f79346f281ec447de04cf2aa4f0c6307fb3ddd099c25be719fdbaedb3ec0c8",
+      "bytes": 7049
+    },
+    {
+      "file": "skill-0-native.jsonl",
+      "source": "six-rounds-2b04a618/skill/round-0/native.jsonl",
+      "original_sha256": "d73bb88a9910935cb6bd6102d38b9be7374e96df69712a7cd690b73dca2ea62a",
+      "sha256": "8caccddf4023bb263b42fe4b0495130fa9085ce8f49506075d302c77c94fe53e",
+      "bytes": 7860
+    },
+    {
+      "file": "skill-1-stdout.jsonl",
+      "source": "six-rounds-2b04a618/skill/round-1/stdout.jsonl",
+      "original_sha256": "c1ea0f1f65ed0bcf009e289c7ddb62a46ad2b65a392edc5699ea272c16a58f5e",
+      "sha256": "e2010a6b5e0acccb69e0214b1ad6e62e87db1f8eedd386389b78a765d09759c2",
+      "bytes": 7044
+    },
+    {
+      "file": "skill-1-native.jsonl",
+      "source": "six-rounds-2b04a618/skill/round-1/native.jsonl",
+      "original_sha256": "f5fbe4a08efbb38a825fd708cb647822ea1ac60c9c9a859c3e6bd9b94a252389",
+      "sha256": "2fb63ef6d8652ebddc90c7d7fa5f3b328372e1cca77a053b69130e824e6ceb19",
+      "bytes": 14680
+    },
+    {
+      "file": "skill-2-stdout.jsonl",
+      "source": "six-rounds-2b04a618/skill/round-2/stdout.jsonl",
+      "original_sha256": "6e75cca67c0e4722a50ae5c93fbb1faa48116b689c97a022c2afcd671a5309b8",
+      "sha256": "9b6b1fe53619a34a3744b2330e6a5cbc6a4d63c1b2bb90ca173dc4c146f671bb",
+      "bytes": 7011
+    },
+    {
+      "file": "skill-2-native.jsonl",
+      "source": "six-rounds-2b04a618/skill/round-2/native.jsonl",
+      "original_sha256": "49f94091c7d29aba9c355edee2372109c49309d4f8edd885ca61b0219f555938",
+      "sha256": "b5ee1a14f7a1c1c140c13e1667e056a900daed80f1c65f411d8674417ad9c0ac",
+      "bytes": 21501
+    },
+    {
+      "file": "tool-error-stdout.jsonl",
+      "source": "file-error-085df039/stdout.jsonl",
+      "original_sha256": "4ef858a2efe8403232108ad77e330d793093726b1df55ee4d55ddb6c52e6bd4a",
+      "sha256": "e6591d54559390439f81381e32db775df312bb1eb5a3a1f473fd0de852712b38",
+      "bytes": 6680
+    }
+  ]
+}

@@ -88,7 +88,11 @@ func setupProtocol(t *testing.T, upstream http.HandlerFunc, deadline time.Durati
 	}
 	f.upstream = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.requests.Add(1)
-		if r.Method != "POST" || r.URL.RequestURI() != wire.path || r.Header.Get("Authorization") != "Bearer "+syntheticProviderKey {
+		authenticated := r.Header.Get("Authorization") == "Bearer "+syntheticProviderKey
+		if protocol == ProtocolMessages {
+			authenticated = r.Header.Get("Authorization") == "" && r.Header.Get("X-Api-Key") == syntheticProviderKey && r.Header.Get("Anthropic-Version") == messagesVersion && r.Header.Get("Anthropic-Beta") == messagesBeta
+		}
+		if r.Method != "POST" || r.URL.Path != wire.path || !wire.validQuery(r.URL.RawQuery, r.URL.ForceQuery) || !authenticated {
 			t.Error("upstream route or trusted credential changed")
 		}
 		if strings.Contains(r.Header.Get("Authorization"), "sbx1.") || r.Header.Get("OpenAI-Organization") != "" || r.Header.Get("X-Leak-Capability") != "" {
@@ -111,6 +115,9 @@ func setupProtocol(t *testing.T, upstream http.HandlerFunc, deadline time.Durati
 		}
 		if protocol == ProtocolChatCompletions {
 			chatCompleted(w)
+		} else if protocol == ProtocolMessages {
+			w.Header().Set("Content-Type", "text/event-stream")
+			_, _ = io.WriteString(w, messagesTextStream("synthetic answer"))
 		} else {
 			completed(w)
 		}
@@ -212,6 +219,10 @@ func (f *fixture) request(method, path, token string, raw []byte) (*http.Respons
 	r.Header.Set("Authorization", "Bearer "+token)
 	if method == "POST" {
 		r.Header.Set("Content-Type", "application/json")
+		if f.profile.Protocol == ProtocolMessages {
+			r.Header.Set("Anthropic-Version", messagesVersion)
+			r.Header.Set("Anthropic-Beta", messagesBeta)
+		}
 	}
 	if method == "PUT" {
 		r.Header.Set("Content-Type", "application/x-tar")

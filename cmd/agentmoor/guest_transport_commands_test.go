@@ -16,7 +16,26 @@ import (
 
 	"github.com/intSheep/AgentMoor/internal/adapter"
 	"github.com/intSheep/AgentMoor/internal/adapters/codex"
+	"github.com/intSheep/AgentMoor/internal/task"
 )
+
+func TestGuestModelProtocolBaseURLPreservesNativePaths(t *testing.T) {
+	for _, protocol := range []task.ModelProtocol{task.ModelResponses, task.ModelChatCompletions, task.ModelMessages} {
+		if !protocol.Valid() {
+			t.Fatal("verified model protocol is invalid", protocol)
+		}
+		want := "https://gateway.invalid/v1"
+		if protocol == task.ModelMessages {
+			want = "https://gateway.invalid"
+		}
+		if got := guestModelBaseURL(protocol, "https://gateway.invalid"); got != want {
+			t.Fatalf("%s base=%s want=%s", protocol, got, want)
+		}
+	}
+	if task.ModelProtocol("").Valid() || task.ModelProtocol("unverified.v1").Valid() {
+		t.Fatal("unknown runtime protocol was accepted")
+	}
+}
 
 func TestGuestRunCLIRejectsInvalidHandoffBeforeNativeAndRestoresEnvironment(t *testing.T) {
 	for _, field := range []string{"OPENAI_API_KEY", "OPENAI_BASE_URL", "CODEX_MODEL", "CODEX_FILE_TOOL"} {

@@ -143,7 +143,7 @@ HTTP 按以下能力分别授权；同一凭据可以组合多种能力。
 }
 ```
 
-此片段合并进原 Worker 配置，不是独立配置。首轮及追问 Job 必须携带相同的 pins。Codex、[Pi](pi-adapter.md) 和 [OpenCode](opencode-adapter.md) 已实现任务 Skill 安装：每轮下载并校验 `skill-tar.v1`，恢复到私有 HOME，使用各自原生工具加载正文。来源包的 `SKILL.md` 名称必须与 `name` 相同，安装保留附属脚本、参考文件及权限。更新来源 Skill 的 head 不会更新原任务；配置漂移会在 claim 返回 409。已有目录、摘要不符、错误包格式或不支持此能力的适配器都会失败，不会覆盖旧内容。[任务中的固定版本规则](task-contract.md#固定版本-skill)
+此片段合并进原 Worker 配置，不是独立配置。首轮及追问 Job 必须携带相同的 pins。Codex、[Pi](pi-adapter.md)、[OpenCode](opencode-adapter.md) 和 [Claude Code](claude-adapter.md) 已实现任务 Skill 安装：每轮下载并校验 `skill-tar.v1`，恢复到私有 HOME，使用各自原生工具加载正文。来源包的 `SKILL.md` 名称必须与 `name` 相同，安装保留附属脚本、参考文件及权限。更新来源 Skill 的 head 不会更新原任务；配置漂移会在 claim 返回 409。已有目录、摘要不符、错误包格式或不支持此能力的适配器都会失败，不会覆盖旧内容。[任务中的固定版本规则](task-contract.md#固定版本-skill)
 
 ## 3. 同步并查看结果
 

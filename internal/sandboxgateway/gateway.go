@@ -90,7 +90,7 @@ func New(catalog *platform.Catalog, config *Config) (*Gateway, error) {
 	for _, p := range config.Profiles {
 		protocol, supported := modelProtocolFor(p.Protocol)
 		u, err := url.Parse(p.UpstreamURL)
-		if !supported || err != nil || u.Scheme != "https" || u.Hostname() == "" || !validUpstreamPort(u) || u.User != nil || u.Path != protocol.path || u.RawPath != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.Opaque != "" || u.String() != p.UpstreamURL ||
+		if !supported || err != nil || u.Scheme != "https" || u.Hostname() == "" || !validUpstreamPort(u) || u.User != nil || u.Path != protocol.path || u.RawPath != "" || !protocol.validQuery(u.RawQuery, u.ForceQuery) || u.Fragment != "" || u.Opaque != "" || u.String() != p.UpstreamURL ||
 			!p.Scope.Valid() || !digestPattern.MatchString(p.ExecutionProfileSHA256) || !modelPattern.MatchString(p.Model) || p.ModelConcurrency < 1 || p.ModelConcurrency > 4 || p.MaxOutputTokens < 1 || p.MaxOutputTokens > MaxOutputTokens ||
 			p.MaxRequests < 1 || p.MaxRequests > platform.SandboxModelMaxRequests || p.MaxInputBytes < 1 || p.MaxInputBytes > platform.SandboxModelMaxInputBytes || p.MaxOutputBytes < 1 || p.MaxOutputBytes > platform.SandboxModelMaxOutputBytes || p.PerRequestOutputBytes < 1 || p.PerRequestOutputBytes > platform.SandboxModelMaxRequestOutput || p.PerRequestOutputBytes > p.MaxOutputBytes {
 			g.Close()
@@ -229,7 +229,8 @@ func (g *Gateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		replyError(w, 503)
 		return
 	}
-	if r.URL.RawPath != "" || r.URL.RawQuery != "" || r.URL.ForceQuery || r.URL.Fragment != "" || r.URL.Scheme != "" || r.URL.Host != "" || r.RequestURI != r.URL.Path {
+	if r.URL.RawPath != "" || r.URL.Fragment != "" || r.URL.Scheme != "" || r.URL.Host != "" || r.RequestURI != r.URL.RequestURI() ||
+		(r.URL.RawQuery != "" || r.URL.ForceQuery) && (r.Method != http.MethodPost || !modelRequestRoute(r.URL.Path, r.URL.RawQuery, r.URL.ForceQuery)) {
 		replyError(w, 404)
 		return
 	}
@@ -284,6 +285,10 @@ func (g *Gateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	profile := g.profiles[profileKey(run.Scope, run.ProfileFingerprint)]
 	if profile == nil || purpose == platform.SandboxModel && r.URL.Path != profile.protocol.path {
 		replyError(w, 403)
+		return
+	}
+	if purpose == platform.SandboxModel && profile.protocol.headers != nil && !profile.protocol.headers(r.Header) {
+		replyError(w, 400)
 		return
 	}
 	semaphore := profile.handoff

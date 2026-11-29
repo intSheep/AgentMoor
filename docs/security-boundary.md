@@ -36,6 +36,8 @@ Kubernetes 的 RuntimeClass、Pod 限制、RBAC、网络策略与资源额度共
 
 同日，OpenCode 适配器 0.4.0 / CLI 1.19.6 在源码 `7d0cb51` 完成同一全场景验收：14 个实际 gVisor guest，文件、固定 Skill、文本各三轮原 ID 接续，取消、精确 guest 丢失后恢复及缺 pin 拒绝。原生导入前后直接核对原始历史，避免去重丢消息后仍报告成功。[OpenCode 部署与实际范围](opencode-adapter.md)
 
+同日，Claude Code 适配器 0.4.0 / CLI 2.1.330 在源码 `15becb1` 完成 14 个真实 gVisor guest 全场景，文件、固定 Skill 与文本各三轮、取消、精确 guest 丢失恢复和缺 pin 拒绝均通过。新增原生 Messages 协议仍共用同一限权、预算及停止证明；真实工具错误不能被 CLI 的成功摘要掩盖。[Claude 配置与实际范围](claude-adapter.md)
+
 ## Roadmap 进度
 
 组件行保留各自交付时的验收范围；完整接线后的当前能力以 INT-81 的提供方验收为准。

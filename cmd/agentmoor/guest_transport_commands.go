@@ -62,7 +62,7 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 	if err != nil {
 		return err
 	}
-	modelConfig := &task.ModelConfig{Protocol: runtime.IsolatedModelProtocol(), BaseURL: *gateway + "/v1", APIKey: modelCap,
+	modelConfig := &task.ModelConfig{Protocol: runtime.IsolatedModelProtocol(), BaseURL: guestModelBaseURL(runtime.IsolatedModelProtocol(), *gateway), APIKey: modelCap,
 		Model: *model, CAFile: *ca, FileTool: *tool, MaxOutputTokens: *modelTokens}
 	return guesttransport.Run(ctx, config, filepath.Dir(*root), func(runCtx context.Context, input io.Reader, output io.Writer) error {
 		if *apiCanary != "" {
@@ -76,4 +76,11 @@ func guestRunCommand(ctx context.Context, args []string, registry *adapter.Regis
 		return nativeguest.ExecuteWithModel(runCtx, a, *executable, *root, input, output,
 			nativeguest.Limits{MaxInputBytes: *inputLimit, MaxOutputBytes: *outputLimit}, modelConfig)
 	})
+}
+
+func guestModelBaseURL(protocol task.ModelProtocol, origin string) string {
+	if protocol == task.ModelMessages {
+		return origin
+	}
+	return origin + "/v1"
 }

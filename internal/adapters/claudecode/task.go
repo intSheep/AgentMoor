@@ -18,12 +18,21 @@ import (
 // ExecuteTask supports one text-to-text turn. Workspace state and credentials
 // belong to this allocation. Model credentials come only from the operator.
 func (a Adapter) ExecuteTask(ctx context.Context, env task.Environment, spec task.Spec) (task.Execution, error) {
+	if len(env.Skills) != 0 {
+		return task.Execution{}, fmt.Errorf("Claude text turns do not load skill pins")
+	}
+	if env.Model != nil {
+		return runTurn(ctx, env, uuid.NewString(), spec.Prompt(), nil, nil)
+	}
 	return runText(ctx, env, uuid.NewString(), spec.Prompt(), nil)
 }
 
 func (a Adapter) ContinueTask(ctx context.Context, env task.Environment, id, message string, restore task.RestoreHistory) (task.Execution, error) {
-	if !sessionfile.UUID(id) {
+	if !sessionfile.UUID(id) || restore == nil || len(env.Skills) != 0 {
 		return task.Execution{}, fmt.Errorf("invalid Claude session ID")
+	}
+	if env.Model != nil {
+		return runTurn(ctx, env, id, []byte(message), restore, nil)
 	}
 	return runText(ctx, env, id, []byte(message), restore)
 }

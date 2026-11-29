@@ -56,6 +56,12 @@ OpenCode 适配器 0.4.0 的 `execution.scope.adapter` 为 `opencode`，`runtime
 
 文件模式只启用固定 `report_render` 和显式 pin 的原生 `skill`；项目配置、外部 Skill 与外部插件关闭，npm 安装使用离线模式，受信网络策略禁止访问外网补依赖。原始 export JSON 不转换格式；导入前拒绝重复或异属记录，导入后立即导出并逐值核对原始消息，再执行新回合。单条原生导入/接续 JSON 最大 32 MiB，超限明确拒绝。文本模式不启用工具并拒绝 pins。[OpenCode 详细配置、升级与复验](opencode-adapter.md)
 
+### Claude Code 2.1.330
+
+Claude 适配器 0.4.0 的 `execution.scope.adapter` 为 `claude-code`，image 内固定官方 CLI、公开网关 CA 及部署者选择的 `file_tool`。上游固定为 `https://<部署方模型服务>/v1/messages` 或精确 `?beta=true`，协议为 `messages.v1`。guest BaseURL 使用网关 origin，原生程序自行添加 `/v1/messages?beta=true`；共享 key 只在可信网关以 `X-Api-Key` 使用，guest 仅持本轮 Bearer capability。
+
+文件模式只开放 `mcp__report__render`，一个显式 pin 通过私有 plugin slash command 原生展开；多个 pins 明确拒绝。文本关闭工具和 pins，typed 分配不继承宿主模型凭据。原始 JSONL 在执行前验证并冻结，恢复后必须保留完整原字节前缀；实际工具错误、外来 parent、额外 assistant 分支或未完成结果均拒绝。单条 transcript 最大 32 MiB。[Claude 配置与复验](claude-adapter.md)
+
 ## 可信 Worker 配置
 
 参考 [sandbox-worker.example.json](../deploy/kubernetes/sandbox-worker.example.json)。配置必须同时指定 `execution_policy: "untrusted-isolated.v1"` 和 `isolated_provider: "kubernetes-gvisor.v1"`，使用 HTTPS，省略 `runtime_cli`、`sessions`、`native_sessions` 和 `artifact_session`。版本约束可选，但必须与内置适配器验证过的固定版本一致。凭据文件和 StateDir 留在可信 Worker 的挂载中。
@@ -130,3 +136,11 @@ QUOTA_OUTPUT=/absolute/new/quota.json make test-k8s-sandbox-quota
 共 14 个真实 guest，各有实际 Pod/CRI/Sentry 及删除检查。最终专属节点、外部 fixture 和三个临时 image tag 经独立核实已清理，保留不含本轮 CA/密钥的 `agentmoor-validation-cache:provider-opencode-1.19.6` 公开依赖缓存；原有三个集群及节点身份保持。参考 Linux ARM64/containerd 2.4.2/runsc release-20261123.1/Calico 3.33 组合与有限 canary 的边界不变，未扩展为真实模型质量、任意逃逸、生产 HA 或自然到期验收。[适配器与本机反例](opencode-adapter.md)
 
 同源码另完成完整六 CLI 的普通受信文本回归，24 组检查与 12 次新 Pod 追问均通过；不将该矩阵写成六个 CLI 均完成强隔离。[源码、原始日志、清理和范围索引](evidence/opencode-gvisor-execution-2026-11-29.json)
+
+## 2026-11-29：Claude Code 全场景
+
+固定源码 `15becb10f7e3f9512b6ec783e1571b902b48d56d` 的 Claude Code 2.1.330 `PROVIDER_SCENARIO=all` 通过。14 个实际 gVisor guest 完成文件、固定 Skill、文本各三轮，同原生 UUID 接续，取消约 1.591 秒；精确 UID 丢失后从旧 checkpoint 恢复，原 UUID 重投不创建新 guest，缺 pin 真实工具失败且无成功资产/checkpoint。三次 Skill proof 检查九个私有路径、限权凭据环境、EROFS 和 API/Kubernetes 超时拒绝；固定 v1 包不跟随来源 head 更新。
+
+各 guest 的实际 Pod/CRI/Sentry、资源限制和物理停止清理均有记录；自有节点、外部 fixture 和临时镜像标签独立确认已删除，原有三个节点身份保持。仍使用同一 Linux ARM64 参考运行时、SQLite/本地对象、私有 CA 和脚本模型，不将本轮结论扩大为真实模型质量、生产 HA、任意逃逸或自然到期。[原生接线、拒绝反例与范围](claude-adapter.md)
+
+同源码的 Codex、OpenCode 隔离 ALL 各另通过 14 个实际 guest，合计 42 个；完整六 CLI 受信文本矩阵另通过 24 组检查、12 次新 Pod 追问及全部取消。失败的依赖获取与构建缓存重试保留原来源；成功重跑使用原固定版本且不放宽 TLS 或断言。[完整来源、结果与原始/派生归档](evidence/claude-gvisor-execution-2026-11-29.json)

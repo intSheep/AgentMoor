@@ -18,6 +18,9 @@ import (
 )
 
 func TestSDKTypeIdentity(t *testing.T) {
+	if sdk.ModelMessages != task.ModelMessages || !sdk.ModelMessages.Valid() {
+		t.Fatal("public Messages protocol differs from the core contract")
+	}
 	for _, pair := range []struct {
 		name         string
 		public, core reflect.Type
