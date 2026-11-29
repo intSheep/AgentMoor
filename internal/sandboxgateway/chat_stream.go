@@ -17,13 +17,14 @@ type chatStreamCall struct {
 }
 
 type chatStream struct {
-	id       string
-	textTail string
-	secrets  []string
-	tools    map[string]bool
-	finished bool
-	usage    bool
-	calls    []*chatStreamCall
+	id        string
+	textTail  string
+	secrets   []string
+	tools     map[string]bool
+	finished  bool
+	usage     bool
+	calls     []*chatStreamCall
+	maxTokens int64
 }
 
 // The terminal chunk and [DONE] are held through exact EOF. A truncated stream
@@ -32,6 +33,16 @@ func forwardChatSSE(w http.ResponseWriter, op *operation, body io.Reader, p Prof
 	modelRequest, err := strictObject(request)
 	if err != nil {
 		return fmt.Errorf("missing validated chat request")
+	}
+	_, legacy := modelRequest["max_tokens"]
+	_, current := modelRequest["max_completion_tokens"]
+	field := "max_completion_tokens"
+	if legacy {
+		field = "max_tokens"
+	}
+	maxTokens, bounded := integer(modelRequest[field])
+	if legacy == current || !bounded || maxTokens < 1 || maxTokens > int64(p.MaxOutputTokens) {
+		return fmt.Errorf("missing bounded chat request")
 	}
 	tools := map[string]bool{}
 	if definitions, ok := modelRequest["tools"].([]any); ok {
@@ -46,7 +57,7 @@ func forwardChatSSE(w http.ResponseWriter, op *operation, body io.Reader, p Prof
 	reader := bufio.NewReader(io.LimitReader(body, p.PerRequestOutputBytes+1))
 	var frame, terminal bytes.Buffer
 	var total int64
-	stream := chatStream{secrets: []string{key, capability}, tools: tools}
+	stream := chatStream{secrets: []string{key, capability}, tools: tools, maxTokens: maxTokens}
 	done := false
 	for {
 		line, err := reader.ReadString('\n')
@@ -143,7 +154,7 @@ func (s *chatStream) chunk(m map[string]any, model string) bool {
 	}
 	if value, ok := m["usage"]; ok && value != nil {
 		usage, valid := object(value)
-		if !valid || s.usage || !chatUsage(usage) {
+		if !valid || s.usage || !chatUsage(usage, s.maxTokens) {
 			return false
 		}
 		s.usage = true
@@ -285,29 +296,4 @@ func secretDelta(tail *string, next string, secrets ...string) bool {
 	}
 	*tail = joined
 	return false
-}
-
-func chatUsage(m map[string]any) bool {
-	if !keys(m, "prompt_tokens completion_tokens total_tokens prompt_tokens_details completion_tokens_details") {
-		return false
-	}
-	for name, value := range m {
-		if name == "prompt_tokens_details" || name == "completion_tokens_details" {
-			if value == nil {
-				continue
-			}
-			details, ok := object(value)
-			if !ok || !keys(details, "cached_tokens audio_tokens reasoning_tokens accepted_prediction_tokens rejected_prediction_tokens") {
-				return false
-			}
-			for _, value := range details {
-				if n, valid := integer(value); !valid || n < 0 {
-					return false
-				}
-			}
-		} else if n, valid := integer(value); !valid || n < 0 {
-			return false
-		}
-	}
-	return true
 }

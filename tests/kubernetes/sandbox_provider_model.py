@@ -145,6 +145,8 @@ class SandboxProviderModel(Handler):
             return self.send_error(401, "model fixture authentication rejected")
         if generate and (self.headers.get_all("Authorization") or self.headers.get_all("X-Api-Key")):
             return self.send_error(401, "unexpected upstream credential")
+        if self.server.adapter == "kimi" and any(self.headers.get_all(name) for name in ("X-Api-Key", "X-Goog-Api-Key", "Proxy-Authorization", "Cookie")):
+            return self.send_error(401, "unexpected Kimi upstream credential")
         if messages:
             if self.headers.get_all("Authorization"):
                 return self.send_error(401, "unexpected upstream bearer credential")
@@ -216,7 +218,10 @@ def make_server(address, key, adapter="codex"):
 
 def check():
     """Real loopback HTTP dispatch/auth smoke; TLS is checked by the E2E run."""
+    import contextlib
     import threading
+    import copy
+    import html
     import urllib.error
     import urllib.request
 
@@ -350,6 +355,116 @@ def check():
             server.server_close()
             thread.join(timeout=3)
             assert not thread.is_alive()
+    server = make_server(("127.0.0.1", 0), key, "kimi")
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    origin = "http://127.0.0.1:" + str(server.server_port)
+    try:
+        render, loader = "mcp__report__render", "Skill"
+
+        def kimi_body(question, skill=False, text_only=False):
+            properties = {"operation": {"type": "string"}}
+            if skill:
+                properties["policy"] = {"type": "string"}
+            functions = [] if text_only else [{"type": "function", "function": {"name": render, "parameters": {"type": "object", "properties": properties}}}]
+            if skill:
+                functions.append({"type": "function", "function": {"name": loader, "parameters": {"type": "object", "properties": {"skill": {"type": "string"}, "args": {"type": "string"}}}}})
+            return {"model": ISOLATED["kimi"]["model"], "messages": [{"role": "user", "content": question},
+                    {"role": "user", "content": "<system-reminder>Synthetic native reminder.</system-reminder>"}],
+                    "tools": functions, "max_tokens": 2048, "stream": True, "stream_options": {"include_usage": True}}
+
+        def kimi_chat(value):
+            status, raw = request(value, path="/v1/chat/completions")
+            assert status == 200 and raw.endswith(b"data: [DONE]\n\n")
+            return [json.loads(line[6:]) for line in raw.decode().splitlines() if line.startswith("data: {")][0]["choices"][0]["delta"]
+
+        def native_tool(value, call, result):
+            value["messages"].extend([{"role": "assistant", "content": None, "tool_calls": [{k: v for k, v in call.items() if k != "index"}]},
+                                      {"role": "tool", "tool_call_id": call["id"], "content": result}])
+
+        def native_activation(question, policy):
+            # Synthetic emulation of captured native injection for this check;
+            # the running fixture only reads real native request messages.
+            return {"role": "user", "content": ('Skill tool loaded instructions for this request. Follow them.\n\n'
+                    '<skill-loaded name="pinned-report" trigger="model-tool" source="user" dir="/private/home/.kimi-code/skills/pinned-report" args="'
+                    + html.escape(question, quote=True) + '">\nSKILL_POLICY=' + policy + '\nARGUMENTS: ' + question + '\n</skill-loaded>\n')}
+
+        question = "Produce the file report from input.txt."
+        value = kimi_body(question)
+        call, = kimi_chat(value)["tool_calls"]
+        assert call["function"]["name"] == render and json.loads(call["function"]["arguments"]) == {"operation": "produce"}
+        native_tool(value, call, "Wall time: 0.002 seconds\nwritten")
+        assert kimi_chat(value)["content"] == "done"
+        value["messages"][-1]["content"] = "Wall time: 0.001 seconds\nsynthetic report failed: FileNotFoundError"
+        assert kimi_chat(value)["content"] == "done", "model must expose the native error/done false-success control"
+
+        # Actual file MCP can advertise optional policy. It must neither load a
+        # Skill nor invent a policy. The missing-pin MCP instead requires policy
+        # without advertising a loader; reach that tool and preserve error/done.
+        optional_policy = kimi_body(question)
+        parameters = optional_policy["tools"][0]["function"]["parameters"]
+        parameters["properties"]["policy"] = {"type": "string"}
+        parameters["required"] = ["operation"]
+        call, = kimi_chat(optional_policy)["tool_calls"]
+        assert call["function"]["name"] == render and json.loads(call["function"]["arguments"]) == {"operation": "produce"}
+        native_tool(optional_policy, call, "written")
+        assert kimi_chat(optional_policy)["content"] == "done"
+        missing_pin = kimi_body(question)
+        parameters = missing_pin["tools"][0]["function"]["parameters"]
+        parameters["properties"]["policy"] = {"type": "string"}
+        parameters["required"] = ["operation", "policy"]
+        call, = kimi_chat(missing_pin)["tool_calls"]
+        assert call["function"]["name"] == render and json.loads(call["function"]["arguments"]) == {"operation": "produce", "policy": "missing-native-skill"}
+        native_tool(missing_pin, call, "Wall time: 0.001 seconds\nsynthetic report failed: no assigned skill")
+        captured = io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            assert kimi_chat(missing_pin)["content"] == "done"
+        assert "SKILL_MODEL produce failed" in captured.getvalue(), "missing-pin must record the failed native tool, even when model says done"
+
+        value = kimi_body(question, skill=True)
+        call, = kimi_chat(value)["tool_calls"]
+        assert call["function"]["name"] == loader and json.loads(call["function"]["arguments"]) == {"skill": "pinned-report", "args": question}
+        native_tool(value, call, 'Skill "pinned-report" loaded inline. Follow its instructions.')
+        value["messages"].append(native_activation(question, "policy-old"))
+        call, = kimi_chat(value)["tool_calls"]
+        assert json.loads(call["function"]["arguments"]) == {"operation": "produce", "policy": "policy-old"}
+        native_tool(value, call, "Wall time: 0.002 seconds\nwritten")
+        assert kimi_chat(value)["content"] == "done"
+        value["messages"].append({"role": "assistant", "content": "done"})
+        current_question = 'Audit the saved report. Current confirmation "quoted".'
+        value["messages"].append({"role": "user", "content": current_question})
+        call, = kimi_chat(value)["tool_calls"]
+        assert call["function"]["name"] == loader and json.loads(call["function"]["arguments"])["args"] == current_question
+        native_tool(value, call, 'Skill "pinned-report" loaded inline. Follow its instructions.')
+        # Historical policy cannot substitute for a missing current activation.
+        call_missing, = kimi_chat(value)["tool_calls"]
+        assert json.loads(call_missing["function"]["arguments"])["policy"] == "missing-native-skill"
+        stale = copy.deepcopy(value)
+        stale["messages"].append(native_activation(question, "policy-old"))
+        assert request(stale, path="/v1/chat/completions")[0] == 400
+        value["messages"].append(native_activation(current_question, "policy-current"))
+        call, = kimi_chat(value)["tool_calls"]
+        assert json.loads(call["function"]["arguments"]) == {"operation": "audit", "policy": "policy-current"}
+        native_tool(value, call, "written")
+        assert kimi_chat(value)["content"] == "done"
+        late = copy.deepcopy(value)
+        activation = late["messages"].pop(-3)
+        late["messages"].append(activation)
+        assert request(late, path="/v1/chat/completions")[0] == 400
+        spec = {"instruction": "Group region,amount_cents CSV and return totals_cents JSON.", "input": "region,amount_cents\neast,12\nwest,7\n"}
+        text = kimi_body(json.dumps(spec), text_only=True)
+        text.pop("tools")  # Actual fixed typed-text wire has no tools key.
+        assert json.loads(kimi_chat(text)["content"]) == {"totals_cents": {"east": 12, "west": 7}}
+        for change in ({"max_tokens": 2049}, {"model": "foreign"}, {"tools": None}, {"tools": [{"type": "function", "function": {"name": "Bash"}}]}):
+            assert request({**text, **change}, path="/v1/chat/completions")[0] == 400
+        assert request(text, token="wrong", path="/v1/chat/completions")[0] == 401
+        assert request(text, path="/v1/chat/completions", headers={"Authorization": "Bearer " + key, "X-Api-Key": "extra"})[0] == 401
+        assert request(text, path="/v1/responses")[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        assert not thread.is_alive()
     server = make_server(("127.0.0.1", 0), key, "claude-code")
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

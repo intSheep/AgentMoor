@@ -30,7 +30,9 @@ python3 scripts/check-sdk-release.py v0.1.0-alpha.2 --output /absolute/new/sdk-r
 
 公开 `sdk` 类型目前是内部类型的别名，内部字段或方法变化也可能改变公开 API，因此必须检查其对 SDK 消费者的影响。`sdk/contracttest` 作为可选测试包同样处于预览阶段。
 
-当前源码另增加 `Environment.Model *ModelConfig`、`ModelProtocol` 与可选 `IsolatedRuntime`，尚未包含在固定的 `alpha.2` 标签里。已有具名字段初始化不必修改；使用无字段名的 `Environment{...}` 初始化需要改为具名字段。模型配置只能由受信 guest 启动器提供，包含运行级网关 capability、固定模型、CA、文件工具及 token 上限。实现能力接口本身不建立隔离，也不能替代固定版本的真实 gVisor 验收；SDK 仍保持 0.x 预览。
+当前源码另增加 `Environment.Model *ModelConfig`、可选的 `Environment.ControlDir string`、`ModelProtocol` 与可选 `IsolatedRuntime`，尚未包含在固定的 `alpha.2` 标签里。已有具名字段初始化不必修改；使用无字段名的 `Environment{...}` 初始化需要改为具名字段。模型配置只能由受信 guest 启动器提供，包含运行级网关 capability、固定模型、CA、文件工具及 token 上限。实现能力接口本身不建立隔离，也不能替代固定版本的真实 gVisor 验收；SDK 仍保持 0.x 预览。[下一版预览的迁移记录](releases/unreleased-preview.md)
+
+`ControlDir` 是受信启动器分配的全新私有目录，供需要稳定逻辑 cwd 的原生运行时使用。它与业务工作区和随机 HOME 分开；每个新 guest 都重新创建目录，路径本身可以保持相同。适配器只能使用这个明确分配的目录，不能从恢复资产的 cwd 或 HOME 的父目录猜路径；该字符串不提供宿主目录隔离，实际边界仍由沙箱保证。旧适配器可忽略此可选字段。
 
 当前源码的模型协议常量为 `ModelResponses`、`ModelChatCompletions`、`ModelMessages` 和 `ModelGenerateContent`。Messages 与 GenerateContent 分别使用 Claude 和 Gemini 的原生请求，BaseURL 为网关 origin；另两种协议保留 `/v1` BaseURL。它们同样尚未发布到 `alpha.2`；消费者不能把当前 checkout 的接口当成旧标签已有的能力，下一次预览发布须另记版本与迁移说明。
 

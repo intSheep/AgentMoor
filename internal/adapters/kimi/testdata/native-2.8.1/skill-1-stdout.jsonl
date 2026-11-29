@@ -1,0 +1,7 @@
+{"role":"meta","type":"system.version","version":"2.8.1"}
+{"role":"assistant","tool_calls":[{"type":"function","id":"call_3d081c59dd8c43928a1143f9b882ba3d","function":{"name":"Skill","arguments":"{\"args\":\"{\\\"instruction\\\":\\\"operation=revise ORIGINAL_SYNTHETIC_435ba880b3ab4f69b7c6da6c1c867f66 nonce=8b3c0c768528443e889c9905cd312171\\\",\\\"input\\\":\\\"sales.csv\\\"}\",\"skill\":\"pinned-report\"}"}}]}
+{"role":"tool","tool_call_id":"call_3d081c59dd8c43928a1143f9b882ba3d","content":"Skill \"pinned-report\" loaded inline. Follow its instructions."}
+{"role":"assistant","tool_calls":[{"type":"function","id":"call_4fe546189fa842f194a165b0b6cc0325","function":{"name":"mcp__report__render","arguments":"{\"operation\":\"revise\",\"policy\":\"policy-e271dbf240fc42e7a68218e0246fc269\"}"}}]}
+{"role":"tool","tool_call_id":"call_4fe546189fa842f194a165b0b6cc0325","content":"written"}
+{"role":"assistant","content":"done"}
+{"role":"meta","type":"session.resume_hint","session_id":"session_2fc2c055-f584-450b-aee5-b48a551c24e8","command":"kimi -r session_2fc2c055-f584-450b-aee5-b48a551c24e8","content":"To resume this session: kimi -r session_2fc2c055-f584-450b-aee5-b48a551c24e8"}

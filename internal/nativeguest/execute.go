@@ -87,12 +87,19 @@ func ExecuteWithModel(ctx context.Context, a adapter.Adapter, executable, root s
 	if err != nil {
 		return err
 	}
+	// The root is deployment-selected and fresh for this guest. A stable
+	// logical controller path permits native cwd-bound sessions to resume
+	// without changing their original bytes or using the business workspace.
+	control := filepath.Join(root, "controller")
+	if err = os.Mkdir(control, 0700); err != nil {
+		return err
+	}
 	workspace, err := os.OpenRoot(work)
 	if err != nil {
 		return err
 	}
 	defer workspace.Close()
-	environment := task.Environment{Executable: executable, Workspace: work, Home: home, Model: model}
+	environment := task.Environment{Executable: executable, Workspace: work, Home: home, ControlDir: control, Model: model}
 	environment.Skills, err = installSkills(ctx, a, environment, request.Skills, files.Skills)
 	if err != nil {
 		return err

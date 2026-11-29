@@ -95,6 +95,12 @@ type Executor interface {
 type Environment struct {
 	Executable, Workspace, Home string
 	Skills                      []LoadedSkill
+	// ControlDir is an optional fresh, private directory assigned by the
+	// trusted launcher. Its logical path may remain stable across disposable
+	// guests whose Home paths differ. Adapters must stay within the assigned
+	// directory, not infer access to its parent or derive it from a task
+	// payload or restored session cwd.
+	ControlDir string
 	// Model is fixed by the trusted guest launcher, never by a task payload.
 	// Nil retains the adapter's trusted development configuration.
 	Model *ModelConfig

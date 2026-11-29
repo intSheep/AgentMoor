@@ -1,0 +1,262 @@
+{
+  "scope": "Derived parser fixtures from fixed Kimi2.8.1 actual trusted-local native Go execution. Never used as original bytes for real native restore or gVisor proof.",
+  "source_directory": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3",
+  "native_binary": "/private/tmp/agentmoor-kimi-candidate-20261128/install/kimi",
+  "native_binary_sha256": "3615f959e5fa46df1a46cedbe2be8628809a2977ca2c5ce1c0115fe40585e768",
+  "official_archive_sha256": "39582deb22cb9c5a2127b3cfea28816b0f928b3b8e5506cc3c7db8bbcebfae63",
+  "transforms": [
+    "JSON canonical reserialization; temporary allocation root renamed /synthetic/kimi",
+    "Native builtin catalogue/schema descriptions replaced with empty strings",
+    "Nonbusiness native reminder prose replaced with an explicit omission marker; origin/tool policy remains",
+    "Assigned synthetic Skill instructions and business prompts/results preserved"
+  ],
+  "files": {
+    "file-0-wire.jsonl": {
+      "original_sha256": "236e5295a67891d55e3a2eb041e038add1c613d323144c3e691eb91159db1d08",
+      "derived_sha256": "70a5bdece4a39a3762811c70870a60d616228b794d737b859bdfc99a0a10ee85",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-0-session/wd_file-controller_4ffecd2bc889/session_c2a51d88-4a8b-473b-ae4f-23166858c361/agents/main/wire.jsonl"
+    },
+    "file-0-state.json": {
+      "original_sha256": "339b5f7901df1765c93a2501c1e262cdefb28563f33c3a29a1d118b8a7c9d233",
+      "derived_sha256": "aa4f205e9257ae64d58816f6a10ef6ee6e631b65a9014fc342d1193df01da646",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-0-session/wd_file-controller_4ffecd2bc889/session_c2a51d88-4a8b-473b-ae4f-23166858c361/state.json"
+    },
+    "file-0-stdout.jsonl": {
+      "original_sha256": "232c1219daed7c3fa5f480b79297ed2e6e1291f23fc23859326e6d68af4852c9",
+      "derived_sha256": "232c1219daed7c3fa5f480b79297ed2e6e1291f23fc23859326e6d68af4852c9",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-0-home-stdout.jsonl"
+    },
+    "file-1-wire.jsonl": {
+      "original_sha256": "cf9fc49c4ce72c6458151702783fb1b3b55afaf7160cda02cd1b25b31e243086",
+      "derived_sha256": "d63deedfbe1ea981e2a14f56de98dcb3fbfbe1d43e2eb868736a3b7f23c194d9",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-1-session/wd_file-controller_4ffecd2bc889/session_c2a51d88-4a8b-473b-ae4f-23166858c361/agents/main/wire.jsonl"
+    },
+    "file-1-state.json": {
+      "original_sha256": "d289286a926bbb3e4aa299f1c3cdecf7c4b62b4584b9a8d6f9ae4a85a421b0f0",
+      "derived_sha256": "5bc5938893a585477fffde49f41ef5abcb0eea839a0c153e4e4bd6496bb93bce",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-1-session/wd_file-controller_4ffecd2bc889/session_c2a51d88-4a8b-473b-ae4f-23166858c361/state.json"
+    },
+    "file-1-stdout.jsonl": {
+      "original_sha256": "448856a921e289b2ab8e120070bd0f334150c55ca1821242370f450af2fcbce5",
+      "derived_sha256": "448856a921e289b2ab8e120070bd0f334150c55ca1821242370f450af2fcbce5",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-1-home-stdout.jsonl"
+    },
+    "file-2-wire.jsonl": {
+      "original_sha256": "cacb06429f937c6b1f9557e4bfd02b41e295bc5c3e74e03d3901eda2680ecad1",
+      "derived_sha256": "8ee4815e5f787bc4b5338a6c72d1a6ab240663a8cc21d2f111956b16eb183951",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-2-session/wd_file-controller_4ffecd2bc889/session_c2a51d88-4a8b-473b-ae4f-23166858c361/agents/main/wire.jsonl"
+    },
+    "file-2-state.json": {
+      "original_sha256": "423f2b264776d5c83eec019fa102267ce81f9363ea8401ff365dd06750bfaf0f",
+      "derived_sha256": "ccc1da639b0023721eed3ff05c5649247b8cb7dbd6c1a82a25c8431db8268e63",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-2-session/wd_file-controller_4ffecd2bc889/session_c2a51d88-4a8b-473b-ae4f-23166858c361/state.json"
+    },
+    "file-2-stdout.jsonl": {
+      "original_sha256": "5cd3c2fc0b7d2592b0eb74d96c59c912216f751ac13a42f75535495f61a051f6",
+      "derived_sha256": "5cd3c2fc0b7d2592b0eb74d96c59c912216f751ac13a42f75535495f61a051f6",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/file-2-home-stdout.jsonl"
+    },
+    "skill-0-assigned-SKILL.md": {
+      "original_sha256": "2a972ef9bc12e723818cc57651c74289f4dacdad0a35efe3ad23cc009e41c7dc",
+      "derived_sha256": "2a972ef9bc12e723818cc57651c74289f4dacdad0a35efe3ad23cc009e41c7dc",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-0-assigned-skill/SKILL.md"
+    },
+    "skill-0-wire.jsonl": {
+      "original_sha256": "77f1babd9864bb09c1b93c58faea741471e8993894b9efbb02c8bca5ad75b556",
+      "derived_sha256": "e9d57d66389993aae14abe00b50af3d23ecc8faf0412cb0ecbe79b95a2db4d89",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-0-session/wd_skill-controller_ff10032477f7/session_2fc2c055-f584-450b-aee5-b48a551c24e8/agents/main/wire.jsonl"
+    },
+    "skill-0-state.json": {
+      "original_sha256": "ccf280df6ff1d6970f05f690de5202110ebbc4c0b80fc3261b4901204f00d0ff",
+      "derived_sha256": "1d0f97a6d1e07e39784f6a90dca308dbc6cb9cb2044d6790abe1895fc3a7030e",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-0-session/wd_skill-controller_ff10032477f7/session_2fc2c055-f584-450b-aee5-b48a551c24e8/state.json"
+    },
+    "skill-0-stdout.jsonl": {
+      "original_sha256": "2cd768280a972081b4d458d4d996725baf339c112443f84db52829bf0338a6ac",
+      "derived_sha256": "2cd768280a972081b4d458d4d996725baf339c112443f84db52829bf0338a6ac",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-0-home-stdout.jsonl"
+    },
+    "skill-1-assigned-SKILL.md": {
+      "original_sha256": "2a972ef9bc12e723818cc57651c74289f4dacdad0a35efe3ad23cc009e41c7dc",
+      "derived_sha256": "2a972ef9bc12e723818cc57651c74289f4dacdad0a35efe3ad23cc009e41c7dc",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-1-assigned-skill/SKILL.md"
+    },
+    "skill-1-wire.jsonl": {
+      "original_sha256": "c80f5bf10c55a3b0b473d319d33d2d3005d8afc923cdec06f2f9da13ee8939ce",
+      "derived_sha256": "78b34ad68159c29287f296ba97a18415a46002e01b8b9071a288a9662ec77d38",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-1-session/wd_skill-controller_ff10032477f7/session_2fc2c055-f584-450b-aee5-b48a551c24e8/agents/main/wire.jsonl"
+    },
+    "skill-1-state.json": {
+      "original_sha256": "5a14bb7b627ce3cc03ee52d5c107ef815795de547db57a2cebc9a64dea2c2d8b",
+      "derived_sha256": "108a0c11521dcc2087fd5f7e6c18bb893e2743452e6700d2faa51d6dbab7f85b",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-1-session/wd_skill-controller_ff10032477f7/session_2fc2c055-f584-450b-aee5-b48a551c24e8/state.json"
+    },
+    "skill-1-stdout.jsonl": {
+      "original_sha256": "2910b9bd745fcb5755e5b44d8e3305be40190039e3dae4dbde6d52eab13b5cd7",
+      "derived_sha256": "2910b9bd745fcb5755e5b44d8e3305be40190039e3dae4dbde6d52eab13b5cd7",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-1-home-stdout.jsonl"
+    },
+    "skill-2-assigned-SKILL.md": {
+      "original_sha256": "2a972ef9bc12e723818cc57651c74289f4dacdad0a35efe3ad23cc009e41c7dc",
+      "derived_sha256": "2a972ef9bc12e723818cc57651c74289f4dacdad0a35efe3ad23cc009e41c7dc",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-2-assigned-skill/SKILL.md"
+    },
+    "skill-2-wire.jsonl": {
+      "original_sha256": "704ae66c567cd7f75ae93d34d7712a12106136fc31f4b39519f610ae902bd68e",
+      "derived_sha256": "7b71220ce530391ae76eeca5cbe57e4d48502fb0b8eb91450fc54d091077c9d7",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-2-session/wd_skill-controller_ff10032477f7/session_2fc2c055-f584-450b-aee5-b48a551c24e8/agents/main/wire.jsonl"
+    },
+    "skill-2-state.json": {
+      "original_sha256": "db9441117a9098fb7f98db9c70ba3c85f124e93de9e0feb6aaf567da1f04cd6f",
+      "derived_sha256": "6fd804320066bba76baba670fbf4533ab76bae755ab134e4d511bdb145a6a877",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-2-session/wd_skill-controller_ff10032477f7/session_2fc2c055-f584-450b-aee5-b48a551c24e8/state.json"
+    },
+    "skill-2-stdout.jsonl": {
+      "original_sha256": "25eed607a64be00eeeb1692e003da271186c80b0c729476d9101438f879f8869",
+      "derived_sha256": "25eed607a64be00eeeb1692e003da271186c80b0c729476d9101438f879f8869",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/skill-2-home-stdout.jsonl"
+    },
+    "text-0-wire.jsonl": {
+      "original_sha256": "0b3fd9f57f570077ba3e612d4e1749c7a0c088a77335b89dda23e9e4ba96098f",
+      "derived_sha256": "094385a37f78f4b9c80de4dc4c8c76e77c1ac968f4e3525517235efcc069a137",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-0-session/wd_text-controller_6be70b1acd60/session_78ef2270-3e84-4702-8c0e-7e84f95fab30/agents/main/wire.jsonl"
+    },
+    "text-0-state.json": {
+      "original_sha256": "48ddd3c6da4ed51f42d89b0568f675ebf01956df81e58ee38af23e1d50ea0c73",
+      "derived_sha256": "f31726de45139c7535e15a3d1fbad619a9a3b4a5c5f3ed12a7bb999c46642713",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-0-session/wd_text-controller_6be70b1acd60/session_78ef2270-3e84-4702-8c0e-7e84f95fab30/state.json"
+    },
+    "text-0-stdout.jsonl": {
+      "original_sha256": "a98407122fae1a7c3a683e3e031db2280b259f227080a19cfc3ca0664ad1c5cc",
+      "derived_sha256": "a98407122fae1a7c3a683e3e031db2280b259f227080a19cfc3ca0664ad1c5cc",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-0-home-stdout.jsonl"
+    },
+    "text-1-wire.jsonl": {
+      "original_sha256": "dfaf1bceca56a5daec735e47b42c81f3f78b653bdce7c6380e766770ddacdd59",
+      "derived_sha256": "3a1e6a10efd9ce394c4f38eee034e244b3b06eecdd1d808a2c0a14ce264c7469",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-1-session/wd_text-controller_6be70b1acd60/session_78ef2270-3e84-4702-8c0e-7e84f95fab30/agents/main/wire.jsonl"
+    },
+    "text-1-state.json": {
+      "original_sha256": "a80c2563a78f16779a6bfaed568886059a5db12fdf5fb2d072cfb100b2e3d25e",
+      "derived_sha256": "5f8f4961ae5f4fa44da3d9bf94cf6d2ca8e991b41d5eb5d38122b797b600a12e",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-1-session/wd_text-controller_6be70b1acd60/session_78ef2270-3e84-4702-8c0e-7e84f95fab30/state.json"
+    },
+    "text-1-stdout.jsonl": {
+      "original_sha256": "8db54c3d30654f5139aad9ab4773e6cb6a1ada94bf04edbbf0bc7f78a9506639",
+      "derived_sha256": "8db54c3d30654f5139aad9ab4773e6cb6a1ada94bf04edbbf0bc7f78a9506639",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-1-home-stdout.jsonl"
+    },
+    "text-2-wire.jsonl": {
+      "original_sha256": "833290c7e92601dc34f94b93f09c97ddbadfcbb8e213fb70315e46163a3b7f6a",
+      "derived_sha256": "d4e113d280bd3288ae8c1e6a2acfeb6ecd34957580496a4efc3ebb6dfc38c0c1",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-2-session/wd_text-controller_6be70b1acd60/session_78ef2270-3e84-4702-8c0e-7e84f95fab30/agents/main/wire.jsonl"
+    },
+    "text-2-state.json": {
+      "original_sha256": "e6fe2ac6dc6cdb59373286310c9fde16f2d2c0dcadc3031ff314834105374c28",
+      "derived_sha256": "72cc33bd29ee6887261026260eb7aaa456ba851fc91684a7eae1a9fabfa729f9",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-2-session/wd_text-controller_6be70b1acd60/session_78ef2270-3e84-4702-8c0e-7e84f95fab30/state.json"
+    },
+    "text-2-stdout.jsonl": {
+      "original_sha256": "18fba2e4d52945afa9d86ad5b77847a2e0e5cdbf97d55fec6a19927999d3d998",
+      "derived_sha256": "18fba2e4d52945afa9d86ad5b77847a2e0e5cdbf97d55fec6a19927999d3d998",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/text-2-home-stdout.jsonl"
+    },
+    "tool-error-wire.jsonl": {
+      "original_sha256": "3fd083521f8f4fa64cb48c605c8c71f12c9e06b5929f82eece525178956ccad8",
+      "derived_sha256": "a80bc834b8e65c6786c0caae59058952f33b7da06b0855c5687e076b7f04dbcd",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/tool-error-home/.kimi-code/sessions/wd_tool-error-controller_74964c2e72e8/session_93d2bbaa-c5e7-4a6c-ae11-6599fbfec960/agents/main/wire.jsonl"
+    },
+    "tool-error-state.json": {
+      "original_sha256": "061651446cff8439149fd1a4ee2a6ad816e838f25005f23b45b7cbafd387eb2f",
+      "derived_sha256": "4d092c50555ba87e9e9e4c298d25950086804f2d56faf53682b7065181d06a76",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/tool-error-home/.kimi-code/sessions/wd_tool-error-controller_74964c2e72e8/session_93d2bbaa-c5e7-4a6c-ae11-6599fbfec960/state.json"
+    },
+    "tool-error-stdout.jsonl": {
+      "original_sha256": "8a605708a9d468662572dada6c11c8899cc419d521a677d72821ce356d979078",
+      "derived_sha256": "8a605708a9d468662572dada6c11c8899cc419d521a677d72821ce356d979078",
+      "source": "/private/tmp/agentmoor-kimi-typed-native-20261129-_o6xdfci/go-r3/tool-error-home-stdout.jsonl"
+    }
+  },
+  "cases": {
+    "file-0": {
+      "controller": "/synthetic/kimi/file-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_c2a51d88-4a8b-473b-ae4f-23166858c361",
+      "skill_manifest": "",
+      "skill_body": "",
+      "tool_error": false
+    },
+    "file-1": {
+      "controller": "/synthetic/kimi/file-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_c2a51d88-4a8b-473b-ae4f-23166858c361",
+      "skill_manifest": "",
+      "skill_body": "",
+      "tool_error": false
+    },
+    "file-2": {
+      "controller": "/synthetic/kimi/file-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_c2a51d88-4a8b-473b-ae4f-23166858c361",
+      "skill_manifest": "",
+      "skill_body": "",
+      "tool_error": false
+    },
+    "skill-0": {
+      "controller": "/synthetic/kimi/skill-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_2fc2c055-f584-450b-aee5-b48a551c24e8",
+      "skill_manifest": "/synthetic/kimi/skill-0-home/.kimi-code/skills/pinned-report/SKILL.md",
+      "skill_body": "SKILL_POLICY=policy-e271dbf240fc42e7a68218e0246fc269\nUse this exact policy for every approved render.",
+      "tool_error": false
+    },
+    "skill-1": {
+      "controller": "/synthetic/kimi/skill-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_2fc2c055-f584-450b-aee5-b48a551c24e8",
+      "skill_manifest": "/synthetic/kimi/skill-1-home/.kimi-code/skills/pinned-report/SKILL.md",
+      "skill_body": "SKILL_POLICY=policy-e271dbf240fc42e7a68218e0246fc269\nUse this exact policy for every approved render.",
+      "tool_error": false
+    },
+    "skill-2": {
+      "controller": "/synthetic/kimi/skill-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_2fc2c055-f584-450b-aee5-b48a551c24e8",
+      "skill_manifest": "/synthetic/kimi/skill-2-home/.kimi-code/skills/pinned-report/SKILL.md",
+      "skill_body": "SKILL_POLICY=policy-e271dbf240fc42e7a68218e0246fc269\nUse this exact policy for every approved render.",
+      "tool_error": false
+    },
+    "text-0": {
+      "controller": "/synthetic/kimi/text-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_78ef2270-3e84-4702-8c0e-7e84f95fab30",
+      "skill_manifest": "",
+      "skill_body": "",
+      "tool_error": false
+    },
+    "text-1": {
+      "controller": "/synthetic/kimi/text-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_78ef2270-3e84-4702-8c0e-7e84f95fab30",
+      "skill_manifest": "",
+      "skill_body": "",
+      "tool_error": false
+    },
+    "text-2": {
+      "controller": "/synthetic/kimi/text-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_78ef2270-3e84-4702-8c0e-7e84f95fab30",
+      "skill_manifest": "",
+      "skill_body": "",
+      "tool_error": false
+    },
+    "tool-error": {
+      "controller": "/synthetic/kimi/tool-error-controller",
+      "model": "gpt-4.1",
+      "session_id": "session_93d2bbaa-c5e7-4a6c-ae11-6599fbfec960",
+      "skill_manifest": "",
+      "skill_body": "",
+      "tool_error": true
+    }
+  }
+}

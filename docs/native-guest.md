@@ -11,6 +11,8 @@
 3. 通过现有适配器接口执行首轮或原会话追问；原生命令和原生格式规则继续留在各自适配器中。
 4. 捕获工作区与当前会话的原始字节，完整封存结果后才写 stdout。失败不会输出半份成功结果，也不重跑原生命令。
 
+受信启动器还在全新执行根内分配 `controller` 目录，通过可选 `Environment.ControlDir` 交给适配器。该目录不从任务请求或工作区恢复，目录内容也不参与工作区与会话捕获；原生会话仍可记录其 cwd 字符串。物理目录每轮重建，逻辑路径可保持稳定。需要原生 cwd 绑定的适配器按这个分配验证历史，不改写原始会话里的 cwd。HOME 仍每轮随机创建，历史仍须保持在私有 HOME 内；适配器不能把这项分配扩成对父目录的任意访问。
+
 ```sh
 agentmoor guest-execute \
   --adapter codex --runtime-cli /absolute/operator-selected/codex \

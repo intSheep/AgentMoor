@@ -34,10 +34,14 @@ func (executionFixture) SkillDirectory(env task.Environment, name string) (strin
 }
 
 type fixtureSession struct {
-	ID    string   `json:"id"`
-	Turns []string `json:"turns"`
-	Homes []string `json:"homes"`
+	ID       string   `json:"id"`
+	Turns    []string `json:"turns"`
+	Homes    []string `json:"homes"`
+	Controls []string `json:"controls"`
 }
+
+const fixtureControlCanary = "private-controller-canary"
+const fixtureBusinessControl = "business-workspace-content"
 
 func (executionFixture) Sessions(ctx context.Context, root *os.Root) ([]adapter.NativeSession, error) {
 	raw, err := root.ReadFile("session.json")
@@ -62,6 +66,29 @@ func (a executionFixture) ExecuteFile(ctx context.Context, env task.Environment,
 	return a.run(ctx, env, spec.Instruction, result, id, history)
 }
 func (executionFixture) run(ctx context.Context, env task.Environment, message, result, id string, history task.RestoreHistory) (task.Execution, error) {
+	if !filepath.IsAbs(env.ControlDir) || env.ControlDir != filepath.Join(filepath.Dir(env.Workspace), "controller") ||
+		insideDirectory(env.Home, env.ControlDir) || insideDirectory(env.Workspace, env.ControlDir) {
+		return task.Execution{}, fmt.Errorf("fixture needs its explicitly assigned separate controller")
+	}
+	stat, err := os.Lstat(env.ControlDir)
+	if err != nil || !stat.IsDir() || stat.Mode().Perm() != 0700 {
+		return task.Execution{}, fmt.Errorf("fixture controller is not an existing private directory")
+	}
+	entries, err := os.ReadDir(env.ControlDir)
+	if err != nil || len(entries) != 0 {
+		return task.Execution{}, fmt.Errorf("fixture controller retained state from a previous execution")
+	}
+	if err := os.WriteFile(filepath.Join(env.ControlDir, fixtureControlCanary), []byte(uuid.NewString()), 0600); err != nil {
+		return task.Execution{}, err
+	}
+	// This is ordinary restored customer content with a controller-like name.
+	// It must remain distinct from the launcher's private controller.
+	if err := os.MkdirAll(filepath.Join(env.Workspace, "controller"), 0700); err != nil {
+		return task.Execution{}, err
+	}
+	if err := os.WriteFile(filepath.Join(env.Workspace, "controller", "poison"), []byte(fixtureBusinessControl), 0600); err != nil {
+		return task.Execution{}, err
+	}
 	dir := filepath.Join(env.Home, "history")
 	native := fixtureSession{ID: id}
 	if history != nil {
@@ -92,6 +119,7 @@ func (executionFixture) run(ctx context.Context, env task.Environment, message, 
 	}
 	native.Turns = append(native.Turns, message)
 	native.Homes = append(native.Homes, env.Home)
+	native.Controls = append(native.Controls, env.ControlDir)
 	raw, _ := json.Marshal(native)
 	if err := os.WriteFile(filepath.Join(dir, "session.json"), raw, 0600); err != nil {
 		return task.Execution{}, err
@@ -190,7 +218,11 @@ func restoredSession(t *testing.T, result Result, directory string) fixtureSessi
 
 func TestGuestExecuteFileAndContinuationUseFreshHomesAndOriginalSession(t *testing.T) {
 	a, exe, request := executionEnvironment(t)
-	root := filepath.Join(t.TempDir(), "same-virtual-root")
+	parent, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := filepath.Join(parent, "same-virtual-root")
 	first, firstDir := executeFixtureBundle(t, a, exe, request, requestBytes(t, request, nil), root)
 	initial := restoredSession(t, first, firstDir)
 	if initial.ID != first.SessionID || !reflect.DeepEqual(initial.Turns, []string{request.Spec.Instruction}) {
@@ -204,6 +236,15 @@ func TestGuestExecuteFileAndContinuationUseFreshHomesAndOriginalSession(t *testi
 	if string(raw) != request.Spec.Instruction {
 		t.Fatal("native child file was not delivered", string(raw))
 	}
+	if !reflect.DeepEqual(initial.Controls, []string{filepath.Join(root, "controller")}) {
+		t.Fatal("launcher did not assign the separate stable logical controller", initial.Controls)
+	}
+	if raw, err := os.ReadFile(filepath.Join(work, "controller", "poison")); err != nil || string(raw) != fixtureBusinessControl {
+		t.Fatal("business controller-like content did not remain in the workspace", err)
+	}
+	if _, err := os.Lstat(filepath.Join(work, "controller", fixtureControlCanary)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("private controller state entered the delivered workspace", err)
+	}
 	request.ParentSessionID, request.Workspace, request.Session = first.SessionID, &first.Workspace, &first.Session
 	request.Spec.Instruction = "revise the restored report"
 	input := requestBytes(t, request, map[string]string{"workspace.tar": filepath.Join(firstDir, "workspace.tar"), "parent.session": filepath.Join(firstDir, "session.blob")})
@@ -211,6 +252,16 @@ func TestGuestExecuteFileAndContinuationUseFreshHomesAndOriginalSession(t *testi
 	continued := restoredSession(t, second, secondDir)
 	if second.SessionID != first.SessionID || !reflect.DeepEqual(continued.Turns, []string{"first native report", request.Spec.Instruction}) || len(continued.Homes) != 2 || continued.Homes[0] == continued.Homes[1] {
 		t.Fatal("continuation did not retain native ID/history with a new private home", continued)
+	}
+	if !reflect.DeepEqual(continued.Controls, []string{initial.Controls[0], initial.Controls[0]}) {
+		t.Fatal("fresh guest changed the logical controller or rewrote its original record", continued.Controls)
+	}
+	continuedWork := filepath.Join(t.TempDir(), "continued-work")
+	if err := restoreBlob(t.Context(), filepath.Join(secondDir, "workspace.tar"), second.Workspace, continuedWork, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(filepath.Join(continuedWork, "controller", fixtureControlCanary)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("fresh private controller state entered the continued workspace", err)
 	}
 	calls, _ := os.ReadFile(exe + ".calls")
 	if string(calls) != "version\nrun\nversion\nrun\n" {
@@ -258,7 +309,7 @@ func TestGuestExecutePinnedSkillRunsItsOriginalScriptAndReference(t *testing.T) 
 }
 
 func TestGuestExecuteRejectsBadInputAndAmbientCredentialsBeforeAnyNativeCommand(t *testing.T) {
-	for _, condition := range []string{"truncated", "metadata-tamper", "ambient-platform-token", "existing-root"} {
+	for _, condition := range []string{"truncated", "metadata-tamper", "request-control-dir", "spec-control-dir", "ambient-platform-token", "existing-root"} {
 		t.Run(condition, func(t *testing.T) {
 			a, exe, request := executionEnvironment(t)
 			packet := requestBytes(t, request, nil)
@@ -268,6 +319,25 @@ func TestGuestExecuteRejectsBadInputAndAmbientCredentialsBeforeAnyNativeCommand(
 				packet = packet[:len(packet)-1]
 			case "metadata-tamper":
 				packet = bytes.Replace(packet, []byte(`"adapter_id"`), []byte(`"Adapter_ID"`), 1)
+			case "request-control-dir", "spec-control-dir":
+				raw, err := json.Marshal(request)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var metadata map[string]any
+				if err := json.Unmarshal(raw, &metadata); err != nil {
+					t.Fatal(err)
+				}
+				if condition == "request-control-dir" {
+					metadata["control_dir"] = "/unassigned/customer-controller"
+				} else {
+					metadata["spec"].(map[string]any)["control_dir"] = "/unassigned/customer-controller"
+				}
+				raw, err = json.Marshal(metadata)
+				if err != nil {
+					t.Fatal(err)
+				}
+				packet = bundleCustom(t, raw, nil, nil)
 			case "ambient-platform-token":
 				t.Setenv("AGENTMOOR_TOKEN", "synthetic-platform-secret")
 			case "existing-root":
