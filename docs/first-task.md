@@ -161,6 +161,8 @@ kubectl -n agentmoor rollout status deployment/agentmoor --timeout=120s
 
 如果 PVC 一直 Pending，先修复 StorageClass；如果平台启动失败，检查日志及生成配置。不要通过移除隔离策略或改用本地原生执行来绕过错误。
 
+`rollout status` 成功后，Service 路由可能仍在更新。若首次访问出现连接拒绝，检查 `kubectl -n agentmoor get endpointslices -l kubernetes.io/service-name=agentmoor -o yaml`，确认后端地址与 Ready 状态，再排查 Service 和集群路由；证书错误应修复证书或 CA，不能关闭校验。
+
 ## 4. 启动实际首轮 Worker，再用公开 HTTP 提交
 
 首轮没有自动调度器，部署者必须实际创建下列 Job。它最多等十分钟接收首轮提交；追问则由平台自动创建新的 Job。

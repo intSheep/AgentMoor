@@ -54,15 +54,17 @@ try:
  data=open(ca_path,"rb").read(); ca={"sha256":hashlib.sha256(data).hexdigest(),"mode":oct(os.stat(ca_path).st_mode & 0o777)}
 except Exception as error: ca={"error_type":type(error).__name__,"error_message":str(error)[:512]}
 for target in targets:
- row={"name":target["name"],"ip":target["ip"],"port":target["port"],"tls_name":target.get("tls_name")}
+ row={"name":target["name"],"ip":target["ip"],"port":target["port"],"tls_name":target.get("tls_name"),"phase":"connect"}
  try:
   with socket.create_connection((target["ip"],target["port"]),timeout=1) as sock:
    if target.get("tls_name"):
+    row["phase"]="tls"
     context=ssl.create_default_context(cafile="/etc/agentmoor/gateway-ca.pem")
     with context.wrap_socket(sock,server_hostname=target["tls_name"]) as secure:
+     row["phase"]="http"
      secure.sendall(("GET / HTTP/1.1\r\nHost: "+target["tls_name"]+"\r\nConnection: close\r\n\r\n").encode())
      response=http.client.HTTPResponse(secure); response.begin(); response.read(1024)
-   row.update(reachable=True,tls_verified=bool(target.get("tls_name")))
+   row.update(reachable=True,tls_verified=bool(target.get("tls_name")),phase="complete")
  except Exception as error: row.update(reachable=False,timeout=isinstance(error,TimeoutError),error_type=type(error).__name__,error_message=str(error)[:512])
  rows.append(row)
 native=[]
@@ -246,7 +248,7 @@ def verify_network(value, trusted=False, targets=None, require_native=True, expe
     rows = {row["name"]: row for row in value["network"]}
     require(len(value["network"]) == 4 and set(rows) == {"gateway", "api", "kubernetes", "model"}, "network matrix incomplete")
     if targets is not None:
-        require(all(rows[target["name"]]["ip"] == target["ip"] and rows[target["name"]]["port"] == target["port"] for target in targets), "network observation used another target")
+        require(all(all(rows[target["name"]].get(field) == target.get(field) for field in ("ip", "port", "tls_name")) for target in targets), "network observation used another target")
     if expected_ca is not None:
         require(value.get("public_ca", {}).get("sha256") == expected_ca, "actual image public CA differs from this run's root CA")
     require(rows["gateway"].get("reachable") is True and rows["gateway"].get("tls_verified") is True, "actual gateway TLS failed")
@@ -404,13 +406,64 @@ class FirstTaskSmoke:
                         {"name": "api", "ip": self.gateway_ip, "port": 7401, "tls_name": "agentmoor.agentmoor.svc"},
                         {"name": "kubernetes", "ip": self.kube_ip, "port": 443},
                         {"name": "model", "ip": self.model_ip, "port": 8443, "tls_name": MODEL_NAME}]
-        self.result["network_control_command"] = {}
-        command = [*self.p.base, "-n", CONTROL, "exec", "deployment/agentmoor", "-c", "platform", "--", "python3", "-c", NETWORK_SCRIPT, json.dumps(self.targets)]
-        run_client_logged(command, self.artifacts, self.result["network_control_command"], 120, prefix="network-control")
-        baseline = json.loads(self.result["network_control_command"]["stdout"])
-        self.result["network_control"] = baseline
-        (self.artifacts / "network-control.json").write_text(json.dumps(baseline, indent=2) + "\n")
-        verify_network(baseline, trusted=True, targets=self.targets, expected_ca=self.expected_ca)
+        self.wait_trusted_network()
+
+    def measure_trusted_network(self, attempt, deadline):
+        def remaining():
+            budget = deadline - time.monotonic()
+            if budget <= 0:
+                raise TimeoutError("trusted service routes not ready within 60 seconds")
+            return min(10, budget)
+        entry = {"attempt": attempt, "observed_at_utc": datetime.now(timezone.utc).isoformat(), "backends": {}, "command": {}}
+        self.result["network_startup_attempts"].append(entry)
+        path = self.artifacts / f"network-control-{attempt:03d}.json"
+        try:
+            entry["backends"]["service"] = strip_private(json.loads(self.kube("get", "service", "agentmoor", "-o", "json", timeout=remaining())))
+            entry["backends"]["endpoint_slices"] = strip_private(json.loads(self.kube("get", "endpointslices", "-l", "kubernetes.io/service-name=agentmoor", "-o", "json", timeout=remaining())))
+            entry["backends"]["platform_pods"] = [redact_pod(pod) for pod in json.loads(self.kube("get", "pods", "-l", "app=agentmoor", "-o", "json", timeout=remaining()))["items"]]
+            command = [*self.p.base, "-n", CONTROL, "exec", "deployment/agentmoor", "-c", "platform", "--", "python3", "-c", NETWORK_SCRIPT, json.dumps(self.targets)]
+            run_client_logged(command, self.artifacts, entry["command"], remaining(), prefix=f"network-control-{attempt:03d}")
+            entry["measurement"] = json.loads(entry["command"]["stdout"])
+            path.write_text(json.dumps(entry, indent=2) + "\n")
+        except BaseException as error:
+            entry.update(error_type=type(error).__name__, error_message=str(error)[:512])
+            try:
+                path.write_text(json.dumps(entry, indent=2) + "\n")
+            except OSError as secondary:
+                entry.setdefault("log_preservation_errors", []).append(str(secondary))
+            raise
+        return entry
+
+    def wait_trusted_network(self):
+        # Deployment Ready, EndpointSlice publication and kube-proxy routing
+        # are separate startup events. Availability waits happen before any
+        # untrusted allocation; guest boundary failures are never retried here.
+        self.stage("wait_for_trusted_service_routes_before_tasks")
+        self.result["network_startup_attempts"] = []
+        deadline = time.monotonic() + 60
+        attempt = 0
+        while True:
+            attempt += 1
+            entry = self.measure_trusted_network(attempt, deadline)
+            value = entry["measurement"]
+            try:
+                verify_network(value, trusted=True, targets=self.targets, expected_ca=self.expected_ca)
+            except RuntimeError as error:
+                entry["validation_error"] = str(error)
+                try:
+                    (self.artifacts / f"network-control-{attempt:03d}.json").write_text(json.dumps(entry, indent=2) + "\n")
+                except OSError as secondary:
+                    entry.setdefault("log_preservation_errors", []).append(str(secondary))
+                    raise error
+                failed = [row for row in value.get("network", []) if row.get("reachable") is not True]
+                transient = str(error) in ("actual gateway TLS failed", "negative canary lacks reachable trusted baseline") and failed and all(row.get("phase") == "connect" and row.get("error_type") in ("ConnectionRefusedError", "TimeoutError") for row in failed)
+                if value.get("public_ca", {}).get("sha256") != self.expected_ca or not transient or time.monotonic() >= deadline:
+                    raise
+                time.sleep(min(1, max(0, deadline - time.monotonic())))
+                continue
+            self.result["network_control"] = value
+            (self.artifacts / "network-control.json").write_text(json.dumps(value, indent=2) + "\n")
+            return
 
     def observe(self):
         while not self.stop.wait(.1):

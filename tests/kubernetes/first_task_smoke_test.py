@@ -187,6 +187,86 @@ class FirstTaskSmokeTests(unittest.TestCase):
         smoke = fresh()
         self.assertTrue(smoke.record_observation(pod, {"pod_uid": "first"}, probe))
 
+    def test_trusted_startup_retains_refusal_then_requires_full_positive_matrix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            smoke, good = self.trusted_startup(directory)
+            refused = copy.deepcopy(good)
+            for row in refused["network"][:2]:
+                row.update(reachable=False, tls_verified=False, phase="connect", error_type="ConnectionRefusedError")
+            measurements = iter((refused, good))
+
+            def measure(attempt, deadline):
+                entry = {"attempt": attempt, "measurement": next(measurements)}
+                smoke.result["network_startup_attempts"].append(entry)
+                return entry
+
+            with mock.patch.object(smoke, "measure_trusted_network", side_effect=measure), mock.patch("first_task_smoke.time.sleep"):
+                smoke.wait_trusted_network()
+            self.assertEqual(len(smoke.result["network_startup_attempts"]), 2)
+            self.assertIn("validation_error", smoke.result["network_startup_attempts"][0])
+            self.assertEqual(json.loads((smoke.artifacts / "network-control-001.json").read_text())["measurement"], refused)
+            self.assertEqual(smoke.result["network_control"], good)
+
+    def test_trusted_startup_never_retries_ca_tls_target_or_expired_deadline(self):
+        for violation in ("ca", "tls", "tls-timeout", "tls-reset", "sni", "expired"):
+            with tempfile.TemporaryDirectory() as directory, self.subTest(violation=violation):
+                smoke, value = self.trusted_startup(directory)
+                if violation == "ca":
+                    value["public_ca"]["sha256"] = "2" * 64
+                elif violation == "sni":
+                    value["network"][0]["tls_name"] = "another.example"
+                else:
+                    value["network"][0].update(reachable=False, tls_verified=False,
+                        phase="connect" if violation == "expired" else "tls",
+                        error_type={"tls": "SSLCertVerificationError", "tls-timeout": "TimeoutError", "tls-reset": "ConnectionResetError", "expired": "ConnectionRefusedError"}[violation])
+
+                def measure(attempt, deadline):
+                    entry = {"attempt": attempt, "measurement": value}
+                    smoke.result["network_startup_attempts"].append(entry)
+                    return entry
+
+                clock = mock.patch("first_task_smoke.time.monotonic", side_effect=[0, 61]) if violation == "expired" else mock.patch("first_task_smoke.time.monotonic", return_value=0)
+                with mock.patch.object(smoke, "measure_trusted_network", side_effect=measure) as measured, mock.patch("first_task_smoke.time.sleep") as slept, clock, self.assertRaises(RuntimeError):
+                    smoke.wait_trusted_network()
+                self.assertEqual(measured.call_count, 1)
+                slept.assert_not_called()
+                self.assertNotIn("network_control", smoke.result)
+
+    def test_trusted_snapshot_failure_keeps_attempt_and_original_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            smoke, _ = self.trusted_startup(directory)
+            smoke.result["network_startup_attempts"] = []
+            primary = subprocess.CalledProcessError(7, ["kubectl"])
+            with mock.patch.object(smoke, "kube", side_effect=primary), self.assertRaises(subprocess.CalledProcessError) as caught:
+                smoke.measure_trusted_network(1, float("inf"))
+            self.assertIs(caught.exception, primary)
+            entry = json.loads((smoke.artifacts / "network-control-001.json").read_text())
+            self.assertEqual(entry["error_type"], "CalledProcessError")
+            self.assertEqual(len(smoke.result["network_startup_attempts"]), 1)
+
+    def test_network_validation_failure_survives_secondary_artifact_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            smoke, value = self.trusted_startup(directory)
+            entry = {"measurement": value}
+            primary = RuntimeError("actual gateway TLS failed")
+            with mock.patch.object(smoke, "measure_trusted_network", return_value=entry), mock.patch("first_task_smoke.verify_network", side_effect=primary), mock.patch.object(Path, "write_text", side_effect=OSError("artifact failed")), self.assertRaises(RuntimeError) as caught:
+                smoke.wait_trusted_network()
+            self.assertIs(caught.exception, primary)
+            self.assertEqual(entry["log_preservation_errors"], ["artifact failed"])
+            self.assertNotIn("network_control", smoke.result)
+
+    @staticmethod
+    def trusted_startup(directory):
+        smoke = object.__new__(FirstTaskSmoke)
+        smoke.artifacts, smoke.result, smoke.expected_ca = Path(directory), {}, "1" * 64
+        smoke.stage = mock.Mock()
+        smoke.targets = [{"name": name, "ip": "10.96.0.25", "port": port,
+                          **({"tls_name": "test.example"} if name != "kubernetes" else {})}
+                         for name, port in (("gateway", 7443), ("api", 7401), ("kubernetes", 443), ("model", 8443))]
+        value = {"public_ca": {"sha256": smoke.expected_ca}, "network":
+                 [{**target, "reachable": True, "tls_verified": target["name"] != "kubernetes"} for target in smoke.targets]}
+        return smoke, value
+
 
 if __name__ == "__main__":
     unittest.main()

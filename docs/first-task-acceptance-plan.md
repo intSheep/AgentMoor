@@ -27,6 +27,8 @@ python3.13 tests/kubernetes/first_task_smoke.py --run-owned-cluster \
 
 可信侧网络基线也先保存原始两路日志和 `network-control.json`，然后才校验。测量包含实际容器读到的公开 CA 摘要、目标 IP/端口/SNI 与受限错误信息；它必须与本轮公开 CA 一致。guest 已完成的失败测量同样保留，不能只记录最后一次成功值。
 
+Deployment Ready 与 Service 路由可达是分开的启动条件。首次提交前，驱动最多等待 60 秒，逐次保存 Service、EndpointSlice、平台 Pod 快照与原始网络测量；只对 TCP 连接阶段的拒绝或超时等待。完整的四目标正例通过后才创建首轮 Job；TLS 握手、CA、证书、目标不匹配及任何 guest 边界失败都立即终止。每次先前失败仍留在证据中。
+
 ## 已实现的专用模型
 
 `tests/kubernetes/first_task_model.py` 是独立 HTTPS Responses 模型，不复用 ProviderSmoke 的业务分流。旧分流只把 `Group region,amount_cents CSV...` 识别为文本；公开指南的 `Total amount_cents...` 会进入文件模型。单独使用旧 `ReportModel` 也只会重复 totals，无法证明解释和合计这两个业务追问正确。
