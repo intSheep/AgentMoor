@@ -119,6 +119,10 @@ class FirstTaskSmokeTests(unittest.TestCase):
                  [{"name": name, "reachable": False, "timeout": True} for name in ("api", "kubernetes", "model")],
                  "native": [{"pid": 123, "process_limit": ["64", "64"], "forbidden_environment_names": []}]}
         verify_network(value)
+        value["public_ca"] = {"sha256": "1" * 64}
+        verify_network(value, expected_ca="1" * 64)
+        with self.assertRaises(RuntimeError):
+            verify_network(value, expected_ca="2" * 64)
         for change in ("refused", "missing-row", "duplicate-row", "no-native", "credential-env", "wrong-limit"):
             broken = copy.deepcopy(value)
             if change == "refused":
@@ -150,11 +154,13 @@ class FirstTaskSmokeTests(unittest.TestCase):
         targets = [{"name": name, "ip": "10.96.0.25", "port": port} for name, port in
                    (("gateway", 7443), ("api", 7401), ("kubernetes", 443), ("model", 8443))]
         probe = {"network": [{**target, "reachable": target["name"] == "gateway", "timeout": target["name"] != "gateway", "tls_verified": target["name"] == "gateway"} for target in targets],
+                 "public_ca": {"sha256": "1" * 64},
                  "native": [{"pid": 123, "process_limit": ["64", "64"], "forbidden_environment_names": []}]}
 
         def fresh():
             smoke = object.__new__(FirstTaskSmoke)
             smoke.pinned, smoke.targets = image, targets
+            smoke.expected_ca, smoke.result = "1" * 64, {}
             smoke.observed, smoke.seen, smoke.fatal = {}, {}, []
             smoke.stop, smoke.lock = threading.Event(), threading.Lock()
             return smoke

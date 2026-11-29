@@ -25,6 +25,8 @@ python3.13 tests/kubernetes/first_task_smoke.py --run-owned-cluster \
 
 客户端从启动就分别写入 `.artifacts/client-stdout.txt` 与 `client-stderr.txt`，超时也保留已收到的部分。日志读写或摘要计算出错时，次级错误单独记录，原命令退出码或超时仍作为主要失败原因。
 
+可信侧网络基线也先保存原始两路日志和 `network-control.json`，然后才校验。测量包含实际容器读到的公开 CA 摘要、目标 IP/端口/SNI 与受限错误信息；它必须与本轮公开 CA 一致。guest 已完成的失败测量同样保留，不能只记录最后一次成功值。
+
 ## 已实现的专用模型
 
 `tests/kubernetes/first_task_model.py` 是独立 HTTPS Responses 模型，不复用 ProviderSmoke 的业务分流。旧分流只把 `Group region,amount_cents CSV...` 识别为文本；公开指南的 `Total amount_cents...` 会进入文件模型。单独使用旧 `ReportModel` 也只会重复 totals，无法证明解释和合计这两个业务追问正确。

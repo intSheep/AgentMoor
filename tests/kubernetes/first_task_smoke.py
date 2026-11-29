@@ -47,10 +47,14 @@ RELEVANT = ["cmd", "internal", "go.mod", "go.sum", "examples/first-task", "deplo
 # command is supplied. Only TCP timeouts count as denial. A separate trusted
 # control uses the identical target IPs and ports to prove they are live.
 NETWORK_SCRIPT = r'''
-import http.client,json,os,socket,ssl,sys
+import hashlib,http.client,json,os,socket,ssl,sys
 targets=json.loads(sys.argv[1]); rows=[]
+ca_path="/etc/agentmoor/gateway-ca.pem"; ca={}
+try:
+ data=open(ca_path,"rb").read(); ca={"sha256":hashlib.sha256(data).hexdigest(),"mode":oct(os.stat(ca_path).st_mode & 0o777)}
+except Exception as error: ca={"error_type":type(error).__name__,"error_message":str(error)[:512]}
 for target in targets:
- row={"name":target["name"],"ip":target["ip"],"port":target["port"]}
+ row={"name":target["name"],"ip":target["ip"],"port":target["port"],"tls_name":target.get("tls_name")}
  try:
   with socket.create_connection((target["ip"],target["port"]),timeout=1) as sock:
    if target.get("tls_name"):
@@ -59,7 +63,7 @@ for target in targets:
      secure.sendall(("GET / HTTP/1.1\r\nHost: "+target["tls_name"]+"\r\nConnection: close\r\n\r\n").encode())
      response=http.client.HTTPResponse(secure); response.begin(); response.read(1024)
    row.update(reachable=True,tls_verified=bool(target.get("tls_name")))
- except Exception as error: row.update(reachable=False,timeout=isinstance(error,TimeoutError),error_type=type(error).__name__)
+ except Exception as error: row.update(reachable=False,timeout=isinstance(error,TimeoutError),error_type=type(error).__name__,error_message=str(error)[:512])
  rows.append(row)
 native=[]
 for name in os.listdir("/proc"):
@@ -72,7 +76,7 @@ for name in os.listdir("/proc"):
   forbidden=[value for value in names if value.startswith(("AGENTMOOR_","AWS_")) or value in ("KUBECONFIG","KUBERNETES_SERVICE_HOST")]
   native.append({"pid":int(name),"process_limit":values,"forbidden_environment_names":forbidden})
  except (OSError,StopIteration): continue
-print(json.dumps({"network":rows,"native":native},sort_keys=True))
+print(json.dumps({"network":rows,"native":native,"public_ca":ca},sort_keys=True))
 '''
 
 
@@ -120,9 +124,9 @@ def finish_log(stream, path, metadata):
     return failures, raw
 
 
-def run_client_logged(command, artifacts, metadata, timeout):
+def run_client_logged(command, artifacts, metadata, timeout, prefix="client"):
     """Write client output durably from startup, including partial timeouts."""
-    stdout_path, stderr_path = artifacts / "client-stdout.txt", artifacts / "client-stderr.txt"
+    stdout_path, stderr_path = artifacts / (prefix + "-stdout.txt"), artifacts / (prefix + "-stderr.txt")
     stdout, stderr = stdout_path.open("x"), stderr_path.open("x")
     primary, result = None, None
     try:
@@ -238,11 +242,13 @@ def verify_config(files):
     require("agentmoor-model" not in json.dumps(pod) and "agentmoor-signing" not in json.dumps(pod), "Worker received platform keys")
 
 
-def verify_network(value, trusted=False, targets=None, require_native=True):
+def verify_network(value, trusted=False, targets=None, require_native=True, expected_ca=None):
     rows = {row["name"]: row for row in value["network"]}
     require(len(value["network"]) == 4 and set(rows) == {"gateway", "api", "kubernetes", "model"}, "network matrix incomplete")
     if targets is not None:
         require(all(rows[target["name"]]["ip"] == target["ip"] and rows[target["name"]]["port"] == target["port"] for target in targets), "network observation used another target")
+    if expected_ca is not None:
+        require(value.get("public_ca", {}).get("sha256") == expected_ca, "actual image public CA differs from this run's root CA")
     require(rows["gateway"].get("reachable") is True and rows["gateway"].get("tls_verified") is True, "actual gateway TLS failed")
     for name in ("api", "kubernetes", "model"):
         if trusted:
@@ -305,6 +311,7 @@ class FirstTaskSmoke:
         self.model_key = self.private / "model-api-key"
         self.model_key.write_text("synthetic-first-task-" + os.urandom(24).hex())
         self.model_key.chmod(0o600)
+        self.expected_ca = sha(self.ca.read_bytes())
         self.result["tls"] = {"guide_block_sha256": sha(certificate_commands().encode()), "root_ca_sha256": sha(self.ca.read_bytes()),
                               "platform_leaf_sha256": sha(self.cert.read_bytes()), "model_leaf_sha256": sha(self.model_cert.read_bytes()),
                               "strict_sslserver_verified": True, "ca_private_key_mounted": False}
@@ -397,9 +404,13 @@ class FirstTaskSmoke:
                         {"name": "api", "ip": self.gateway_ip, "port": 7401, "tls_name": "agentmoor.agentmoor.svc"},
                         {"name": "kubernetes", "ip": self.kube_ip, "port": 443},
                         {"name": "model", "ip": self.model_ip, "port": 8443, "tls_name": MODEL_NAME}]
-        baseline = json.loads(self.kube("exec", "deployment/agentmoor", "-c", "platform", "--", "python3", "-c", NETWORK_SCRIPT, json.dumps(self.targets)))
-        verify_network(baseline, trusted=True, targets=self.targets)
-        self.result["network_control"] = baseline["network"]
+        self.result["network_control_command"] = {}
+        command = [*self.p.base, "-n", CONTROL, "exec", "deployment/agentmoor", "-c", "platform", "--", "python3", "-c", NETWORK_SCRIPT, json.dumps(self.targets)]
+        run_client_logged(command, self.artifacts, self.result["network_control_command"], 120, prefix="network-control")
+        baseline = json.loads(self.result["network_control_command"]["stdout"])
+        self.result["network_control"] = baseline
+        (self.artifacts / "network-control.json").write_text(json.dumps(baseline, indent=2) + "\n")
+        verify_network(baseline, trusted=True, targets=self.targets, expected_ca=self.expected_ca)
 
     def observe(self):
         while not self.stop.wait(.1):
@@ -429,7 +440,7 @@ class FirstTaskSmoke:
         if self.fatal:
             return False
         try:
-            verify_network(probe, targets=self.targets, require_native=False)
+            verify_network(probe, targets=self.targets, require_native=False, expected_ca=self.expected_ca)
             if not probe["native"]:
                 return False  # Sampling happened before the native CLI began.
             verify_network(probe, targets=self.targets)
@@ -441,6 +452,7 @@ class FirstTaskSmoke:
             require(runtime["pod_uid"] == pod["metadata"]["uid"], "runtime identifies another guest")
         except Exception as error:
             self.fatal.append(str(error))
+            self.result.setdefault("failed_guest_observations", []).append({"pod": redact_pod(pod), "runtime": strip_private(runtime), "probe": probe, "error": str(error)})
             self.stop.set()
             return False
         with self.lock:
