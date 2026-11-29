@@ -26,7 +26,7 @@ Start with the [standalone adapter example](examples/sdk-adapter/README.md) and 
 | Codex CLI | 0.171.0-alpha.13 | Yes | Yes | Yes |
 | Pi | 1.7.0 | Yes | Yes | Yes |
 | [Claude Code](docs/claude-adapter.md) | 2.1.330 | Yes | Yes | Yes |
-| Gemini CLI | 0.70.0 | Yes | Pending | Pending |
+| [Gemini CLI](docs/gemini-adapter.md) | 0.70.0 | Yes | Yes | Yes |
 | [OpenCode](docs/opencode-adapter.md) | 1.19.6 | Yes | Yes | Yes |
 | Kimi Code | 2.8.1 | Yes | Pending | Pending |
 
