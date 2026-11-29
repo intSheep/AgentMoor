@@ -11,8 +11,10 @@
 .PHONY: test-k8s-node-loss
 .PHONY: test-sdk-release
 .PHONY: test-sdk-example
+.PHONY: test-first-task
 
 check: test-file-report
+	PYTHONDONTWRITEBYTECODE=1 python3 examples/first-task/test_example.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p test_forward.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p gvisor_probe_test.py -v
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/kubernetes -p gvisor_security_probe_test.py -v
@@ -54,6 +56,11 @@ test-k8s: check-kind-prereqs
 
 test-report-consumer:
 	python3 examples/report-consumer/test_ingest.py -v
+
+# Public HTTP example against the real API; synthetic publisher, no CLI/cluster.
+test-first-task:
+	PYTHONDONTWRITEBYTECODE=1 python3 examples/first-task/test_example.py -v
+	go test -count=1 -run '^TestFirstTaskHTTPExample$$' -v ./cmd/agentmoor
 
 # Online, cold-cache acceptance of an exact published 0.x module, no local replace.
 test-sdk-release:

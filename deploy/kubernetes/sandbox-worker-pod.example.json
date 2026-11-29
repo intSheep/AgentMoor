@@ -1,0 +1,44 @@
+{
+  "restartPolicy": "Never",
+  "automountServiceAccountToken": false,
+  "securityContext": {
+    "runAsNonRoot": true,
+    "runAsUser": 65532,
+    "runAsGroup": 65532,
+    "fsGroup": 65532,
+    "seccompProfile": {"type": "RuntimeDefault"}
+  },
+  "containers": [{
+    "name": "worker",
+    "image": "REPLACE_WITH_DIGEST_PINNED_IMAGE",
+    "imagePullPolicy": "IfNotPresent",
+    "command": ["agentmoor", "run-task", "--config", "/config/worker.json", "--wait", "10m"],
+    "env": [
+      {"name": "AGENTMOOR_TOKEN_FILE", "value": "/credentials/token"},
+      {"name": "SSL_CERT_FILE", "value": "/etc/agentmoor-ca/ca.crt"}
+    ],
+    "resources": {
+      "requests": {"cpu": "100m", "memory": "128Mi"},
+      "limits": {"cpu": "1", "memory": "512Mi"}
+    },
+    "securityContext": {
+      "allowPrivilegeEscalation": false,
+      "readOnlyRootFilesystem": true,
+      "capabilities": {"drop": ["ALL"]}
+    },
+    "volumeMounts": [
+      {"name": "config", "mountPath": "/config", "readOnly": true},
+      {"name": "credential", "mountPath": "/credentials", "readOnly": true},
+      {"name": "ca", "mountPath": "/etc/agentmoor-ca", "readOnly": true},
+      {"name": "allocation", "mountPath": "/run/task"},
+      {"name": "temp", "mountPath": "/tmp"}
+    ]
+  }],
+  "volumes": [
+    {"name": "config", "configMap": {"name": "agentmoor-worker"}},
+    {"name": "credential", "secret": {"secretName": "agentmoor-worker-token", "defaultMode": 288}},
+    {"name": "ca", "configMap": {"name": "agentmoor-public-ca"}},
+    {"name": "allocation", "emptyDir": {}},
+    {"name": "temp", "emptyDir": {}}
+  ]
+}

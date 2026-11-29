@@ -10,6 +10,11 @@ Codex CLI, Gemini CLI, OpenCode, Claude Code, Pi, and Kimi Code share one HTTPS 
 
 For a consumer-side example, see [Import a verified report](examples/report-consumer/README.md).
 
+To deploy on an existing, verified Linux/gVisor cluster and submit your first
+SaaS task, follow [Your first task and two follow-ups](docs/first-task.md).
+It includes the initial Worker Job, model and credential configuration, and a
+public HTTP client that downloads checksum-verified replies.
+
 To implement an adapter in your own Go module, use the [Go Adapter SDK preview](docs/adapter-sdk.md). Pin `github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.2`; 0.x APIs may change as independent integrations provide feedback. The older `alpha.1` release does not contain the SDK.
 
 Start with the [standalone adapter example](examples/sdk-adapter/README.md) and share actual results through the [integration feedback template](.github/ISSUE_TEMPLATE/adapter-integration.md).
@@ -97,6 +102,7 @@ The linked guides are in Chinese.
 
 | Guide | What's inside |
 | --- | --- |
+| [First SaaS task](docs/first-task.md) | Configure a pinned Codex deployment, start the initial Worker Job, submit over HTTPS, download results, and continue twice in fresh Pods. |
 | [Operations guide](docs/operations.md) | Start the platform, configure workers, restore sessions, and resolve version conflicts. |
 | [Asset lifecycle](docs/asset-lifecycle.md) | Creation, updates, local deletion, fixed references, recovery, and garbage collection. |
 | [Credential lifecycle](docs/authentication-policy.md) | Opt into live key rotation and individual credential revocation through a private operator-managed policy. |
