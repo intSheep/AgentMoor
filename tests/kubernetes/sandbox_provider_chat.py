@@ -327,7 +327,10 @@ def qwen_operation(question):
 
 def qwen_reply(handler, body):
     try:
-        assert set(body) <= {'model', 'messages', 'max_tokens', 'stream', 'stream_options', 'tools'}
+        assert set(body) <= {'model', 'messages', 'max_tokens', 'stream', 'stream_options', 'tools', 'store'}
+        # The trusted gateway adds store:false even when native wire omits it.
+        # bool identity matters: JSON 0 must not pass as Python False.
+        assert 'store' not in body or body['store'] is False
         assert body['model'] == getattr(handler.server, 'fixture_model', ISOLATED['qwen-code']['model']) and type(body['max_tokens']) is int and body['max_tokens'] == getattr(handler.server, 'output_budget', 2048)
         assert body['stream'] is True and body['stream_options'] == {'include_usage': True}
         messages = body['messages'];assert isinstance(messages, list) and messages

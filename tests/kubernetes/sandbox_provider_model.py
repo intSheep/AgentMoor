@@ -566,6 +566,14 @@ def check():
                     + "<skill-args>" + question + "</skill-args>\n")
 
         value = qwen_body("Produce the file report from input.txt.", optional_policy=True)
+        # Native direct wire omits store. The trusted Chat gateway injects
+        # store:false before this upstream fixture sees the same request.
+        gateway_value = copy.deepcopy(value)
+        gateway_value["store"] = False
+        gateway_call, = qwen_chat(gateway_value)["tool_calls"]
+        assert json.loads(gateway_call["function"]["arguments"]) == {"operation": "produce"}
+        native_tool(gateway_value, gateway_call, "written")
+        assert qwen_chat(gateway_value)["content"] == "done"
         call, = qwen_chat(value)["tool_calls"]
         assert json.loads(call["function"]["arguments"]) == {"operation": "produce"}, "optional policy must not imply Skill"
         native_tool(value, call, "written")
@@ -598,7 +606,8 @@ def check():
         spec = {"instruction": "Group region,amount_cents CSV and return totals_cents JSON.", "input": "region,amount_cents\neast,12\nwest,7\n"}
         text = qwen_body(json.dumps(spec), text_only=True)
         assert json.loads(qwen_chat(text)["content"]) == {"totals_cents": {"east": 12, "west": 7}}
-        for changed in ({"max_tokens": 2049}, {"model": "foreign"}, {"tools": None}, {"tools": [{"type": "function", "function": {"name": "Bash", "parameters": {}}}]}):
+        for changed in ({"max_tokens": 2049}, {"model": "foreign"}, {"tools": None}, {"tools": [{"type": "function", "function": {"name": "Bash", "parameters": {}}}]},
+                        {"store": True}, {"store": None}, {"store": 0}, {"store": "false"}):
             assert request({**text, **changed}, path="/v1/chat/completions")[0] == 400
         duplicate = qwen_body("Produce the file report from input.txt.")
         duplicate["tools"] *= 2
