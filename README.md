@@ -1,59 +1,102 @@
 # AgentMoor
 
-AgentMoor lets a SaaS application run tasks with native agent CLIs on Kubernetes and keep the conversation going after the Pod is gone. It stores each agent's session, workspace, skills, and output files independently of the Pod that did the work.
+Run native coding agent CLIs on Kubernetes and keep the same conversation going after the Pod is gone.
 
-For example, your app can ask an agent to total a CSV, download the report, and delete the Pod. If a user later asks how the agent calculated a number, the app sends the question with the same session ID. With follow-up scheduling enabled, AgentMoor starts a new Pod, restores the workspace and native session, and makes the answer available for download.
+**v0.1 technical preview** · [MIT License](LICENSE) · Go `1.27.4` · [简体中文](README.zh-CN.md) · [Documentation Index](docs/README.md)
 
-Codex CLI, Gemini CLI, OpenCode, Claude Code, Pi, Kimi Code, GitHub Copilot CLI, and Qwen Code share one HTTPS API for submitting tasks, checking progress, cancelling work, and downloading a specific version of a result. Each adapter handles its agent's native formats. AgentMoor manages ownership, versions, checksums, and access. [SaaS API and Kubernetes setup](docs/task-contract.md) · [Pi setup and scope](docs/pi-adapter.md) · [Kimi Code setup and scope](docs/kimi-adapter.md) · [Copilot setup and scope](docs/copilot-adapter.md) · [Qwen setup and scope](docs/qwen-adapter.md)
+> **Note:** Detailed guides under `docs/` are currently written in Chinese.
 
-**v0.1 technical preview** · [MIT license](LICENSE). The acceptance tests run real agent CLIs against a simulated model endpoint in a local kind cluster. They cover task delivery, cancellation during execution, and two consecutive follow-ups in fresh Pods. If you try your own SaaS workflow with a live model, include the CLI and model versions when sharing results. [Test results](docs/mvp.md) · [Contributing](CONTRIBUTING.md)
+AgentMoor lets a SaaS application run tasks with native agent CLIs on Kubernetes while storing each agent's session, workspace, skills, and output files independently of the Pod that did the work. Eight adapters share one HTTPS API for submitting tasks, polling progress, cancelling active runs, and downloading checksum-verified versions.
 
-For a consumer-side example, see [Import a verified report](examples/report-consumer/README.md).
+For example, your app can ask an agent to total a CSV, download the report, and delete the Pod. If a user later asks how a number was calculated, your app submits a follow-up with the same `session_id`: AgentMoor schedules a new Pod, restores the workspace and native session, and publishes the new answer for download.
 
-To deploy on an existing, verified Linux/gVisor cluster and submit your first
-SaaS task, follow [Your first task and two follow-ups](docs/first-task.md).
-It includes the initial Worker Job, model and credential configuration, and a
-public HTTP client that downloads checksum-verified replies. Both public clients
-support [resuming the original request after a disconnect](docs/client-resume.md).
+## How it works
 
-For code changes, follow [Upload a project, run tests and continue editing](docs/code-workflow.md). The Codex preview uses native edit and exec tools inside verified gVisor guests, and downloads a patch, test receipt and logs. It preserves the last successful checkpoint when tests fail or work is cancelled. This code mode has separate acceptance from the report and text paths below.
+```mermaid
+flowchart LR
+    SaaS["Your SaaS App"] -- "HTTPS API (Submit / Poll / Follow-up)" --> CP["AgentMoor Control Plane"]
+    CP <--> Store[("SQLite / PostgreSQL + S3")]
+    CP --> W1["Trusted Worker Job (Keys & Cursors)"]
+    W1 --> G1["Isolated gVisor Guest Pod #1 (Native CLI + Workspace)"]
+    G1 -. "Pod deleted; Session & Artifacts saved" .-> Store
+    Store -. "Follow-up with same session_id" .-> W2["New Worker + Guest Pod #2 (Restored Session & Workspace)"]
+```
 
-To implement an adapter in your own Go module, use the [Go Adapter SDK preview](docs/adapter-sdk.md). Pin `github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.3`; 0.x APIs may change as independent integrations provide feedback. The older `alpha.1` release does not contain the SDK. [Published module and source verification](docs/evidence/sdk-alpha3-release-2026-11-29.json).
+A minimal SaaS integration uses one scoped bearer token per task over HTTPS:
 
-Start with the [standalone adapter example](examples/sdk-adapter/README.md) and share actual results through the [integration feedback template](.github/ISSUE_TEMPLATE/adapter-integration.md).
+```http
+# 1. Submit an immutable task (put instruction, input text, and expected output filename)
+PUT /v1/tasks/{id}
+{"instruction": "Total amount_cents by region as JSON.", "input": "region,amount_cents\neast,105\n", "output": "report.json"}
+
+# 2. Poll task status and download checksum-verified artifacts from assets[].content_path
+GET /v1/tasks/{id}
+
+# 3. Continue the same native session in a fresh Pod (or cancel via POST .../cancel)
+PUT /v1/tasks/{id}/turns/{uuid}
+{"session_id": "<native-session-id>", "message": "Which region had the highest total?"}
+```
+
+See the [SaaS API & task contract](docs/task-contract.md) and [client resume guide](docs/client-resume.md) for request limits, error codes, and retry-safe downloads.
+
+### What gets saved
+
+| Asset | What AgentMoor saves and how it restores it |
+| --- | --- |
+| Session | Preserves the native transcript, session ID, and adapter-recognized state. File-based agents use bulk session recovery; OpenCode uses native CLI export/import. |
+| Skill | Packages the manifest, scripts, and reference files with name, version, dependencies, and management source; restores to a new path. |
+| Artifact | Scans the control-plane output directory. Each change creates an immutable version while earlier versions stay downloadable. |
+| Workspace | Snapshots the directory tree, files, permissions, and supported relative symlinks; verifies SHA-256 on restore and fails on existing destinations. |
+
+Runtime hooks can call `sync` once, or `watch` can scan periodically. Workers receive short-lived scoped credentials; AgentMoor defaults to SQLite and local disk, and supports PostgreSQL and S3-compatible object storage.
 
 ## Choose an agent
 
-| Agent | Pinned CLI | Text tasks and same-session follow-ups | File tools and pinned Skill scripts | gVisor report, Skill and text | [Code tasks](docs/code-workflow.md) |
+| Agent | Pinned CLI | Text tasks & same-session follow-ups | File tools & pinned Skill scripts | gVisor report, Skill & text | [Code tasks](docs/code-workflow.md) |
 | --- | --- | --- | --- | --- | --- |
-| Codex CLI | 0.171.0-alpha.13 | Yes | Yes | Yes | Yes |
-| Pi | 1.7.0 | Yes | Yes | Yes | Not supported |
-| [Claude Code](docs/claude-adapter.md) | 2.1.330 | Yes | Yes | Yes | Not supported |
-| [Gemini CLI](docs/gemini-adapter.md) | 0.70.0 | Yes | Yes | Yes | Not supported |
-| [OpenCode](docs/opencode-adapter.md) | 1.19.6 | Yes | Yes | Yes | Not supported |
-| [Kimi Code](docs/kimi-adapter.md) | 2.8.1 | Yes | Yes | Yes | Not supported |
-| [GitHub Copilot CLI](docs/copilot-adapter.md) | 1.0.117 | Yes | Yes | Yes | Not supported |
-| [Qwen Code](docs/qwen-adapter.md) | 0.29.0 / Node 24.22.3 | Yes, with a stable control path | Yes | Yes | Not supported |
+| Codex CLI | `0.171.0-alpha.13` | Yes | Yes | Yes | Yes |
+| [Pi](docs/pi-adapter.md) | `1.7.0` | Yes | Yes | Yes | Not supported |
+| [Claude Code](docs/claude-adapter.md) | `2.1.330` | Yes | Yes | Yes | Not supported |
+| [Gemini CLI](docs/gemini-adapter.md) | `0.70.0` | Yes | Yes | Yes | Not supported |
+| [OpenCode](docs/opencode-adapter.md) | `1.19.6` | Yes | Yes | Yes | Not supported |
+| [Kimi Code](docs/kimi-adapter.md) | `2.8.1` | Yes | Yes* | Yes | Not supported |
+| [GitHub Copilot CLI](docs/copilot-adapter.md) | `1.0.117` | Yes | Yes* | Yes | Not supported |
+| [Qwen Code](docs/qwen-adapter.md) | `0.29.0` / Node `24.22.3` | Yes (fixed control path) | Yes | Yes | Not supported |
 
-All eight agents have verified gVisor report, Skill and text workflows. Full CodeTurn project edits and fixed final tests are currently available with Codex; OpenCode code support is planned separately as INT120.
+- All eight adapters preserve Session, Skill, Workspace, and Artifact assets and have verified gVisor report, Skill, and text workflows. Full project code edits and fixed test replay ([Code tasks](docs/code-workflow.md)) are currently available on Codex; OpenCode code support is planned.
+- `*` Kimi Code and GitHub Copilot CLI execute file and Skill workflows through the isolated launcher; their direct trusted-worker path supports text tasks only.
+- Qwen Code requires the same absolute control path across turns while recreating physical control directories, `HOME`, and workspaces. Linux gVisor execution is verified on ARM64 with synthetic models; x64 has source verification only.
 
-All eight adapters preserve Session, Skill, Workspace and Artifact assets. Executing a Skill requires the file-tool path in this table. Customer code and third-party Skills require the operator-configured [Linux/gVisor provider](docs/sandbox-provider.md); the ordinary text test Jobs use trusted synthetic tasks. The verified isolation configuration and scripted-model scope are recorded in the [acceptance results](docs/mvp.md). Kimi and Copilot file and Skill execution use the isolated launcher; their ordinary direct Worker paths support text tasks only.
+See [v0.1 acceptance results](docs/mvp.md) for full matrices, verified commits, and known limits.
 
-Copilot standalone and gVisor acceptance passed at `bbcaa1c`; the seven-CLI trusted text matrix at the separate `b5c7f31` source passed 28 checks and 14 fresh-Pod follow-ups. [Source and scope](docs/copilot-adapter.md).
+## Security and isolation
 
-Qwen passed 14 real gVisor guests at `da3bb9b`. The current eight-CLI trusted text matrix passed 32 checks and 16 fresh-Pod follow-ups at `f351c01`. Qwen requires the same absolute control path across turns; the operator creates fresh physical control directories, HOME and workspaces, while preserving the native session unchanged. Linux execution was verified on ARM64 with synthetic models; x64 has source verification only. [Qwen acceptance and limits](docs/qwen-adapter.md).
+- **Untrusted code runs isolated:** Customer code and third-party Skills run inside operator-configured Linux/gVisor guest Pods (`untrusted-isolated.v1`), never inside the trusted worker container.
+- **Secrets stay on the trusted side:** Platform signing keys, Write/Execute credentials, database/S3 credentials, worker cursors/journals, and shared upstream model keys never enter the guest; model calls go through an external scoped gateway.
+- **Fail closed:** Execution policy, RuntimeClass, mounts, and network policy come from trusted deployment configuration and cannot be overridden by SaaS prompts. Missing or unverified isolation rejects execution instead of falling back to local subprocesses or plain `runc`.
+- **Separate trusted test paths:** Direct local execution is reserved for explicitly trusted development and synthetic verification. See [Untrusted execution boundary](docs/security-boundary.md) and [Linux/gVisor provider](docs/sandbox-provider.md).
 
 ## Quick start
 
-On macOS or Linux, install Go 1.27.4, a C compiler, Make, and Python 3. Run the local asset recovery demo from the repository root.
+### Choose your path
+
+| Goal | Where to start |
+| --- | --- |
+| Try local asset sync & restore (~2 min) | `make demo` (below) |
+| Run real CLI cross-Pod follow-ups in `kind` (no API key) | `make test-k8s AGENT=codex` (below) |
+| Deploy to your Linux/gVisor cluster & run a SaaS task | [First SaaS task](docs/first-task.md) · [Client resume](docs/client-resume.md) · [Report consumer](examples/report-consumer/README.md) |
+| Upload a project, edit code & run tests (Codex preview) | [Code workflow](docs/code-workflow.md) |
+| Build a custom adapter in your own Go module | [Go Adapter SDK](docs/adapter-sdk.md) (`github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.3`) · [Starter](examples/sdk-adapter/README.md) |
+
+### 1. Local asset recovery demo
+
+On macOS or Linux, install Go `1.27.4`, a C compiler, Make, and Python 3, then run:
 
 ```sh
 make demo
 ```
 
-The demo starts a local server, saves one asset of each type, and repeats the sync. It then restores the workspace and compares the restored file with the original. You should see four `v1` records followed by `Workspace restored and verified.` The demo cleans up its temporary directory on exit. If you already have `bin/agentmoor`, you can run `sh examples/demo.sh` directly.
-
-To list the available adapters and inspect the sample Codex workspace, run the commands below. To inspect your own workspace, replace `testdata/codex` with its path.
+The demo starts a local server, saves one asset of each type, repeats the sync, restores the workspace, and verifies the restored file (`v1` records followed by `Workspace restored and verified.`). You can also inspect the built binary directly:
 
 ```sh
 ./bin/agentmoor adapters
@@ -61,70 +104,45 @@ To list the available adapters and inspect the sample Codex workspace, run the c
 ./bin/agentmoor skills codex testdata/codex
 ```
 
-## What gets saved
+### 2. Kubernetes cross-Pod workflow (`kind`, no API key needed)
 
-| Asset | What AgentMoor saves and how it restores it |
-| --- | --- |
-| Session | Preserves the native transcript, session ID, and related files the adapter recognizes. File-based agents support bulk session recovery. The OpenCode adapter uses the native CLI to export and import sessions. |
-| Skill | Packages the manifest with scripts and reference files from the skill directory. Records the name, declared version, dependencies, and management source. Restores the package to a new path. |
-| Artifact | Scans the output directory assigned by the control plane. Each content change produces a new version, and earlier versions remain available for download. |
-| Workspace | Snapshots the directory tree, regular files, standard permissions, and supported relative symlinks. Verifies the SHA-256 checksum during restore and reports a conflict if the destination already exists. |
+```sh
+make check-kind-prereqs  # Check Docker, kind, kubectl, and host tools
+make test-k8s AGENT=codex
+```
 
-A runtime hook can invoke `sync` once. For continuous sync, `watch` listens for changes and rescans periodically. Each worker receives short-lived credentials scoped to its assignment. By default, AgentMoor uses SQLite and local disk. It also supports PostgreSQL and S3-compatible object storage.
+`make test-k8s` starts a disposable `kind` cluster with a deterministic model endpoint (no model API key needed; network access is needed for first-time image and CLI downloads). It verifies task delivery, in-flight cancellation, and two consecutive follow-ups in fresh Pods. See [prerequisites and expected results](docs/task-contract.md#一条命令复验).
 
 ## Development and testing
 
 ```sh
-make check          # Check formatting, run go vet and tests with the race detector, then build
-make demo           # Upload, sync again, and restore assets using the local server
-make test-k8s       # Test delivery, cancellation, and cross-Pod follow-ups in a disposable kind cluster
-make test-k8s-file-report # Test Codex file tools and edits across fresh Pods
-make test-k8s-skills # Test pinned native Skills, their scripts, and cross-Pod loading
-make test-k8s-code CODE_OUTPUT=/tmp/code-acceptance.json # New output path; actual Codex code changes and independent gVisor replay
-make test-services  # Test PostgreSQL and S3-compatible storage with Docker Compose
-make test-k8s-persistent # Run Codex file/Skill workflows on PostgreSQL and S3, including API restart
+make check                 # Format check, go vet, race tests, and build
+make demo                  # Upload, re-sync, and restore assets against the local server
+make test-k8s              # Delivery, cancellation, and cross-Pod follow-ups in kind
+make test-k8s-file-report  # Codex file tools and edits across fresh Pods
+make test-k8s-skills       # Pinned native Skills, scripts, and cross-Pod loading
+make test-k8s-code CODE_OUTPUT=/tmp/code-acceptance.json  # Codex code edits + independent gVisor replay
+make test-services         # PostgreSQL and S3-compatible storage via Docker Compose
+make test-k8s-persistent   # Codex file/Skill workflows on PostgreSQL + S3 with API restart
 ```
 
-To try the Kubernetes workflow with Codex:
+Native CLI recovery tests can also run outside Kubernetes against a local model endpoint (`python3 tests/native_roundtrip.py <adapter> <cli-path>`). For worker configuration, file/Skill contract details, and conflict recovery, see the [Operations guide](docs/operations.md) and [File task contract](docs/task-contract.md#文件交付和多份产物).
 
-```sh
-make check-kind-prereqs  # Check host tools and Docker without building or creating a cluster
-make test-k8s AGENT=codex
-```
+## Status and non-goals
 
-The second command also runs the preflight before it builds. The kind test uses a deterministic model endpoint and needs no model API key. It does need network access for first-time image and CLI downloads. See the [prerequisites and expected results](docs/task-contract.md#一条命令复验).
+- **Technical preview (`v0.1`):** Acceptance suites run real pinned CLIs against deterministic scripted model endpoints in local `kind`/gVisor clusters; live-model feedback with CLI and model versions is welcome via [Contributing](CONTRIBUTING.md).
+- **Go Adapter SDK (`0.x`):** Pin `github.com/intSheep/AgentMoor/sdk@v0.1.0-alpha.3`; `0.x` APIs may change before `1.0` based on external integration feedback via the [adapter feedback template](.github/ISSUE_TEMPLATE/adapter-integration.md).
+- **Non-goals:** No cross-CLI native session migration, no live checkpoint/migration of running processes, and no rollback of external side effects after cancellation.
+- **Scope & roadmap:** See [v0.1 acceptance results](docs/mvp.md) and the [Roadmap](docs/roadmap.md).
 
-The native CLI recovery tests can also run outside Kubernetes. They require the matching CLI version and start a local model endpoint. Each test creates a conversation, removes the original directories, restores the session, and checks that the next model request contains a random marker from the first turn. [Reproduction steps](docs/operations.md)
+## Documentation
 
-The Codex file test uses a scripted model to request a deployment-selected MCP
-tool. The tool reads CSV data, writes real report files, and revises them in new
-Pods with the same native session. The SaaS client downloads pinned versions,
-checks their bytes and amounts, and imports reports into its own SQLite database.
-It also checks database failure retries and cancellation during a tool call.
-No model account or API key is needed. [File task contract](docs/task-contract.md#文件交付和多份产物)
+Guides under `docs/` are in Chinese. Browse the [full documentation index](docs/README.md) or jump to key guides:
 
-`make test-k8s-skills` adds a versioned Skill package to that workflow. It checks
-native Skill body loading, execution of the restored package's script and
-reference file, and retention of the selected version after a newer version is
-published. It also verifies that the same input fails without the required Skill.
+- **Getting started:** [First SaaS task](docs/first-task.md) · [Code workflow](docs/code-workflow.md) · [Task contract](docs/task-contract.md) · [Operations guide](docs/operations.md)
+- **Architecture & security:** [Untrusted execution boundary](docs/security-boundary.md) · [Linux/gVisor provider](docs/sandbox-provider.md) · [Asset lifecycle](docs/asset-lifecycle.md) · [Credential lifecycle](docs/authentication-policy.md)
+- **SDK, status & repo:** [Go Adapter SDK](docs/adapter-sdk.md) · [v0.1 acceptance results](docs/mvp.md) · [Roadmap](docs/roadmap.md) · [Repository guide](AGENTS.md)
 
-## Project documentation
+## Contributing and license
 
-The linked guides are in Chinese.
-
-| Guide | What's inside |
-| --- | --- |
-| [First SaaS task](docs/first-task.md) | Configure a pinned Codex deployment, start the initial Worker Job, submit over HTTPS, download results, and continue twice in fresh Pods. |
-| [Operations guide](docs/operations.md) | Start the platform, configure workers, restore sessions, and resolve version conflicts. |
-| [Asset lifecycle](docs/asset-lifecycle.md) | Creation, updates, local deletion, fixed references, recovery, and garbage collection. |
-| [Credential lifecycle](docs/authentication-policy.md) | Opt into live key rotation and individual credential revocation through a private operator-managed policy. |
-| [Untrusted execution boundary](docs/security-boundary.md) | The customer-code decision, required separation from trusted workers, and the remaining sandbox acceptance work. |
-| [gVisor runtime feasibility](docs/gvisor-feasibility.md) | Reproduce a pinned real runsc/systrap Pod and a missing-handler denial in a disposable kind cluster; separate from application isolation acceptance. |
-| [v0.1 acceptance results](docs/mvp.md) | Tested CLI versions, product requirements, test coverage, and known limits. |
-| [Adapter research](docs/research.md) | Design references from Magpie, CC Switch, and the supported agents. |
-| [Go Adapter SDK](docs/adapter-sdk.md) | Install a fixed 0.x preview, implement public interfaces, and reuse the asset contract suite outside this repository. |
-| [Repository guide](AGENTS.md) | Code layout, adapter conventions, and checks to run before submitting a change. |
-| [Workspace upload baseline](docs/workspace-upload-baseline.md) | Measure actual upload bytes for large synthetic workspaces and check fixed-version recovery. |
-| [Incremental workspace uploads](docs/workspace-incremental.md) | Enable content reuse while preserving complete tar downloads, and measure transfer and storage costs. |
-| [Persistent publication faults and Pod loss](docs/persistent-faults-acceptance.md) | Run the PostgreSQL/S3 V2 suite or the explicit 15-minute fault combination, with recorded acceptance scopes. |
-| [Original product requirements](docs/PRD-v0.1.md) | Archived first draft. The acceptance results list the agents included in this preview. |
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to test scenarios, submit adapter feedback, and open pull requests. Released under the [MIT License](LICENSE).
