@@ -120,7 +120,7 @@ class ProviderSmoke:
                     "tests/kubernetes/gemini_journal.py",
                     "tests/kubernetes/kimi_journal.py",
                     "tests/kubernetes/copilot_journal.py", "tests/kubernetes/qwen_journal.py",
-                    "tests/kubernetes/Dockerfile.qwen", "tests/kubernetes/install_qwen.py",
+                    "tests/kubernetes/Dockerfile.qwen", "tests/kubernetes/install_qwen.py", "tests/kubernetes/install_assets.py",
                     "tests/kubernetes/sandbox_provider_skill.py", "tests/kubernetes/sandbox_provider_quota.py",
                     "tests/kubernetes/runtimes.py", "tests/saas_file_contract.py", "tests/kubernetes/contract.py",
                     "tests/kubernetes/skill_report_contract.py", "tests/kubernetes/Dockerfile", "tests/kubernetes/install_native.py", "tests/kubernetes/install_rg.py",

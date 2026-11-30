@@ -65,21 +65,23 @@ openssl verify -x509_strict -purpose sslserver \
 
 先把下面四个值替换为部署者审核过的基础镜像摘要、可推送的仓库标签和节点架构。基础镜像需要对应 `golang:1.27.4-bookworm`、`python:3.13-slim-bookworm`。所有可调度节点须与镜像架构一致；混合架构集群应提供包含对应架构的固定 manifest digest。
 
-```sh
+下面的构建块使用 Bash 或 Zsh，实时显示并保存下载进度；构建失败会停止后续命令。下载、校验和路径碰撞的处理见[固定 CLI 安装](cli-installation.md)。
+
+```bash
+set -e -o pipefail
 export CODE_TASK_GO_IMAGE='golang:1.27.4-bookworm@sha256:REPLACE_WITH_VERIFIED_DIGEST'
 export CODE_TASK_RUNTIME_IMAGE='python:3.13-slim-bookworm@sha256:REPLACE_WITH_VERIFIED_DIGEST'
 export CODE_TASK_IMAGE_TAG='registry.example/agentmoor-code-task:YOUR_FIXED_SOURCE_REVISION'
 export CODE_TASK_PLATFORM='linux/arm64'  # 按自己的已验证节点改为 linux/amd64
 mkdir "$CODE_TASK_DIR/image"
-tar -cf - go.mod go.sum cmd internal tests/kubernetes/install_native.py | \
+tar -cf - go.mod go.sum cmd internal tests/kubernetes/install_native.py tests/kubernetes/install_assets.py | \
   tar -xf - -C "$CODE_TASK_DIR/image"
 cp examples/first-task/Dockerfile "$CODE_TASK_DIR/image/Dockerfile"
 cp "$CODE_TASK_DIR/public/ca.crt" "$CODE_TASK_DIR/image/ca.crt"
 docker build --platform "$CODE_TASK_PLATFORM" \
   --build-arg GO_IMAGE="$CODE_TASK_GO_IMAGE" \
   --build-arg RUNTIME_IMAGE="$CODE_TASK_RUNTIME_IMAGE" \
-  -t "$CODE_TASK_IMAGE_TAG" "$CODE_TASK_DIR/image" > "$CODE_TASK_DIR/build.log" 2>&1
-cat "$CODE_TASK_DIR/build.log"
+  -t "$CODE_TASK_IMAGE_TAG" "$CODE_TASK_DIR/image" 2>&1 | tee "$CODE_TASK_DIR/build.log"
 docker run --rm --platform "$CODE_TASK_PLATFORM" "$CODE_TASK_IMAGE_TAG" codex --version
 docker push "$CODE_TASK_IMAGE_TAG"
 export CODE_TASK_IMAGE="$(docker image inspect --format '{{index .RepoDigests 0}}' "$CODE_TASK_IMAGE_TAG")"
@@ -181,7 +183,7 @@ kubectl -n agentmoor get job first-code-task
 kubectl -n agentmoor port-forward service/agentmoor 7401:7401 --address 127.0.0.1
 ```
 
-本例的源码 tar、SaaS 脚本和配置生成器在本地固定 checkout 中。**第二节镜像构建上下文只包含 go.mod/go.sum、cmd、internal、install_native.py 和公开 CA，不包含 examples/code-task、deploy 模板或 SaaS 客户端。** 不要尝试从运行镜像调用示例脚本。独立 SaaS 可以取得公开 `client.py`、同版本 `examples/client_state.py`（放在脚本旁）和示例项目，并单独保存两份作用域 token 和公开 CA；不能复制整个 CODE_TASK_DIR。
+本例的源码 tar、SaaS 脚本和配置生成器在本地固定 checkout 中。**第二节镜像构建上下文只包含 go.mod/go.sum、cmd、internal、install_native.py、install_assets.py 和公开 CA，不包含 examples/code-task、deploy 模板或 SaaS 客户端。** 不要尝试从运行镜像调用示例脚本。独立 SaaS 可以取得公开 `client.py`、同版本 `examples/client_state.py`（放在脚本旁）和示例项目，并单独保存两份作用域 token 和公开 CA；不能复制整个 CODE_TASK_DIR。
 
 下面仍在该 checkout 根运行。tar 是未压缩格式，根只包含 `src/` 和 `tests/`；不含 `.git`、`.codex`、`.env` 或平台文件。输出目录必须不存在。
 

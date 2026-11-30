@@ -11,7 +11,7 @@ RUN go build -trimpath -o /faultproxy ./tests/kubernetes/faultproxy/cmd/faultpro
 FROM python:3.13-slim-bookworm AS fixture
 ARG AGENT=qwen-code
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libstdc++6 && rm -rf /var/lib/apt/lists/*
-COPY tests/kubernetes/install_qwen.py /opt/test/install_qwen.py
+COPY tests/kubernetes/install_qwen.py tests/kubernetes/install_assets.py /opt/test/
 RUN python3 /opt/test/install_qwen.py "$AGENT"
 COPY tests/kubernetes/install_rg.py /opt/test/install_rg.py
 RUN if [ "$AGENT" = "opencode" ]; then python3 /opt/test/install_rg.py; fi
