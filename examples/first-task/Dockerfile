@@ -1,5 +1,5 @@
 # Build context contains cmd/, internal/, go.mod, go.sum,
-# tests/kubernetes/install_native.py and the public ca.crt. No private files.
+# tests/kubernetes/install_native.py, install_assets.py and public ca.crt.
 ARG GO_IMAGE
 ARG RUNTIME_IMAGE
 FROM ${GO_IMAGE} AS build
@@ -11,9 +11,9 @@ COPY internal ./internal
 RUN CGO_ENABLED=1 go build -trimpath -o /agentmoor ./cmd/agentmoor
 
 FROM ${RUNTIME_IMAGE}
-COPY tests/kubernetes/install_native.py /opt/build/install_native.py
+COPY tests/kubernetes/install_native.py tests/kubernetes/install_assets.py /opt/build/
 # Downloads only the repository's checksum-pinned official Codex package.
-RUN python3 /opt/build/install_native.py codex && rm /opt/build/install_native.py
+RUN python3 /opt/build/install_native.py codex --progress && rm /opt/build/install_native.py /opt/build/install_assets.py
 COPY --from=build /agentmoor /usr/local/bin/agentmoor
 COPY ca.crt /usr/local/share/ca-certificates/agentmoor.crt
 COPY ca.crt /etc/agentmoor/gateway-ca.pem

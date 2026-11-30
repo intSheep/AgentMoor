@@ -28,7 +28,7 @@ from code_capture import CaptureStore,import_export,MAX_TOTAL
 CODE_FILES=['tests/code_contract.py','examples/code-task/client.py','examples/code-task/configure.py','examples/client_state.py',
     'tests/kubernetes/code_smoke.py','tests/kubernetes/code_model.py','tests/kubernetes/code_native.py',
     'tests/kubernetes/code_oracle.py','tests/kubernetes/codex_code_journal.py','tests/kubernetes/code_capture.py','tests/kubernetes/code_workflow_test.py',
-    'tests/kubernetes/Dockerfile.code','tests/kubernetes/install_native.py','Makefile','.dockerignore']
+    'tests/kubernetes/Dockerfile.code','tests/kubernetes/install_native.py','tests/kubernetes/install_assets.py','Makefile','.dockerignore']
 COUNTER='/run/guest/run/controller/.agentmoor-code-native-count.json'
 NATIVE_DEBUG='/run/guest/run/controller/.agentmoor-code-debug'
 MODEL_DEBUG='/tmp/code-model-debug'

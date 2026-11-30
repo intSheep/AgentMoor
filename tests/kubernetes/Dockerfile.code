@@ -8,8 +8,8 @@ RUN go build -trimpath -o /agentmoor ./cmd/agentmoor
 
 FROM python:3.13-slim-bookworm AS fixture
 ARG AGENT=codex
-COPY tests/kubernetes/install_native.py /opt/test/install_native.py
-RUN python3 /opt/test/install_native.py "$AGENT"
+COPY tests/kubernetes/install_native.py tests/kubernetes/install_assets.py /opt/test/
+RUN python3 /opt/test/install_native.py "$AGENT" --progress
 COPY --from=build /agentmoor /usr/local/bin/agentmoor
 COPY tests/code_contract.py /opt/test/code_contract.py
 COPY examples/code-task/client.py /opt/test/code_http_client.py

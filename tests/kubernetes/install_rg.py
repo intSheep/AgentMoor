@@ -2,10 +2,9 @@
 from pathlib import Path
 import hashlib
 import platform
-import shutil
 import tarfile
-import tempfile
-import urllib.request
+
+from install_assets import copy_exact, download_verified, publish_file_noreplace, stage_directory
 
 RELEASE = "15.1.0"
 PACKAGES = {
@@ -24,23 +23,20 @@ def extract(archive, digest, member, destination):
         entry = package.getmember(member)
         if not entry.isfile() or not 0 < entry.size <= MAX_BYTES:
             raise ValueError("ripgrep must be a bounded regular binary")
-        with package.extractfile(entry) as src, destination.open("xb") as dst:
-            shutil.copyfileobj(src, dst)
-    destination.chmod(0o755)
+        with stage_directory(destination) as stage:
+            staged = stage / "rg"
+            with package.extractfile(entry) as src, staged.open("xb") as dst:
+                copy_exact(src, dst, size=entry.size, max_bytes=MAX_BYTES)
+            publish_file_noreplace(staged, destination)
 
 
-def install():
+def install(*, destination=Path("/usr/local/bin/rg")):
     target, digest = PACKAGES[platform.machine()]
     name = "ripgrep-" + RELEASE + "-" + target
     url = "https://github.com/BurntSushi/ripgrep/releases/download/" + RELEASE + "/" + name + ".tar.gz"
-    with tempfile.TemporaryFile() as archive, urllib.request.urlopen(url, timeout=120) as response:
-        size = 0
-        while chunk := response.read(1 << 20):
-            size += len(chunk)
-            if size > MAX_BYTES:
-                raise ValueError("ripgrep download exceeds bound")
-            archive.write(chunk)
-        extract(archive, digest, name + "/rg", Path("/usr/local/bin/rg"))
+    with download_verified(url, algorithm="sha256", digest=bytes.fromhex(digest),
+                           max_bytes=MAX_BYTES, label="ripgrep-" + RELEASE + "-" + target) as (archive, _receipt):
+        extract(archive, digest, name + "/rg", destination)
 
 
 if __name__ == "__main__":

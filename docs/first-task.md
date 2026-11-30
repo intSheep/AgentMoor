@@ -72,21 +72,23 @@ openssl verify -x509_strict -purpose sslserver \
 
 先把下面四个值替换为部署者审核过的基础镜像摘要、可推送的仓库标签和节点架构。基础镜像需要对应 `golang:1.27.4-bookworm`、`python:3.13-slim-bookworm`。所有可调度节点须与镜像架构一致；混合架构集群应提供包含对应架构的固定 manifest digest。
 
-```sh
+下面的构建块使用 Bash 或 Zsh，实时显示并保存下载进度；构建失败会停止后续命令。下载、校验和路径碰撞的处理见[固定 CLI 安装](cli-installation.md)。
+
+```bash
+set -e -o pipefail
 export FIRST_TASK_GO_IMAGE='golang:1.27.4-bookworm@sha256:REPLACE_WITH_VERIFIED_DIGEST'
 export FIRST_TASK_RUNTIME_IMAGE='python:3.13-slim-bookworm@sha256:REPLACE_WITH_VERIFIED_DIGEST'
 export FIRST_TASK_IMAGE_TAG='registry.example/agentmoor-first-task:YOUR_FIXED_SOURCE_REVISION'
 export FIRST_TASK_PLATFORM='linux/amd64'
 mkdir "$FIRST_TASK_DIR/image"
-tar -cf - go.mod go.sum cmd internal tests/kubernetes/install_native.py | \
+tar -cf - go.mod go.sum cmd internal tests/kubernetes/install_native.py tests/kubernetes/install_assets.py | \
   tar -xf - -C "$FIRST_TASK_DIR/image"
 cp examples/first-task/Dockerfile "$FIRST_TASK_DIR/image/Dockerfile"
 cp "$FIRST_TASK_DIR/public/ca.crt" "$FIRST_TASK_DIR/image/ca.crt"
 docker build --platform "$FIRST_TASK_PLATFORM" \
   --build-arg GO_IMAGE="$FIRST_TASK_GO_IMAGE" \
   --build-arg RUNTIME_IMAGE="$FIRST_TASK_RUNTIME_IMAGE" \
-  -t "$FIRST_TASK_IMAGE_TAG" "$FIRST_TASK_DIR/image" > "$FIRST_TASK_DIR/build.log" 2>&1
-cat "$FIRST_TASK_DIR/build.log"
+  -t "$FIRST_TASK_IMAGE_TAG" "$FIRST_TASK_DIR/image" 2>&1 | tee "$FIRST_TASK_DIR/build.log"
 docker run --rm --platform "$FIRST_TASK_PLATFORM" "$FIRST_TASK_IMAGE_TAG" codex --version
 docker push "$FIRST_TASK_IMAGE_TAG"
 export FIRST_TASK_IMAGE="$(docker image inspect --format '{{index .RepoDigests 0}}' "$FIRST_TASK_IMAGE_TAG")"

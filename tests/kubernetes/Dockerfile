@@ -10,8 +10,8 @@ RUN go build -trimpath -o /faultproxy ./tests/kubernetes/faultproxy/cmd/faultpro
 
 FROM python:3.13-slim-bookworm AS fixture
 ARG AGENT=claude-code
-COPY tests/kubernetes/install_native.py /opt/test/install_native.py
-RUN python3 /opt/test/install_native.py "$AGENT"
+COPY tests/kubernetes/install_native.py tests/kubernetes/install_assets.py /opt/test/
+RUN python3 /opt/test/install_native.py "$AGENT" --progress
 COPY tests/kubernetes/install_rg.py /opt/test/install_rg.py
 RUN if [ "$AGENT" = "opencode" ]; then python3 /opt/test/install_rg.py; fi
 COPY --from=build /agentmoor /usr/local/bin/agentmoor
