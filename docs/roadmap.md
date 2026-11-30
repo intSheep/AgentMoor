@@ -6,7 +6,7 @@
 
 ## 从哪里开始
 
-- **现在可跑：** 检出已发布的 [`v0.1.0-alpha.2`](https://github.com/intSheep/AgentMoor/releases/tag/v0.1.0-alpha.2)，按 [README](../README.md#quick-start) 安装依赖，执行 `make demo`，看见四条 `v1` 记录和 `Workspace restored and verified.`。这只演示本机资产保存和恢复，不执行 Agent 任务。最新 Agent 能力按 `main` 的验收矩阵选择，旧标签保留各自历史范围。
+- **现在可跑：** 检出已发布的 [`v0.1.0-alpha.3`](https://github.com/intSheep/AgentMoor/releases/tag/v0.1.0-alpha.3)，按 [README](../README.md#quick-start) 安装依赖，执行 `make demo`，看见四条 `v1` 记录和 `Workspace restored and verified.`。这只演示本机资产保存和恢复，不执行 Agent 任务。最新 Agent 能力按 `main` 的验收矩阵选择，旧标签保留各自历史范围。
 - **现在可验证集群契约：** 按 [任务契约](task-contract.md#一条命令复验) 安装依赖，执行 `make test-k8s AGENT=codex`。它会启动一次性 kind 集群，走 SaaS HTTP 接口，用原生 CLI 和模拟模型验证交付、追问和取消。不是文件工具工作流，也不需要真实模型账户。主机需要 Go 1.27.4、C 编译器、Make、Docker、kind、kubectl、Python 3 和 OpenSSL；首次拉镜像或安装固定 CLI 版本仍需联网。
 - **下一版 Quick Start 的目标：** 在一台满足依赖的干净机器上，面向 SaaS 集成者给出两条独立路径：不需要密钥的集群验收，以及凭自己模型凭据运行的真实文件示例。每条路径有前置依赖、可复制命令、可验算输出、失败时的第一条排查命令和清理步骤；文档不要求读测试源码才能跑通。先检查依赖、Docker 是否可用、以及各阶段失败点；分别记录冷启动（含拉取）和暖启动耗时，不承诺未经实测的启动时间。输出可分享的脱敏证明：三个不同 Pod UID、原生会话 ID 的稳定替代标识及适配器类型、产物 SHA-256。预构建二进制和镜像是后续优化，不是当前依赖。
 
@@ -68,3 +68,9 @@ SDK 仍为 0.x；[下一次不可变预览发布](https://linear.app/intsheep/is
 [v0.1.0-alpha.3](https://github.com/intSheep/AgentMoor/releases/tag/v0.1.0-alpha.3) 固定根模块提交 `f76762b`，包含新的模型、控制目录、代码任务和有界双流接口。公共 Go proxy/sumdb、空缓存、无本地替换的仓库外消费者通过；42 份选定 SDK/core 源的路径集合、字节及实际 Origin.Hash 与发行提交一致。四份发行材料匿名 HTTPS 下载校验一致，旧标签和资产身份保留。公开起步包跟进固定 alpha3，详细范围见[发布证据](evidence/sdk-alpha3-release-2026-11-29.json)。这些维护者合成验收不替代 INT-99 真人接入，SDK 继续保持 0.x。
 
 之后继续 INT-116 首次下载进度、INT-117 Goose、INT-118 模型错误及时反馈和 INT-119 长命令等待；再推进 [INT-120 OpenCode 代码工作流](https://linear.app/intsheep/issue/INT-120)。当前八 Agent 的隔离报告流程与仅 Codex 已验的完整代码模式分别记录；后续逐个补真实项目修改、固定测试、跨 Pod 续轮和独立 gVisor 校验，不提前标支持。
+
+## 当前收尾：固定 CLI 安装进度已验收
+
+[INT-116](https://linear.app/intsheep/issue/INT-116) 的执行源码 `7e4c438` 已补下载字节进度、校验与安装回执，以及验证后不覆盖发布。原固定版本、渠道与摘要保持；Gemini 私有 Node 布局和 Qwen 安装路径已重新经过原生恢复与真实 gVisor 验收。公开入门示例完成三轮报告，完整八 Agent 文本矩阵通过 32 检查、16 次新 Pod 追问与 8 次取消。同一公开构建上下文另验证安装层缓存命中并跳过下载。[安装排错](cli-installation.md) · [来源和限制](evidence/cli-installation-acceptance-v1.json)
+
+按用户要求，本轮在此项验收、PR 合并与 Linear 同步后收尾。Goose、模型错误反馈、长命令等待和其余 Agent 代码工作流保留在 Roadmap，未开始下一项实现。SDK 继续为 0.x；真实模型和真人独立接入的门槛保持。

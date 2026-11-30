@@ -1,0 +1,754 @@
+{
+  "schema": "agentmoor.cli-installer-evidence.v1",
+  "status": "passed",
+  "date_utc": "2026-11-30",
+  "source_commit": "7e4c43847c9257c5b25c8a80fb561388b7d51c8c",
+  "scope": "Maintainer-written synthetic data and model fixtures; actual fixed native CLIs, Linux publication and separately observed gVisor guests. No independent human, live-model quality or arbitrary escape certification.",
+  "frozen_installer_inputs": {
+    "tests/kubernetes/install_assets.py": {
+      "bytes": 12960,
+      "sha256": "5183911371b5106e4602f89cda9b27c118c7a66a53fbc68c3844fc55ccd47317"
+    },
+    "tests/kubernetes/install_assets_test.py": {
+      "bytes": 26266,
+      "sha256": "3f9336efd2d2d20cc4ee79347842505664bb21b2b70bf1f64569c4f14c28bb84"
+    },
+    "tests/kubernetes/install_native.py": {
+      "bytes": 19930,
+      "sha256": "f927b57b8ce3376aedf6f742b0659de28f7b416fb9892a9064c4e5eb0e64dda5"
+    },
+    "tests/kubernetes/install_native_test.py": {
+      "bytes": 24113,
+      "sha256": "ca86d3610f16feeb6678bb604b41bccfecb93220a8d4635daf1837c2abca2ad1"
+    },
+    "tests/kubernetes/install_qwen.py": {
+      "bytes": 6010,
+      "sha256": "3522afab1053ce01e8a30bcd13129068fb63bcdaedabff08891e7eebf4bdf7f0"
+    },
+    "tests/kubernetes/install_rg.py": {
+      "bytes": 1856,
+      "sha256": "4ff05dacabed95eeb06e4b278fe7b90c81703f9e7f4a700316117760b8a64f3c"
+    },
+    "tests/kubernetes/install_qwen_test.py": {
+      "bytes": 14114,
+      "sha256": "2249cdcf2a38e6b7c9ac572f5287154f2e4e212b055735b4546434bbd4ab15ab"
+    },
+    "tests/kubernetes/install_rg_test.py": {
+      "bytes": 6982,
+      "sha256": "4c9412fdde5d85b142c1f309f159b85ec00bd8fbf88f10557a96df080d467e8b"
+    }
+  },
+  "fixed_native_versions": {
+    "claude-code": "2.1.330",
+    "codex": "0.171.0-alpha.13",
+    "opencode": "1.19.6",
+    "gemini-cli": "0.70.0",
+    "pi": "1.7.0",
+    "kimi": "2.8.1",
+    "copilot": "1.0.117",
+    "qwen-code": "0.29.0"
+  },
+  "formal": {
+    "status": "passed",
+    "commands": [
+      {
+        "command": [
+          "make",
+          "fmt"
+        ],
+        "exit_code": 0,
+        "raw_log": "formal-fmt-log"
+      },
+      {
+        "command": [
+          "make",
+          "check"
+        ],
+        "exit_code": 0,
+        "raw_log": "formal-check-log"
+      },
+      {
+        "command": [
+          "make",
+          "demo"
+        ],
+        "exit_code": 0,
+        "raw_log": "formal-demo-log"
+      }
+    ],
+    "source_manifest": "formal-input-manifest",
+    "declared_inputs": 615,
+    "manifest_matches_source_git": true,
+    "independent_receipt": "formal-linux-independent"
+  },
+  "installer_tests": {
+    "status": "passed",
+    "macos_methods": 53,
+    "linux_methods": 53,
+    "linux_skipped": 0,
+    "by_module": {
+      "install_assets_test": 16,
+      "install_native_test": 19,
+      "install_qwen_test": 10,
+      "install_rg_test": 8
+    },
+    "linux_actual_no_replace_and_local_tls": true,
+    "vendor_contents_executed": false,
+    "linux_network_none": true,
+    "linux_tmpfs_noexec": true,
+    "linux_owned_container_removed": true,
+    "linux_receipt": "linux-installer-result",
+    "scope": "Same 53 synthetic installer tests on two operating systems, not 106 distinct scenarios or official package execution."
+  },
+  "static_fixed_packages": {
+    "status": "passed-static-only",
+    "pin_baseline_commit": "415e4e98a5f4ab32fa919ecc849b4353177d2392",
+    "receipt": "static-gemini-node-report",
+    "packages": [
+      {
+        "label": "gemini-bundle",
+        "url": "https://registry.npmjs.org/@google/gemini-cli/-/gemini-cli-0.70.0.tgz",
+        "archive_bytes": 20843530,
+        "archive_sha512_base64": "5gilVH8BI2bjSCf+X6zgGpT75bLWzK9UoZS1akjaaBwgWhm1durzKkNC1M3FamcW40YoqV0PDi4hRCIsY3f9Sg==",
+        "archive_sha256": "be811606fc364c5679693d686c456fa2413c50bc6174d568439b4ddb4533906b",
+        "member_count": 455,
+        "declared_total_bytes": 98502179,
+        "maximum_member_bytes": 17536810,
+        "regular_files_only": true,
+        "metadata": {
+          "bytes": 705,
+          "sha256": "02f4de62817d2e1459d7e3c4199ff6af51a2bc6ebec247ede389bff276bb0956",
+          "selected_fields": {
+            "name": "@google/gemini-cli",
+            "version": "0.70.0",
+            "type": "module",
+            "bin": {
+              "gemini": "bundle/gemini.js"
+            }
+          }
+        },
+        "selected_files": {
+          "package/bundle/gemini.js": {
+            "bytes": 6068,
+            "sha256": "0019c403e7f28af9bbd21ebed40c27951bd7910cf9ff6b072ee6c35877697a67"
+          }
+        }
+      },
+      {
+        "label": "gemini-node-arm64",
+        "url": "https://registry.npmjs.org/node-linux-arm64/-/node-linux-arm64-24.22.3.tgz",
+        "archive_bytes": 52676085,
+        "archive_sha512_base64": "IZx0J52/1NDwAsY2iyWR9nlPIYuYviTWetjj8+ElvYQh2+XRhLfCfkbFEF/2O5vGI2hcUbyPNHV+nz342FbJXw==",
+        "archive_sha256": "ecdab33ad827e0bf4a856981f274ea7f2acdb942f9c517efb34edd9171c84d0d",
+        "member_count": 2818,
+        "declared_total_bytes": 185520457,
+        "maximum_member_bytes": 123446736,
+        "regular_files_only": true,
+        "metadata": {
+          "bytes": 349,
+          "sha256": "0dd7307c66bbfb0091b8ecee48a1afd2f6dc5ca880fda8e699fe78d855daff0a",
+          "selected_fields": {
+            "name": "node-linux-arm64",
+            "version": "24.22.3",
+            "bin": {
+              "node": "bin/node"
+            },
+            "os": "linux",
+            "cpu": "arm64"
+          }
+        },
+        "selected_files": {
+          "package/bin/node": {
+            "bytes": 123446736,
+            "sha256": "8f9c2a55879e9705cb285b6cdd649d95df642c6720f052cb30f300d2677da99f"
+          }
+        }
+      },
+      {
+        "label": "gemini-node-x64",
+        "url": "https://registry.npmjs.org/node-linux-x64/-/node-linux-x64-24.22.3.tgz",
+        "archive_bytes": 52752166,
+        "archive_sha512_base64": "KHsob+Fv9YerATvYujMbiyJqnRCvLtrcr/eTNqRqiOSGp97EOiRP1yP47+knGgQ/xnc3XY8xzkW587dlZzNqRA==",
+        "archive_sha256": "6d747cda21df616c78e9ed4f8a816cbacd25f24c1abb4d9aa26773d000e24bd9",
+        "member_count": 2818,
+        "declared_total_bytes": 188965753,
+        "maximum_member_bytes": 126891984,
+        "regular_files_only": true,
+        "metadata": {
+          "bytes": 345,
+          "sha256": "85623d4419869525e1ca8135bb55bb0a0c0b4e2f78801b61aa81553d6cb1fed1",
+          "selected_fields": {
+            "name": "node-linux-x64",
+            "version": "24.22.3",
+            "bin": {
+              "node": "bin/node"
+            },
+            "os": "linux",
+            "cpu": "x64"
+          }
+        },
+        "selected_files": {
+          "package/bin/node": {
+            "bytes": 126891984,
+            "sha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"
+          }
+        }
+      }
+    ],
+    "scope": "Official archives were downloaded and hashed, headers/metadata/selected files inspected without installation or execution.",
+    "node_channel_boundary": {
+      "gemini": "fixed NPM platform repack",
+      "qwen": "fixed official nodejs.org tar",
+      "same_node_binary_sha256_both_architectures": true,
+      "archive_digests_are_distinct_and_not_interchangeable": true
+    }
+  },
+  "ordinary_eight_cli_matrix": {
+    "status": "passed",
+    "scope": "Trusted synthetic text; Linux ARM64; separate from strong-isolation scenarios.",
+    "adapters": [
+      "codex",
+      "gemini-cli",
+      "opencode",
+      "claude-code",
+      "pi",
+      "kimi",
+      "copilot",
+      "qwen-code"
+    ],
+    "saas_checks": 32,
+    "fresh_pod_followups": 16,
+    "active_native_cancels": 8,
+    "cleanup": {
+      "owned_node_absent": true,
+      "owned_tags_absent": 8,
+      "owned_build_containers_absent": 41,
+      "preexisting_nodes_unchanged": true
+    },
+    "receipts": [
+      "matrix-result",
+      "matrix-verified",
+      "matrix-independent-public-receipt"
+    ],
+    "raw_log": "matrix-log"
+  },
+  "isolated_regressions": [
+    {
+      "adapter": "gemini-cli",
+      "native_version": "0.70.0",
+      "status": "passed",
+      "unique_actual_guests": 14,
+      "normal_rounds": {
+        "file": 3,
+        "skill": 3,
+        "text": 3
+      },
+      "native_invocations_per_guest": 1,
+      "guest_image_digest": "sha256:434c3d42cae819138c9ff1dbef6baf29ad3050c4830e5ba5439be4d6dd9238e0",
+      "runtime": {
+        "actual_cri_handler": "runsc",
+        "actual_cri_runtime_type": "io.containerd.runsc.v1",
+        "sentry_and_cri_identity_bound": true,
+        "platform": "systrap"
+      },
+      "session_identity": {
+        "file": {
+          "session_id_utf8_sha256": "a20c5acad8df6498b5133e0946eb76e1255e8f8421add7015daffa962045cefe",
+          "checkpoint_session_ref_sha256": "1b61127a98aa91b0295824bfb258ab97af9479208f76b1ab07e3f8154cd7f5c0"
+        },
+        "skill": {
+          "session_id_utf8_sha256": "f99fb622475a108b95c6e39347a27e2605dcdc0b718126a8cb5473ead901508d",
+          "checkpoint_session_ref_sha256": "2fd9affae85e1e58dd6d2c2ab82251d2ecdda257218160846fba29167e9017f7"
+        },
+        "text": {
+          "session_id_utf8_sha256": "42503c2b8d2e9bcf214bbc8942fe5723eb7696296ee7ebab73b8db3795e9db3f",
+          "checkpoint_session_ref_sha256": "151198bb4323493c2b6e3d37fd61e8ed40bb357a2fd5cc2f406d89392eb2c300"
+        }
+      },
+      "cancel_seconds": 1.274,
+      "cancel_checkpoint_preserved": true,
+      "lost_guest_checkpoint_preserved": true,
+      "lost_guest_original_uuid_replays": 2,
+      "replacement_guests_after_replay": 0,
+      "missing_pin": {
+        "state": "failed",
+        "success_assets": 0,
+        "checkpoint_created": false,
+        "native_tool_failure_observed": true
+      },
+      "skill_proofs": {
+        "rounds": 3,
+        "forbidden_environment_absent": true,
+        "model_environment_absent": true,
+        "private_paths_unreadable": true,
+        "api_and_kubernetes_finite_canaries_denied": true,
+        "readonly_image_write_refused": true
+      },
+      "tls_chain_verified": true,
+      "ca_private_key_mounted": false,
+      "real_model_key_used": false,
+      "cleanup": {
+        "all_14_stop_delete_proofs_matched": true,
+        "owned_node_removed": true,
+        "owned_image_tags_removed": true,
+        "owned_fixture_removed": true
+      },
+      "ordinary_native": {
+        "status": "passed",
+        "native_turns": 2,
+        "restored_followups": 1,
+        "ordinary_nonroot_linux": true,
+        "gvisor_claim": false,
+        "synthetic_loopback_model": true,
+        "exit_code": 0,
+        "owned_container_removed": true,
+        "receipt": "gemini-ordinary-native-result"
+      },
+      "receipts": {
+        "producer": "gemini-isolated-result",
+        "independent": "gemini-isolated-independent",
+        "completed_inventory": "gemini-completed-inventory"
+      }
+    },
+    {
+      "adapter": "qwen-code",
+      "native_version": "0.29.0",
+      "status": "passed",
+      "unique_actual_guests": 14,
+      "normal_rounds": {
+        "file": 3,
+        "skill": 3,
+        "text": 3
+      },
+      "native_invocations_per_guest": 1,
+      "guest_image_digest": "sha256:09d1cf8efc85d5fdd1df8e2758cbabcb08998d824877ed9757249ac3d42429b7",
+      "runtime": {
+        "actual_cri_handler": "runsc",
+        "actual_cri_runtime_type": "io.containerd.runsc.v1",
+        "sentry_and_cri_identity_bound": true,
+        "platform": "systrap"
+      },
+      "session_identity": {
+        "file": {
+          "session_id_utf8_sha256": "50004f863230760911143deb93a70f49b827c5eea257ccc466d4e5f7799ad014",
+          "checkpoint_session_ref_sha256": "cf6e8ce9a7733a0875d4173ba828e7c1cd0bfa1cfe71c583f09ffdd7e1ed9bc3"
+        },
+        "skill": {
+          "session_id_utf8_sha256": "39fc7496748a6a880b2c0069867b804b33dc3477045c7304f9f73251eaac903c",
+          "checkpoint_session_ref_sha256": "8fca472bc0fe7c460ab4d3b9e6b76cd77ab1021b943d44216f06199e693343eb"
+        },
+        "text": {
+          "session_id_utf8_sha256": "c1b54105a39265339d9d3218df6055541a0d2acf1fd68c21cc26abb7b66076f3",
+          "checkpoint_session_ref_sha256": "cc9098376e64c116a1c38a2a70dda746763128e42b93a27194e0f7f8c3e6e583"
+        }
+      },
+      "cancel_seconds": 0.95,
+      "cancel_checkpoint_preserved": true,
+      "lost_guest_checkpoint_preserved": true,
+      "lost_guest_original_uuid_replays": 2,
+      "replacement_guests_after_replay": 0,
+      "missing_pin": {
+        "state": "failed",
+        "success_assets": 0,
+        "checkpoint_created": false,
+        "native_tool_failure_observed": true
+      },
+      "skill_proofs": {
+        "rounds": 3,
+        "forbidden_environment_absent": true,
+        "model_environment_absent": true,
+        "private_paths_unreadable": true,
+        "api_and_kubernetes_finite_canaries_denied": true,
+        "readonly_image_write_refused": true
+      },
+      "tls_chain_verified": true,
+      "ca_private_key_mounted": false,
+      "real_model_key_used": false,
+      "cleanup": {
+        "all_14_stop_delete_proofs_matched": true,
+        "owned_node_removed": true,
+        "owned_image_tags_removed": true,
+        "owned_fixture_removed": true
+      },
+      "ordinary_native": {
+        "status": "passed",
+        "native_turns": 2,
+        "restored_followups": 1,
+        "ordinary_nonroot_linux": true,
+        "gvisor_claim": false,
+        "synthetic_loopback_model": true,
+        "exit_code": 0,
+        "owned_container_removed": true,
+        "receipt": "qwen-ordinary-native-result"
+      },
+      "receipts": {
+        "producer": "qwen-isolated-result",
+        "independent": "qwen-isolated-independent",
+        "completed_inventory": "qwen-completed-inventory"
+      }
+    }
+  ],
+  "session_hash_scope": "session_id_utf8_sha256 hashes only the native SessionID UTF-8 string. It is not a raw journal/session/archive hash. checkpoint_session_ref_sha256 is distinct immutable asset metadata.",
+  "public_first_task": {
+    "status": "passed",
+    "source_commit": "7e4c43847c9257c5b25c8a80fb561388b7d51c8c",
+    "actual_guests": 3,
+    "fresh_guest_followups": 2,
+    "native_session_id_utf8_sha256": "12f127b19fdf82685248a3c8e5e8166a01d1037176a4e38057b3dee269b28778",
+    "runtime": "actual CRI runsc and Sentry identities checked separately",
+    "public_client_exit_code": 0,
+    "native_version": "codex-cli 0.171.0-alpha.13",
+    "application_image_manifest": "sha256:bb522d77d8f41181b546efc15c24845de697a2ee462bfa18e2df99a09ba6bd54",
+    "tls_chain_and_hostname_checked": true,
+    "ca_private_key_mounted": false,
+    "real_model_key_used": false,
+    "rounds": [
+      {
+        "number": 1,
+        "artifact_sha256": "5c51aa228f222e7f865035a6b2f1e7aeaa40c46ad52e361f334161d8e322631d",
+        "checkpoint_session_ref_sha256": "64101e83c9013db2bc9f7cf93995a968fb99c43eb523ef620c917ad86c01cb8e",
+        "checkpoint_workspace_ref_sha256": "2527e059ec5a69d124f50bf8d6fe2cde146263f55dfdd615517d22035821b3f8",
+        "native_jsonl_sha256": "13a7916515c72a3969ef20638ff6d05504105d7f7043294e085a4db075402798",
+        "native_session_id_verified": true,
+        "business_user_messages": 1,
+        "assistant_answers": 1
+      },
+      {
+        "number": 2,
+        "artifact_sha256": "dabb987dccb80f278f5efc5d929654e32d66a54865780d8e14b6a829d8b32a2b",
+        "checkpoint_session_ref_sha256": "5a03ec3a0403f0fb841da5a8bafffb7356148b4bc7fb5568929ba811e88c76ce",
+        "checkpoint_workspace_ref_sha256": "3af66ffaf663ce018ae4814216deafddd345604ac5e420084d752264a82b652a",
+        "native_jsonl_sha256": "0838e2d29c918e6c99f3ba4d9ab25515723e40fcaabf325f0c669e9142e7339e",
+        "native_session_id_verified": true,
+        "business_user_messages": 2,
+        "assistant_answers": 2
+      },
+      {
+        "number": 3,
+        "artifact_sha256": "32a739c0c015c5ecefe3dae41a015c670264f36b43190b2a78a342e6894f54ef",
+        "checkpoint_session_ref_sha256": "a2eb58aee1a3d2ba4e50a723b3ae557e564084d734377e46dbd0d8eda4b9ea0a",
+        "checkpoint_workspace_ref_sha256": "792e4b0e90618dc68c66d4f5119437e29eb6e64cf7a610f82e7da2c37c58ed4d",
+        "native_jsonl_sha256": "262755b5f92beaec4460bd8f6dd419152baa596112eb053698b73c56796ee6f5",
+        "native_session_id_verified": true,
+        "business_user_messages": 3,
+        "assistant_answers": 3
+      }
+    ],
+    "guest_cleanup": {
+      "no_live_sentry_gofer_shim": true,
+      "no_pods": true,
+      "no_ready_cri": true
+    },
+    "owned_cleanup": {
+      "owned_image_tag_removed": true,
+      "owned_node_removed": true,
+      "owned_outside_fixture_removed": true
+    },
+    "temporary_private_directory_removed": true,
+    "receipt": "public-first-task-result",
+    "independent_receipt": "public-first-task-independent",
+    "scope": "Public client/rendered deployment/exact Dockerfile, local kind image digest load, scripted model and synthetic CSV. No registry push/pull, live model or human integration claim."
+  },
+  "historical_attempts": [
+    {
+      "gate": "public-first-task",
+      "status": "failed",
+      "source_commit": "415e4e98a5f4ab32fa919ecc849b4353177d2392",
+      "phase": "public build-context preparation",
+      "reason": "Shared checkout changed during the attempt; build-context snapshot recorded the old commit, where install_assets.py was absent. Failure occurred before the application Docker build; no task acceptance is attributed to that mixed-source attempt.",
+      "cleanup_recorded": true,
+      "receipt": "historical-first-task-result",
+      "raw_log": "historical-first-task-driver-log",
+      "source_commit_is_build_context_snapshot_only": true
+    },
+    {
+      "gate": "gemini-provider-image-build",
+      "status": "recovered-build-cache-input",
+      "source_commit": "7e4c43847c9257c5b25c8a80fb561388b7d51c8c",
+      "first_exit_code": 1,
+      "failed_log_sha256_from_producer": "ae1614db28a24aa128a1737279bf5be00b69b4d942417ca31052c28de879d9f5",
+      "failed_log_original_bytes_not_registered": true,
+      "retry": "Same source and fixed dependencies, without cache hints. No native, isolation, timeout or source fallback.",
+      "receipt": "gemini-isolated-result"
+    }
+  ],
+  "publication_policy": {
+    "originals": "Hash-only size/SHA256 references; no raw original logs, native prose, private host paths, credentials or host/container/session identities. Public source paths and fixed image digests are included.",
+    "source_scope": "Later documentation or evidence commits must not be relabeled as execution source7e4c438."
+  },
+  "limitations": [
+    "New installer layout does not execute package lifecycle scripts or customer projects; content remains version/digest pinned.",
+    "Each complete root and its public entrypoint publish separately with no-replace; a later collision can retain already-published complete roots, not a multi-root rollback transaction.",
+    "Independent reviews bind completed observations. No new runtime, network, project, Docker or cluster operation was performed to assemble this JSON.",
+    "gVisor evidence is one owned node per run, fixed versions and finite canaries; not production HA, exhaustive network-denial or arbitrary escape proof.",
+    "The ordinary native roundtrips use a synthetic localhost model and are not gVisor or model-TLS tests.",
+    "Nested CNI setup status remains in_progress in producer records; outer passed, actual CRI/Sentry and stop/delete proofs are the isolation evidence.",
+    "Final failure-receipt correction has targeted synthetic/macOS/Linux/formal checks, with original runtime observations retained at their actual earlier commit. Model keys, real-model quality and independent human SDK adoption remain outside these tests."
+  ],
+  "hash_only_originals": {
+    "installer-input-freeze": {
+      "bytes": 875,
+      "sha256": "ebbcc970dd1c32761eb89d3ff86e186cf8ec64bfcb8d76270318d72ea249a759"
+    },
+    "formal-result": {
+      "bytes": 1769,
+      "sha256": "78edb410231ae4f639d2b768fad46e9ba08ca8f401e5e808700cc4e0dbc68b88"
+    },
+    "formal-input-manifest": {
+      "bytes": 71768,
+      "sha256": "58e22a5ce828fd2589d9224555e1013c030082e9613df3f6d34a246f150be899"
+    },
+    "formal-linux-independent": {
+      "bytes": 6010,
+      "sha256": "be0a0bb636f2d3c973943f5a9e37b8cd153ba2f4a103a81dc4b39b27296fcaa6"
+    },
+    "formal-fmt-log": {
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a"
+    },
+    "formal-check-log": {
+      "bytes": 51007,
+      "sha256": "c4f3ba5a8c271b7a27d50f633df06ff9cb21aaddcd18d2e45266dc922a9fa183"
+    },
+    "formal-demo-log": {
+      "bytes": 10159,
+      "sha256": "cf1f6d2b33b0b7da7b97879845b49c95927f846d265a574c4b5c625164d9c6db"
+    },
+    "linux-installer-result": {
+      "bytes": 1478,
+      "sha256": "ae73176d83ed773bfa89958bffd790c8b7fe2856f6057df8c876b0d86bf3284c"
+    },
+    "linux-installer-log": {
+      "bytes": 8805,
+      "sha256": "9e273cd40e99454cf2b4168a69fea5a77812a2fd45015b8a7177363ffc4783a0"
+    },
+    "static-gemini-node-report": {
+      "bytes": 4941,
+      "sha256": "aa11f85607f509634916da8e6bfc6fd41015ba4092828fd59cd4f285128ee381"
+    },
+    "matrix-result": {
+      "bytes": 868,
+      "sha256": "a923a28b7f9412d54f04276db84248f92a99c8824f936f8b4f1de08753d5b98f"
+    },
+    "matrix-verified": {
+      "bytes": 2160,
+      "sha256": "3f9ef346990b6fbb2ab19f9d698ef19ca6a03f276d10eabd497612217bf061bb"
+    },
+    "matrix-independent-public-receipt": {
+      "bytes": 1163,
+      "sha256": "093dbb21b46c269a9b31cf692c1c89bca77635803f130cf906fccf2ba654e522"
+    },
+    "matrix-log": {
+      "bytes": 55362,
+      "sha256": "174ef4b3b4b417b890db4541cc416262297dc685f1e3192199b9df54aa94f20a"
+    },
+    "gemini-isolated-independent": {
+      "bytes": 14954,
+      "sha256": "24fa5a3d98856208814481397f6969ba0e8766a04dde5b7e3f5f2b11aea643e9"
+    },
+    "qwen-isolated-independent": {
+      "bytes": 11977,
+      "sha256": "878f8914b2644b79d3f5692cbdd47aea6a4288b96a3bd4619981c37be8377d29"
+    },
+    "gemini-isolated-result": {
+      "bytes": 1078827,
+      "sha256": "ceaeccb9a15e051cccf0d0b826760a331daac20715e1801fa0334f3e8641f365"
+    },
+    "gemini-isolated-log": {
+      "bytes": 122292,
+      "sha256": "25d49b19ff23de13dd8fdc2a942119019d35a5dee095ea986e12b733270cf259"
+    },
+    "gemini-completed-inventory": {
+      "bytes": 3528,
+      "sha256": "9498a1c057b0f143971b3435f944640a09d35c272c63d3525df410ebc7fa39df"
+    },
+    "gemini-ordinary-native-result": {
+      "bytes": 1850,
+      "sha256": "5045f096b6950f5627b7bc370d233029518f28a4935c905adcecaf33203c659b"
+    },
+    "gemini-ordinary-native-log": {
+      "bytes": 6995,
+      "sha256": "9450736d26c8458b189d1eaa799b7699346393198ecd4bfee621a99c68051201"
+    },
+    "qwen-isolated-result": {
+      "bytes": 1075621,
+      "sha256": "7ac0e2ee73793993eb4a8409989e2c0d306fa115260b2e1ec2f594bcd26316a4"
+    },
+    "qwen-isolated-log": {
+      "bytes": 119434,
+      "sha256": "6cdb4d04374d392f1a34d7dd08f3feba05c53d9f2eb1c80c8d56b091241060c1"
+    },
+    "qwen-completed-inventory": {
+      "bytes": 3703,
+      "sha256": "344bfe4eac1c7e102aa56805701f36bc074aacef577b28ecf453592d23591003"
+    },
+    "qwen-ordinary-native-result": {
+      "bytes": 1843,
+      "sha256": "ce868e74a2ef356f6cf404b0682a3fa1a4eae511d24e40cce80e5073fca1541b"
+    },
+    "qwen-ordinary-native-log": {
+      "bytes": 6979,
+      "sha256": "7f8997e8086f3a5e79b184094e3ce0e5b6c71519bfc592a7ec6c18fcca184244"
+    },
+    "historical-first-task-result": {
+      "bytes": 202030,
+      "sha256": "b2f38a095434da922c8896e0aaf403d9e74b229265543dbbbb50ed98e63ba668"
+    },
+    "historical-first-task-driver-log": {
+      "bytes": 1668,
+      "sha256": "149a86de1b65c5905400be97e5d7bb4b8068ae55d52c19ed7450dbb822cce2c9"
+    },
+    "public-first-task-result": {
+      "bytes": 479367,
+      "sha256": "979a47840ba70915b1bbf34b1eec27148388bdbcc4266c6d1d9e5d73e54b7aeb"
+    },
+    "public-first-task-build-log": {
+      "bytes": 6938,
+      "sha256": "3fed4719c893dbe65e8566fa7a893bff188e1ba63b865163ec29f4fb2441d38e"
+    },
+    "public-first-task-independent": {
+      "bytes": 11223,
+      "sha256": "5a0a23761eae80c54f7c0c9233cb4e34fdee6e16d51682c91e1ca3314d21154b"
+    },
+    "cache-compare-result": {
+      "bytes": 2667,
+      "sha256": "b6a499e7c6b4494820fc8b041864b03d30f5ff07d8ebf25586b309f8f4c7edd2"
+    },
+    "cache-compare-context": {
+      "bytes": 77286,
+      "sha256": "9e7b1ec39d435b13f538a300210b0b488312466f91b317fb0c75d0b04507d6f9"
+    },
+    "cache-compare-reuse-log": {
+      "bytes": 1903,
+      "sha256": "cd921d39a1c8b5849918c0a78cbca131befa20f5d6b1784ca3e8290c95910962"
+    },
+    "cache-compare-independent": {
+      "bytes": 5187,
+      "sha256": "37d4c0f3eeea20241664c399a92a5e53124cfa2bd8df39ca0fb44a0d83325006"
+    },
+    "final-owned-resource-check": {
+      "bytes": 11124,
+      "sha256": "11832cf99b57907806095d2c93f42917ebea1708585044fcc702b3c211a5d1f6"
+    },
+    "final-resource-inventory": {
+      "bytes": 3703,
+      "sha256": "fb5d01107c7857001e3aecdac127447094641746d520bbb69e550742e07e90bf"
+    },
+    "macos-installer-log": {
+      "bytes": 8805,
+      "sha256": "0a79108b130eb6a4c32de17b64684544cc1fe996f55c2beb93966a635be3ae86"
+    },
+    "helper-r4-independent": {
+      "bytes": 4616,
+      "sha256": "8a78af4965e0fff36d3ab7571681c01717ef3492c83506d69cb13d74ab0d6334"
+    },
+    "native-caller-independent": {
+      "bytes": 6052,
+      "sha256": "b05125c53fe24063bc9774193e5c1a390e2a124bc4ec8c5c0eea21f400cedd33"
+    },
+    "qwen-rg-caller-independent": {
+      "bytes": 5264,
+      "sha256": "5f41a78ed9741f81bc8a1f104e59632bc8ce15495a9399805a2f86c95a13a0f9"
+    },
+    "terminal-receipt-macos-log": {
+      "bytes": 9171,
+      "sha256": "460d7fd57027f4aca3b6aee28783231cf97c768002fac18e48556ca4f3d3d147"
+    },
+    "terminal-receipt-linux-result": {
+      "bytes": 1505,
+      "sha256": "006c10cdb7f9855797cc3c17e20476398947ebba382c50c139e34187bc35d6d6"
+    },
+    "terminal-receipt-linux-log": {
+      "bytes": 9171,
+      "sha256": "b497158bcec332806b2ae7f20b144528b67a30b3464e80f5fa6b7c0859339cf4"
+    },
+    "terminal-receipt-formal-result": {
+      "bytes": 1769,
+      "sha256": "2be8d3fc1a3cbe93cb8a6cdb40b87a7b0beb12088a2836562560a1da9265213a"
+    },
+    "terminal-receipt-independent": {
+      "bytes": 4516,
+      "sha256": "433dd5327472816584d821ac5615fae4aa00fda65a6645a389d5e2eb2a47fd70"
+    },
+    "terminal-receipt-formal-fmt-log": {
+      "bytes": 68,
+      "sha256": "dad2b6ae4c909ac6a4e1a15c86845321ace853f860b9831af7084e82239b3c1a"
+    },
+    "terminal-receipt-formal-check-log": {
+      "bytes": 52038,
+      "sha256": "81b2c242c1b225dc2244657f4743a2ce339c0184fc2e6e09215c95367313045b"
+    },
+    "terminal-receipt-formal-demo-log": {
+      "bytes": 10159,
+      "sha256": "87cfda954072e2f8c6f6650f617698b24cc5892d1c5f748f20c18d86409fc322"
+    }
+  },
+  "download_and_layer_cache_comparison": {
+    "status": "passed",
+    "source_commit": "7e4c43847c9257c5b25c8a80fb561388b7d51c8c",
+    "base_images_preexisting": true,
+    "actual_cold_installer_bytes": 176529966,
+    "download_progress_records": 11,
+    "one_archive_verification_reported_by_helper_and_caller": true,
+    "reuse": {
+      "exit_code": 0,
+      "elapsed_seconds": 1.182,
+      "run_steps": 4,
+      "all_run_steps_using_cache": true,
+      "installer_run_using_cache": true,
+      "new_download_events": 0
+    },
+    "same_complete_image_id": true,
+    "owned_tags_and_context_removed": true,
+    "full_cold_build_elapsed_not_measured": true,
+    "speed_guarantee": false,
+    "receipts": [
+      "cache-compare-result",
+      "cache-compare-context",
+      "cache-compare-reuse-log",
+      "cache-compare-independent"
+    ]
+  },
+  "final_owned_resource_audit": {
+    "status": "passed",
+    "original_nodes_unchanged": 3,
+    "original_caches_unchanged": 15,
+    "observed_build_container_ids_absent": 89,
+    "observed_owned_tags_absent": 19,
+    "retained_new_public_source_caches": {
+      "agentmoor-validation-cache:provider-qwen-0.29.0-src-7e4c438": "sha256:c46e799450f9c338d4d2364985313b99effe6b9cf324dbe912aeb17dab1e320a",
+      "agentmoor-validation-cache:provider-gemini-0.70.0-src-7e4c438": "sha256:c3c5339a2ba4c27ea177136405f8aafdfb302a0a9aacfc3e36ef61fd83a4d2b0"
+    },
+    "scope": "Only exact legacy build container IDs and owned tags observed in retained logs/JSON; not a daemon-wide orphan audit. Cache comparison reused logs; original protected resources only read.",
+    "receipt": "final-owned-resource-check"
+  },
+  "terminal_failure_receipt_correction": {
+    "source_commit": "4886ba95e6f2c5d280ebbd6a0c2a64a44362752f",
+    "changed_files": [
+      "tests/kubernetes/install_assets.py",
+      "tests/kubernetes/install_assets_test.py"
+    ],
+    "purpose": "After the runtime gates above, add safe terminal download/verification failure receipts with exact received-byte count, including failures below the first progress threshold. Original exception propagates; caller errors after verified yield are outside the download catch.",
+    "macos_test_methods": 55,
+    "linux_test_methods": 55,
+    "linux_skipped": 0,
+    "linux_owned_container_removed": true,
+    "formal_commands_exit_0": [
+      "make fmt",
+      "make check",
+      "make demo"
+    ],
+    "scope": "Targeted failure logging correction only; successful package selection, download bounds, pins, publication and execution behavior are unchanged. Real CLI/gVisor/full-matrix/cache observations above retain source7e4c438 and were not rerun at this correction commit.",
+    "installer_inputs": {
+      "tests/kubernetes/install_assets.py": {
+        "bytes": 13663,
+        "sha256": "457148dfd9ff4cfec7be4f292b567c219197d8741aa22e0d37108e629230f49a"
+      },
+      "tests/kubernetes/install_assets_test.py": {
+        "bytes": 30737,
+        "sha256": "ffdaebcbf176340c3c5552e5923a7c6b84dba56f137d9c943a446e87aed543b4"
+      }
+    },
+    "independent_receipt": "terminal-receipt-independent"
+  }
+}
