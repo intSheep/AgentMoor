@@ -90,41 +90,54 @@ def download_verified(url, *, algorithm, digest, max_bytes, label):
         next_progress = _PROGRESS_BYTES
         last_progress = time.monotonic()
         progress_updates = 0
-        with opener.open(request, timeout=_TIMEOUT) as response:
-            _https_url(response.geturl())
-            if response.status != 200:
-                raise ValueError("installer download requires a complete HTTP 200 response")
-            lengths = response.headers.get_all("Content-Length", [])
-            expected_size = None
-            if lengths:
-                if len(lengths) != 1 or re.fullmatch(r"[0-9]{1,20}", lengths[0]) is None:
-                    raise ValueError("invalid installer content length")
-                expected_size = int(lengths[0])
-                if expected_size > max_bytes:
-                    raise ValueError("installer download exceeds byte bound")
-            # read1 consumes available data without waiting to fill the chunk.
-            # An idle socket still waits for data/timeout; this is no 5s heartbeat.
-            read = getattr(response, "read1", None) or response.read
-            while chunk := read(min(_CHUNK, max_bytes - receipt["bytes"] + 1)):
-                receipt["bytes"] += len(chunk)
-                if receipt["bytes"] > max_bytes:
-                    raise ValueError("installer download exceeds byte bound")
-                archive.write(chunk)
-                checksum.update(chunk)
-                now = time.monotonic()
-                if progress_updates < _MAX_PROGRESS_UPDATES and (
-                        receipt["bytes"] >= next_progress or now - last_progress >= _PROGRESS_SECONDS):
-                    _progress(receipt)
-                    progress_updates += 1
-                    last_progress = now
-                    next_progress = (receipt["bytes"] // _PROGRESS_BYTES + 1) * _PROGRESS_BYTES
-            if expected_size is not None and receipt["bytes"] != expected_size:
-                raise ValueError("truncated installer download")
-        if checksum.digest() != digest:
-            raise ValueError("installer download checksum mismatch")
+        stage = "download"
+        try:
+            with opener.open(request, timeout=_TIMEOUT) as response:
+                _https_url(response.geturl())
+                if response.status != 200:
+                    raise ValueError("installer download requires a complete HTTP 200 response")
+                lengths = response.headers.get_all("Content-Length", [])
+                expected_size = None
+                if lengths:
+                    if len(lengths) != 1 or re.fullmatch(r"[0-9]{1,20}", lengths[0]) is None:
+                        raise ValueError("invalid installer content length")
+                    expected_size = int(lengths[0])
+                    if expected_size > max_bytes:
+                        raise ValueError("installer download exceeds byte bound")
+                # read1 consumes available data without waiting to fill the chunk.
+                # An idle socket still waits for data/timeout; this is no 5s heartbeat.
+                read = getattr(response, "read1", None) or response.read
+                while chunk := read(min(_CHUNK, max_bytes - receipt["bytes"] + 1)):
+                    receipt["bytes"] += len(chunk)
+                    if receipt["bytes"] > max_bytes:
+                        raise ValueError("installer download exceeds byte bound")
+                    archive.write(chunk)
+                    checksum.update(chunk)
+                    now = time.monotonic()
+                    if progress_updates < _MAX_PROGRESS_UPDATES and (
+                            receipt["bytes"] >= next_progress or now - last_progress >= _PROGRESS_SECONDS):
+                        _progress(receipt)
+                        progress_updates += 1
+                        last_progress = now
+                        next_progress = (receipt["bytes"] // _PROGRESS_BYTES + 1) * _PROGRESS_BYTES
+                if expected_size is not None and receipt["bytes"] != expected_size:
+                    raise ValueError("truncated installer download")
+            stage = "verify"
+            if checksum.digest() != digest:
+                raise ValueError("installer download checksum mismatch")
+        except Exception as error:
+            failed = dict(receipt, phase="failed", stage=stage, error_type=type(error).__name__)
+            if stage == "verify":
+                failed["actual_digest"] = checksum.hexdigest()
+            try:
+                _progress(failed)
+            except Exception:
+                pass  # Terminal logging must preserve the original download/verify error.
+            raise
         receipt = dict(receipt, actual_digest=checksum.hexdigest(), phase="verified")
         _progress(receipt)
         archive.seek(0)
+        # Caller extraction/publication errors are outside the download failure scope.
         yield archive, receipt
 
 

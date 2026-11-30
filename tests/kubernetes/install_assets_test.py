@@ -401,6 +401,70 @@ class InstallerDownloadTLS(unittest.TestCase):
                 self.assertEqual(stream.read(), fixture.payload)
                 self.assertEqual(receipt["bytes"], len(fixture.payload))
 
+    def test_small_real_tls_failures_emit_exact_safe_terminal_receipts(self):
+        with self.fixture() as fixture, self.trust():
+            self.assertLess(len(fixture.payload), assets._PROGRESS_BYTES)
+            cases = (("/truncated", {"bound": len(fixture.payload) + 5}, "download", len(fixture.payload)),
+                     ("/bytes", {"digest": b"\0" * 32}, "verify", len(fixture.payload)),
+                     ("/oversize", {}, "download", len(fixture.payload) + 1),
+                     ("/bytes", {"bound": len(fixture.payload) - 1}, "download", 0))
+            for path, options, stage, received in cases:
+                with self.subTest(path=path, stage=stage), redirect_stderr(io.StringIO()) as progress:
+                    with self.assertRaises(ValueError) as rejected:
+                        with self.download(fixture.url + path, fixture.payload, **options):
+                            self.fail("invalid download yielded bytes")
+                    records = [json.loads(line) for line in progress.getvalue().splitlines()]
+                    failed = records[-1]
+                    self.assertEqual(failed["phase"], "failed")
+                    self.assertEqual(failed["stage"], stage)
+                    self.assertEqual(failed["bytes"], received)
+                    self.assertEqual(failed["error_type"], type(rejected.exception).__name__)
+                    self.assertEqual(failed["label"], "synthetic-1.0")
+                    self.assertEqual(failed["url"], fixture.url + path)
+                    self.assertEqual(failed["algorithm"], "sha256")
+                    self.assertEqual(failed["expected_digest"], options.get("digest", hashlib.sha256(fixture.payload).digest()).hex())
+                    keys = {"label", "url", "algorithm", "expected_digest", "bytes", "phase", "stage", "error_type"}
+                    if stage == "verify":
+                        keys.add("actual_digest")
+                        self.assertEqual(failed["actual_digest"], hashlib.sha256(fixture.payload).hexdigest())
+                    self.assertEqual(set(failed), keys)
+                    self.assertEqual(sum(row["phase"] == "failed" for row in records), 1)
+                    self.assertFalse(any(row["phase"] == "verified" for row in records))
+                    self.assertNotIn(fixture.payload.decode().strip(), progress.getvalue())
+
+    def test_failed_receipt_preserves_network_error_and_does_not_cover_caller(self):
+        original = urllib.error.URLError("private remote message ?secret=not-for-receipt")
+        opener = mock.Mock()
+        opener.open.side_effect = original
+        records = []
+        def broken_terminal_log(row):
+            records.append(dict(row))
+            if row["phase"] == "failed":
+                raise OSError("synthetic terminal log failure")
+        with mock.patch.object(assets.urllib.request, "build_opener", return_value=opener), \
+                mock.patch.object(assets, "_progress", side_effect=broken_terminal_log):
+            with self.assertRaises(urllib.error.URLError) as rejected:
+                with self.download("https://example.invalid/fixed?private-query=not-for-receipt", b"data"):
+                    self.fail("network error yielded bytes")
+            self.assertIs(rejected.exception, original)
+        failed = records[-1]
+        self.assertEqual((failed["phase"], failed["stage"], failed["bytes"], failed["error_type"]),
+                         ("failed", "download", 0, "URLError"))
+        self.assertEqual(failed["url"], "https://example.invalid/fixed")
+        self.assertNotIn("private", json.dumps(records))
+        self.assertNotIn("not-for-receipt", json.dumps(records))
+        caller_error = RuntimeError("caller-publish-private-message")
+        with self.fixture() as fixture, self.trust(), redirect_stderr(io.StringIO()) as progress:
+            with self.assertRaises(RuntimeError) as rejected:
+                with self.download(fixture.url + "/bytes", fixture.payload) as (stream, _receipt):
+                    raise caller_error
+            self.assertIs(rejected.exception, caller_error)
+            self.assertTrue(stream.closed)
+            records = [json.loads(line) for line in progress.getvalue().splitlines()]
+            self.assertEqual(records[-1]["phase"], "verified")
+            self.assertFalse(any(row["phase"] == "failed" for row in records))
+            self.assertNotIn("caller-publish-private-message", progress.getvalue())
+
     def test_invalid_download_contract_does_not_open_network(self):
         valid = dict(algorithm="sha256", digest=b"\0" * 32, max_bytes=10, label="fixed")
         for field, value in (("algorithm", "md5"), ("digest", "0" * 64), ("digest", b"short"),
